@@ -4,7 +4,10 @@ import { drawMovingDay } from "./movingDay";
 import { int, type Rng } from "./random";
 import { type Action, ACTIONS, bestAction, gap, score } from "./scoring";
 import type { Bag } from "./trip";
-import { isOver } from "./weigh";
+import { bagTenths, isOver } from "./weigh";
+import { Meter } from "./meter";
+import { itemTime } from "./round";
+import { staffRemove, weighIn } from "./scale";
 
 export type Follow = "him" | "her";
 
@@ -52,4 +55,80 @@ export function simMovingDay(rng: Rng, seed: number, core: Core, pack: Pack, fol
     return { item: { him: i.him, her: i.her, home }, action: simAction(rng, i[follow], home) };
   });
   return gap(score(swipes));
+}
+
+export type Speed = "slow" | "average" | "fast";
+export const SPEED_MS: Record<Speed, number> = { slow: 2300, average: 1500, fast: 1000 };
+
+/** Half the players are average, a quarter each slow and fast. */
+export function pickSpeed(rng: Rng): Speed {
+  const r = rng();
+  return r < 0.25 ? "slow" : r < 0.75 ? "average" : "fast";
+}
+
+/** A swipe time spread evenly from half to one and a half times the player's speed. */
+export function swipeMs(rng: Rng, speed: Speed): number {
+  return Math.round(SPEED_MS[speed] * (0.5 + rng()));
+}
+
+export interface SimFull extends SimTrip {
+  speed: Speed;
+  cards: number;
+  outcome: "clear" | "saved" | "over";
+  perfect: boolean;
+}
+
+/** One simulated trip with timing, the meter, bonus cards, the scale and the floor. */
+export function simTripFull(rng: Rng, seed: number, core: Core, pack: Pack, follow: Follow, speed: Speed): SimFull {
+  const deal = dealTrip(seed, core, pack);
+  const meter = new Meter("trip", deal.items.length);
+  const actions: Action[] = deal.items.map((item, i) => {
+    const ms = swipeMs(rng, speed);
+    const limit = itemTime("trip", i, deal.items.length) ?? Infinity;
+    const timedOut = ms > limit;
+    meter.swipe(i, timedOut ? limit : ms, timedOut);
+    return timedOut ? "KEEP" : simAction(rng, item[follow], item.home);
+  });
+  const earned = deal.bonuses.slice(0, meter.cards);
+  const packedItems = () => deal.items.flatMap((it, index) => (actions[index] === "PACK" ? [{ index, tenths: it.tenths, cloth: it.cloth }] : []));
+  const w = weighIn(deal.trip.bag, packedItems(), earned.map((b) => b.effect));
+  if (w.outcome === "over") {
+    const free = new Set(w.weightless);
+    const order = packedItems()
+      .filter((p) => !free.has(p.index))
+      .sort((a, b) => deal.items[a.index][follow] / a.tenths - deal.items[b.index][follow] / b.tenths);
+    for (const p of order) {
+      if (bagTenths(deal.trip.bag, packedItems().filter((q) => !free.has(q.index))) <= w.limit) break;
+      actions[p.index] = "THROW";
+    }
+  }
+  const forgive = earned.filter((b) => b.effect.kind === "forgive").length;
+  const s = score(
+    deal.items.map((item, k) => ({ item, action: actions[k] })),
+    { cards: meter.cards, perfect: w.outcome !== "over" && w.perfect, forgive },
+  );
+  return {
+    bag: deal.trip.bag,
+    destination: deal.trip.destination.id,
+    floor: w.outcome === "over",
+    gap: gap(s),
+    him: s.him,
+    her: s.her,
+    speed,
+    cards: meter.cards,
+    outcome: w.outcome,
+    perfect: w.outcome !== "over" && w.perfect,
+  };
+}
+
+/** Pack, keep or throw everything, scored as swiped (the design's simulated range assumes no floor). Scores without extras. */
+export function simEverything(seed: number, core: Core, pack: Pack, action: Action, staff = false): { him: number; her: number } {
+  const deal = dealTrip(seed, core, pack);
+  const actions: Action[] = deal.items.map(() => action);
+  if (action === "PACK" && staff) {
+    const packed = deal.items.map((it, index) => ({ index, tenths: it.tenths, cloth: it.cloth }));
+    for (const i of staffRemove(deal.trip.bag, packed, [], deal.trip.bag * 10)) actions[i] = "THROW";
+  }
+  const s = score(deal.items.map((item, k) => ({ item, action: actions[k] })));
+  return { him: s.baseHim, her: s.baseHer };
 }

@@ -69,7 +69,7 @@ Set this to `singapore`, `aussie` or `aussie_asian`. Everything before task 1.13
 - [x] **4.6 Score reveal.** The five steps in `game_design.md` section 8, including `forgive` cards. *Done when:* it takes 6 seconds or less, and a tap jumps to the end.
 - [x] **4.7 Instant next round.** *Done when:* an automated test measures 5 seconds or less from Roll again to the first item.
 - [x] **4.8 Passport stamps.** The 18 stamps, a page to view them, and the results screen notice. *Done when:* they survive a reload, and the game still works with browser storage turned off.
-- [ ] **4.9 Balance test, cards.** The rest of `game_design.md` section 12. *Done when:* every row passes for all three packs.
+- [x] **4.9 Balance test, cards.** The rest of `game_design.md` section 12. *Done when:* every row passes for all three packs.
 - [ ] **4.10 Phase 4 playthrough.** *Done when:* a fast run and a slow run both pass, and the Phase 4 exit checks are ticked.
 
 ## Phase 5: Ready for creators
@@ -105,11 +105,15 @@ Do not start until the owner names a pack here.
 
 Suggested changes to rules, numbers or items, for the owner to accept or reject.
 
+- **Balance, "pack everything" (section 12).** Scored as swiped, packing everything averages 14 to 15 (HIM) and 21 to 24 (HER), well under 35. If the airport floor runs (staff remove the heaviest items, which then score as THROW), aussie_asian HIM rises to 38, over the 35 cap; singapore and aussie stay at 32. The test currently scores the row as swiped, which matches the design's simulated -34 to 24 range. If the row should include the floor, consider lowering a heavy HIM-need item in `packs/aussie_asian.md` or the 30 kg bag's basics.
+
 ## Playtest notes
 
 ## Log
 
 Newest first: date, task, what changed.
+
+- 2026-12-23, 4.9: Balance test with cards: players take the speed mix in section 12 (2.3/1.5/1.0 s, 25/50/25%), run the real meter, cards, scale and floor. All three packs pass every row: 20/30 kg clear 30 to 40%, saved 34 to 37%, floor 24 to 32%; 7 kg floor 41 to 50%; perfect 17 to 18%; cards by speed 0.9/1.9/2.6; pack/keep/throw everything 15/24 at most. One proposal filed on how the "pack everything" row treats the floor.
 
 - 2026-12-23, 4.8: Passport stamps: 18 per pack (6 destinations, 5 verdicts, 7 special) earned from each round's facts, saved by id on the device, a "New stamp: ... (n of 18)" notice after the reveal (and on the head-to-head), and a Passport page from the title with "???" for missing ones. Playwright: stamps survive a reload, and a full Moving Day runs with no errors when localStorage throws. Toasts now wrap to two lines.
 
