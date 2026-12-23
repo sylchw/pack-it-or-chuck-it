@@ -298,7 +298,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
       director.report("stampsNew", fresh.join(","));
       if (fresh.length) {
         const names = fresh.map((id) => list.find((s) => s.id === id)?.name ?? id);
-        stampNotice = `New stamp: ${names[0]}${names.length > 1 ? ` +${names.length - 1}` : ""} (${stampMemory(run.pack.id).size} of ${list.length})`;
+        stampNotice = `${names.length > 1 ? `${names.length} new stamps` : "New stamp"}: ${names[0]}. ${stampMemory(run.pack.id).size} of ${list.length}`;
       }
     }
     stage.canvas.dataset.actions = r.actions.join(",");

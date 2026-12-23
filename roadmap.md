@@ -63,10 +63,10 @@ Quick decisions pay off, and one round makes you want another.
 
 Strangers can find it, play it and post it.
 
-- [ ] The share card is 1080×1920, readable at a glance, and shows the game's address
-- [ ] Links show a picture and title when pasted into chat apps
-- [ ] Sound works, and so does mute
-- [ ] Today's trip is the same for two phones in different time zones
+- [x] The share card is 1080×1920, readable at a glance, and shows the game's address
+- [ ] Links show a picture and title when pasted into chat apps (tags and picture are in the build; needs a published site to check in a real chat app)
+- [ ] Sound works, and so does mute (every moment triggers a sound and mute is saved; not yet heard on a real device)
+- [x] Today's trip is the same for two phones in different time zones
 - [ ] It works inside the Instagram and TikTok in-app browsers (owner checks on a real phone)
 - [ ] Every item under "Launch is done when" in `north_star.md` is met
 

@@ -82,3 +82,14 @@ describe("passport stamps", () => {
     }
   });
 });
+
+describe("stamp notice", () => {
+  it("fits in the three toast lines for the longest stamp name in every pack", async () => {
+    const { wrap } = await import("../src/font");
+    for (const p of Object.values(content.packs)) {
+      const longest = stampList(content.core, p).reduce((a, b) => (b.name.length > a.name.length ? b : a));
+      const text = `18 new stamps: ${longest.name}. 18 of 18`;
+      expect(wrap(text, 164).length, text).toBeLessThanOrEqual(3);
+    }
+  });
+});
