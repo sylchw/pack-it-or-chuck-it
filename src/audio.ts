@@ -125,3 +125,10 @@ export function playScale(phase: string, outcome: "clear" | "saved" | "over"): v
     }
   }
 }
+
+/** Taxi rush horn. */
+export function playRush(): void {
+  if (muted || !ctx) return;
+  tone(330, 330, 140, "square", 0.12);
+  setTimeout(() => tone(330, 330, 200, "square", 0.12), 180);
+}

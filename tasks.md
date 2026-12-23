@@ -62,7 +62,7 @@ Set this to `singapore`, `aussie` or `aussie_asian`. Everything before task 1.13
 ## Phase 4: Rushes and rewards
 
 - [x] **4.1 Meter and streaks.** The timing table, streak doubling and rising notes. *Done when:* tests cover each time band, the card limits, and a streak starting and breaking.
-- [ ] **4.2 Taxi rush.** The last 5 trip items and last 3 Moving Day items. *Done when:* the timer drops to 2.5 s, points double, and a streak during the rush does not double them again.
+- [x] **4.2 Taxi rush.** The last 5 trip items and last 3 Moving Day items. *Done when:* the timer drops to 2.5 s, points double, and a streak during the rush does not double them again.
 - [ ] **4.3 Bonus cards.** The seeded draw, the card pop-up and cards held in hand. *Done when:* two players with the same code are offered the same cards, and the pop-up takes 0.8 s or less.
 - [ ] **4.4 Cards at the scale.** `pocket`, `wear` and `allowance` played one at a time, only while the bag is over. *Done when:* each has a test, and the `saved` line shows when a card rescues the bag.
 - [ ] **4.5 Gold items.** Shimmer, "COUNTS DOUBLE", double scoring and the golden dice. *Done when:* a golden code gives the same 4 gold items on another device.
@@ -110,6 +110,8 @@ Suggested changes to rules, numbers or items, for the owner to accept or reject.
 ## Log
 
 Newest first: date, task, what changed.
+
+- 2026-12-23, 4.2: Taxi rush on the last 5 trip items and last 3 Moving Day items: a 0.8 s TAXI RUSH! banner with the pack's `rush_trip` line and a horn, above the item so it never covers it; timer 2.5 s; meter points double, and a streak in the rush does not double again (unit test). Playwright sees the rush start on item 16 of a trip and item 10 of Moving Day, and a rush item times out within 2.7 s. Streak and card lines moved below the bonus bar so they never overlap the banner.
 
 - 2026-12-23, 3.11: Dice playthrough in Chromium and WebKit: five codes deal identical trips and 20-item orders in both browsers (matching `dealTrip`), and a HIM/HER pair goes roll, trip, scale, floor, results, share, then head-to-head. Phase 3 exit checks ticked. Known gap: head-to-head scores include card bonuses but not a perfect pack's +10 (the couple gap ignores both, as designed).
 
