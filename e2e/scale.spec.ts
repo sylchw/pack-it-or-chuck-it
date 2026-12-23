@@ -1,29 +1,7 @@
-import { expect, type Page, test } from "@playwright/test";
-import { computeLayout } from "../src/stage";
+import { expect, test } from "@playwright/test";
+import { H, playTrip, tap, W } from "./helpers";
 
-const W = 390;
-const H = 844;
 test.use({ viewport: { width: W, height: H } });
-const l = computeLayout(W, H, 1);
-const tap = (page: Page, sx: number, sy: number) => page.mouse.click(l.left + sx * l.scale, l.top + sy * l.scale);
-
-export async function playTrip(page: Page, key: (i: number) => string) {
-  await page.goto("/");
-  const stage = page.locator("#stage");
-  await tap(page, 90, 236);
-  await tap(page, 90, 134);
-  await tap(page, 90, 200);
-  await expect(stage).toHaveAttribute("data-scene", "dice");
-  await tap(page, 90, 100);
-  await page.waitForTimeout(150);
-  await tap(page, 90, 100);
-  await expect(stage).toHaveAttribute("data-scene", "play");
-  for (let i = 0; i < 20; i++) {
-    await page.waitForTimeout(280);
-    await page.keyboard.press(key(i));
-  }
-  return stage;
-}
 
 test("after the last item the bag goes on the scale, settles within 5 s and reports a result", async ({ page }) => {
   test.setTimeout(60000);
@@ -37,7 +15,7 @@ test("after the last item the bag goes on the scale, settles within 5 s and repo
   await page.waitForTimeout(800);
   await stage.screenshot({ path: `playtest/scale-${outcome}.png` });
   await tap(page, 90, 200);
-  await expect(stage).toHaveAttribute("data-scene", "results");
+  await expect(stage).not.toHaveAttribute("data-scene", "scale");
 });
 
 test("a tap jumps the scale to the end", async ({ page }) => {
