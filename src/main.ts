@@ -1,4 +1,24 @@
 import { GAME_NAME } from "./game";
+import { PALETTE } from "./palette";
+import { createStage, toStage } from "./stage";
+import { drawTestPattern } from "./testPattern";
 
-const app = document.querySelector<HTMLDivElement>("#app");
-if (app) app.textContent = GAME_NAME;
+document.title = GAME_NAME;
+Object.assign(document.body.style, { margin: "0", overflow: "hidden", background: "#111" });
+const app = document.querySelector<HTMLDivElement>("#app")!;
+Object.assign(app.style, { position: "fixed", inset: "0" });
+
+const stage = createStage(app);
+const params = new URLSearchParams(location.search);
+
+if (params.has("pattern")) {
+  drawTestPattern(stage.ctx);
+} else {
+  stage.ctx.fillStyle = PALETTE[1];
+  stage.ctx.fillRect(0, 0, 180, 320);
+}
+
+stage.canvas.addEventListener("pointerdown", (e) => {
+  const p = toStage(e.clientX, e.clientY, stage.layout());
+  stage.canvas.dataset.lastPointer = p ? `${p.x},${p.y}` : "off";
+});
