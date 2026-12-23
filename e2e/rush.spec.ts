@@ -21,6 +21,18 @@ test("the taxi rush is announced on the 16th trip item, and its timer is 2.5 s",
   }
   await expect(stage).toHaveAttribute("data-rush", "15");
   await page.waitForTimeout(100);
+  const drawn = await page.evaluate(
+    () =>
+      new Promise<{ text: string; y: number; h: number }[]>((r) => {
+        const t = (window as unknown as { __textLog: { on: boolean; lines: { text: string; y: number; h: number }[] } }).__textLog;
+        t.lines = [];
+        t.on = true;
+        requestAnimationFrame(() => ((t.on = false), r(t.lines)));
+      }),
+  );
+  const banner = drawn.filter((l) => l.text === "TAXI RUSH!" || "Taxi downstairs! Meter running!".includes(l.text));
+  expect(banner.length).toBeGreaterThanOrEqual(2);
+  for (const l of banner) expect(l.y + l.h, l.text).toBeLessThanOrEqual(80);
   await stage.screenshot({ path: "playtest/taxi-rush.png" });
   const before = Number((await stage.getAttribute("data-timeouts")) ?? "0");
   await page.waitForTimeout(2700);
