@@ -14,6 +14,7 @@ export function stampCell(i: number): Rect {
 export function passportScene(stamps: StampDef[], owned: Set<string>, back: () => void): Scene {
   return {
     name: "passport",
+    focusables: () => [BACK],
     input(e) {
       if (e.type === "tap" && inside(BACK, e.x, e.y)) back();
     },

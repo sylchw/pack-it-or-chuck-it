@@ -1,4 +1,5 @@
 import type { InputEvent } from "../input";
+import type { Rect } from "../ui";
 
 export interface Scene {
   readonly name: string;
@@ -7,6 +8,8 @@ export interface Scene {
   input?(e: InputEvent, now: number): void;
   /** Called when another scene replaces this one. */
   leave?(): void;
+  /** Areas the keyboard can focus, in Tab order. Enter or Space taps the focused one. */
+  focusables?(): Rect[];
 }
 
 export interface Director {

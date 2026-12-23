@@ -78,7 +78,7 @@ Set this to `singapore`, `aussie` or `aussie_asian`. Everything before task 1.13
 - [ ] **5.2 Sound pass.** Simple music that speeds up in the rush, plus any moment in `game_design.md` section 1 still without a sound. *Done when:* every moment has one, and the mute setting survives a reload.
 - [x] **5.3 Today's trip.** The title button and daily seed in `game_design.md` section 13. *Done when:* tests in two time zones give the same trip, and it changes at midnight in Singapore.
 - [x] **5.4 Link preview.** Title, description and the build-generated picture. *Done when:* the built page has all three and the repo still has no image files.
-- [ ] **5.5 Comfort pass.** Reduced motion, no colour-only meaning, full keyboard play. *Done when:* an automated keyboard-only run passes.
+- [x] **5.5 Comfort pass.** Reduced motion, no colour-only meaning, full keyboard play. *Done when:* an automated keyboard-only run passes.
 - [x] **5.6 Launch rules check.** Tests for no image, audio or font files in the repo, and no outside network requests. *Done when:* both are part of `npm run check`.
 - [ ] **5.7 Publishing guide.** A short `README.md`: run it, change a joke, publish the static folder. *Done when:* every command in it has been run.
 
@@ -112,6 +112,8 @@ Suggested changes to rules, numbers or items, for the owner to accept or reject.
 ## Log
 
 Newest first: date, task, what changed.
+
+- 2026-12-23, 5.5: Comfort pass. Keyboard: Tab, Shift+Tab or Up move a blinking outline with an arrow between each screen's buttons (title, pick, results, head-to-head including the flip area, floor items, passport, Skip and Mute in play), and Enter or Space presses it; other screens take Enter as a tap. Reduced motion turns off the gap's screen shake, the dice wobble and the title bob. The scale says OVER or UNDER in words, not only red or green. Playwright plays Moving Day, a trip, the scale and the floor with the keyboard only and reduced motion on.
 
 - 2026-12-23, 5.4: Link preview: the build adds a description, Open Graph title/description/image and a large-image card tag, and draws `preview.png` (1200×630) in Node from the game's own sprites and font, encoded by a small PNG writer; the dev server serves it too. Set `SITE_URL` at build time for an absolute image URL (some chat apps need one). A test builds the site and checks all three; the repo still has no image files.
 

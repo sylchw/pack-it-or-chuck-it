@@ -71,3 +71,18 @@ export function drawBag(ctx: CanvasRenderingContext2D, cx: number, bottom: numbe
     ctx.fillRect(x + 3, y - 1, 3, 2);
   }
 }
+
+/** A blinking outline with an arrow, so focus never relies on colour alone. */
+export function drawFocus(ctx: CanvasRenderingContext2D, r: Rect, now: number): void {
+  ctx.fillStyle = Math.floor(now / 400) % 2 ? PALETTE[10] : PALETTE[7];
+  ctx.fillRect(r.x - 2, r.y - 2, r.w + 4, 1);
+  ctx.fillRect(r.x - 2, r.y + r.h + 1, r.w + 4, 1);
+  ctx.fillRect(r.x - 2, r.y - 2, 1, r.h + 4);
+  ctx.fillRect(r.x + r.w + 1, r.y - 2, 1, r.h + 4);
+  drawText(ctx, "→", Math.max(0, r.x - 8), r.y + Math.floor((r.h - 7) / 2), PALETTE[10]);
+}
+
+/** True when the device asks for less motion. */
+export function reducedMotion(): boolean {
+  return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+}

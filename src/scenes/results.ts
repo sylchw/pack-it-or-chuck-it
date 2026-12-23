@@ -3,7 +3,7 @@ import type { Pack } from "../content/types";
 import { drawCentered, drawText, drawWrapped, LINE_H, textWidth, wrap } from "../font";
 import { PALETTE } from "../palette";
 import { gap, mostArgued, packLike, score, verdict, type Action } from "../rules/scoring";
-import { drawButton, inside, type Rect } from "../ui";
+import { drawButton, inside, type Rect, reducedMotion } from "../ui";
 import type { RunResult } from "./play";
 import type { Scene } from "./scene";
 
@@ -87,7 +87,7 @@ export function revealAt(v: ResultsView, t: number): RevealState {
     her: her || 0,
     showGap: t >= c,
     showTitle: t >= d,
-    shake: t >= c && t < c + 250 ? Math.round(Math.sin(t / 15) * 3) : 0,
+    shake: t >= c && t < c + 250 && !reducedMotion() ? Math.round(Math.sin(t / 15) * 3) : 0,
     flipping: t >= b && t < c ? v.forgive.join(" + ") : null,
     full: t >= e,
   };
@@ -162,6 +162,7 @@ export function resultsScene(
   const step = (s: RevealState) => (s.full ? "done" : s.showTitle ? "title" : s.showGap ? "gap" : s.flipping ? "forgive" : s.her !== 0 ? "her" : "him");
   return {
     name: "results",
+    focusables: () => RESULTS_BUTTONS.map((b) => b.rect),
     input(e, now) {
       if (e.type !== "tap" || at === null) return;
       if (now - at < total) {

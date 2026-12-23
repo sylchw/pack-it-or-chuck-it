@@ -56,6 +56,7 @@ export function floorScene(
   report("floorWeight", `${weight()},${limit}`);
   return {
     name: "floor",
+    focusables: () => items.flatMap((it, slot) => (dumped.includes(it.index) ? [] : [floorCell(slot)])),
     update(now) {
       if (at === null) at = now;
       if (endAt === null && now - at >= FLOOR_MS) {
