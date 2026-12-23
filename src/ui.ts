@@ -45,3 +45,28 @@ export function drawToast(ctx: CanvasRenderingContext2D, text: string): void {
   ctx.fillRect(r.x, r.y, r.w, r.h);
   drawText(ctx, text, r.x + 6, r.y + 5, PALETTE[10]);
 }
+
+/** A suitcase that gets fatter with every packed item, whatever it weighs. Its bottom centre is at (cx, bottom). */
+export function drawBag(ctx: CanvasRenderingContext2D, cx: number, bottom: number, packed: number): void {
+  const w = Math.min(46, 24 + packed * 2);
+  const h = Math.min(40, 22 + packed);
+  const x = Math.round(cx - w / 2);
+  const y = bottom - h;
+  ctx.fillStyle = PALETTE[0];
+  ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
+  ctx.fillStyle = PALETTE[4];
+  ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = PALETTE[9];
+  ctx.fillRect(x, y + Math.floor(h / 2), w, 2);
+  ctx.fillStyle = PALETTE[0];
+  ctx.fillRect(cx - 5, y - 5, 10, 2);
+  ctx.fillRect(cx - 5, y - 5, 2, 5);
+  ctx.fillRect(cx + 3, y - 5, 2, 5);
+  ctx.fillRect(x + 2, bottom + 1, 3, 2);
+  ctx.fillRect(x + w - 5, bottom + 1, 3, 2);
+  if (packed > 8) {
+    ctx.fillStyle = PALETTE[6];
+    ctx.fillRect(x + w - 6, y - 2, 4, 3);
+    ctx.fillRect(x + 3, y - 1, 3, 2);
+  }
+}
