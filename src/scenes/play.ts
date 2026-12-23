@@ -1,10 +1,10 @@
-import { buzz, isMuted, playAction, playCard, playStreakNote, setMuted } from "../audio";
+import { buzz, isMuted, playAction, playCard, playRush, playStreakNote, setMuted } from "../audio";
 import { drawSprite } from "../art/draw";
 import type { Bonus, MovingDayItem } from "../content/types";
 import { drawCentered, drawText, drawWrapped, LINE_H, textWidth, wrap } from "../font";
 import { ActionGate } from "../input";
 import { PALETTE } from "../palette";
-import { REACTION_MS, STREAK_FROM } from "../rules/constants";
+import { REACTION_MS, RUSH_ANNOUNCE_MS, STREAK_FROM } from "../rules/constants";
 import { Meter } from "../rules/meter";
 import { type Face, faceFor } from "../rules/reaction";
 import { isRush, type Level, Round } from "../rules/round";
@@ -88,6 +88,7 @@ export function playScene(
   let feedbackCount = 0;
   let finishAt: number | null = null;
   let streakUntil = 0;
+  let rushUntil = 0;
   let cardUntil = 0;
 
   const finish = () => {
@@ -103,6 +104,11 @@ export function playScene(
   };
 
   const scoreMeter = (now: number) => {
+    if (!round.done && isRush(level, round.index, items.length) && rushUntil === 0) {
+      rushUntil = now + RUSH_ANNOUNCE_MS;
+      playRush();
+      director.report("rush", String(round.index));
+    }
     const p = round.played[round.played.length - 1];
     const step = meter.swipe(round.played.length - 1, p.ms, p.timedOut);
     if (step.quickRun >= 2) playStreakNote(step.quickRun);
@@ -196,7 +202,7 @@ export function playScene(
         drawWrapped(ctx, item.name, 6, 156, STAGE_W - 12, PALETTE[7], "center");
         if (round.limit() !== null) {
           const rush = isRush(level, round.index, items.length);
-          if (rush && opts.rushLine) drawWrapped(ctx, opts.rushLine, 10, 206, 160, PALETTE[8], "center");
+          if (rush && opts.rushLine && now >= rushUntil) drawWrapped(ctx, opts.rushLine, 10, 206, 160, PALETTE[8], "center");
           ctx.fillStyle = PALETTE[5];
           ctx.fillRect(10, 178 + LINE_H, 160, 4);
           ctx.fillStyle = rush ? PALETTE[8] : PALETTE[10];
@@ -222,8 +228,14 @@ export function playScene(
           drawSprite(ctx, flying.id, Math.round(flying.x + to.dx * e), Math.round(flying.y + to.dy * e - 30 * Math.sin(t * Math.PI) * (flying.action === "KEEP" ? 0 : 1)), 4);
         }
       }
-      if (now < streakUntil) drawWrapped(ctx, opts.streakLine ?? "On fire!", 6, 62, 168, PALETTE[9], "center");
-      if (now < cardUntil) drawCentered(ctx, "Bonus card!", 62, PALETTE[10], 2);
+      if (now < streakUntil) drawWrapped(ctx, opts.streakLine ?? "On fire!", 6, 232, 168, PALETTE[9], "center");
+      if (now < cardUntil) drawCentered(ctx, "Bonus card!", 244, PALETTE[10], 2);
+      if (now < rushUntil) {
+        ctx.fillStyle = PALETTE[0];
+        ctx.fillRect(0, 52, 180, 27);
+        drawCentered(ctx, level === "trip" ? "TAXI RUSH!" : "RUSH!", 54, PALETTE[10], 2);
+        drawWrapped(ctx, (level === "trip" ? opts.rushLine : opts.coach?.(round.index)) ?? "Faster!", 6, 70, 168, PALETTE[7], "center");
+      }
       if (opts.setupLine && round.index < 3) drawWrapped(ctx, opts.setupLine, 6, 56, 168, PALETTE[6], "center");
       if (opts.labels) {
         const cols: [string, number][] = [
