@@ -186,7 +186,9 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
   (window as unknown as { __textLog: typeof textLog }).__textLog = textLog;
   const link = parseLink(opts.hash ?? "");
   if (link && link.ok) {
-    fromLink({ scenario: link.link.scenario, scenarioCode: link.link.scenarioCode, pack: packFor(link.link.scenario), earlier: link.link.results });
+    const run: Run = { scenario: link.link.scenario, scenarioCode: link.link.scenarioCode, pack: packFor(link.link.scenario), earlier: link.link.results };
+    if (run.earlier.length >= 2) compare(run, run.earlier[0], run.earlier[1], false);
+    else fromLink(run);
   } else if (link && !link.ok) {
     director.go(notYetScene(link.message, title, true));
   } else if (opts.seed !== undefined) {

@@ -111,3 +111,42 @@ test("the second player sees the head-to-head and flips the arguments one at a t
   await stage.screenshot({ path: "playtest/h2h-open.png" });
   expect(Number(await stage.getAttribute("data-couple-gap"))).toBeGreaterThan(50);
 });
+
+test("the first player opens the link sent back and sees the same head-to-head without replaying", async ({ browser }) => {
+  test.setTimeout(60000);
+  const firstCtx = await browser.newContext({ viewport: { width: W, height: H } });
+  const first = await firstCtx.newPage();
+  await first.goto("/");
+  await tap(first, 90, 208);
+  await tap(first, 90, 170);
+  await play(first, twelve);
+  await expect(first.locator("#stage")).toHaveAttribute("data-scene", "results");
+  const link = (await first.locator("#stage").getAttribute("data-link"))!;
+
+  const second = await (await browser.newContext({ viewport: { width: W, height: H } })).newPage();
+  await second.goto(`/${link}`);
+  const s2 = second.locator("#stage");
+  await expect(s2).toHaveAttribute("data-scene", "pick");
+  await tap(second, 90, 134);
+  await expect(s2).toHaveAttribute("data-scene", "hint");
+  await tap(second, 90, 200);
+  await play(second, [...twelve].reverse());
+  await expect(s2).toHaveAttribute("data-scene", "headToHead");
+  const back = (await s2.getAttribute("data-link"))!;
+  expect(back).toMatch(/^#[0-9A-Z]{7}-[0-9A-Z]{10}-[0-9A-Z]{10}$/);
+  const want = {
+    gap: await s2.getAttribute("data-couple-gap"),
+    labels: await s2.getAttribute("data-labels"),
+    args: await s2.getAttribute("data-arguments"),
+  };
+
+  const again = await firstCtx.newPage();
+  await again.goto(`/${back}`);
+  const s1 = again.locator("#stage");
+  await expect(s1).toHaveAttribute("data-scene", "headToHead");
+  expect(await s1.getAttribute("data-couple-gap")).toBe(want.gap);
+  expect(await s1.getAttribute("data-labels")).toBe(want.labels);
+  expect(await s1.getAttribute("data-arguments")).toBe(want.args);
+  expect(want.labels).toBe("HER,HIM");
+  await s1.screenshot({ path: "playtest/h2h-sent-back.png" });
+});
