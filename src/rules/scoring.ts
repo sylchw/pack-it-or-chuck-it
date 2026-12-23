@@ -29,6 +29,8 @@ export interface Swipe {
 export interface Extras {
   cards: number;
   perfect: boolean;
+  /** Forgive cards: for each judge, the n swipes that cost the most points count as 0. */
+  forgive?: number;
 }
 
 export interface JudgeScores {
@@ -39,21 +41,28 @@ export interface JudgeScores {
   baseHer: number;
 }
 
-function judgeBase(swipes: Swipe[], judge: "him" | "her"): number {
-  let pts = 0;
-  let total = 0;
-  for (const { item, action } of swipes) {
-    const mult = item.gold ? 2 : 1;
-    pts += points(action, item[judge], item.home) * mult;
-    total += Math.abs(item[judge]) * mult;
-  }
+function swipePoints(swipes: Swipe[], judge: "him" | "her"): number[] {
+  return swipes.map(({ item, action }) => points(action, item[judge], item.home) * (item.gold ? 2 : 1));
+}
+
+/** The losses forgive cards cancel for a judge, worst first. */
+export function forgiven(swipes: Swipe[], judge: "him" | "her", forgive: number): number[] {
+  return [...swipePoints(swipes, judge)]
+    .sort((a, b) => a - b)
+    .slice(0, forgive)
+    .filter((p) => p < 0);
+}
+
+function judgeBase(swipes: Swipe[], judge: "him" | "her", forgive = 0): number {
+  const total = swipes.reduce((sum, { item }) => sum + Math.abs(item[judge]) * (item.gold ? 2 : 1), 0);
+  const pts = swipePoints(swipes, judge).reduce((a, b) => a + b, 0) - forgiven(swipes, judge, forgive).reduce((a, b) => a + b, 0);
   return total === 0 ? 0 : Math.round((100 * pts) / total);
 }
 
 export function score(swipes: Swipe[], extras: Extras = { cards: 0, perfect: false }): JudgeScores {
   const bonus = 5 * extras.cards + (extras.perfect ? 10 : 0);
-  const baseHim = judgeBase(swipes, "him");
-  const baseHer = judgeBase(swipes, "her");
+  const baseHim = judgeBase(swipes, "him", extras.forgive);
+  const baseHer = judgeBase(swipes, "her", extras.forgive);
   return { him: baseHim + bonus, her: baseHer + bonus, baseHim, baseHer };
 }
 
