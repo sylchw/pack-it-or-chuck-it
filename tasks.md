@@ -68,7 +68,7 @@ Set this to `singapore`, `aussie` or `aussie_asian`. Everything before task 1.13
 - [x] **4.5 Gold items.** Shimmer, "COUNTS DOUBLE", double scoring and the golden dice. *Done when:* a golden code gives the same 4 gold items on another device.
 - [x] **4.6 Score reveal.** The five steps in `game_design.md` section 8, including `forgive` cards. *Done when:* it takes 6 seconds or less, and a tap jumps to the end.
 - [x] **4.7 Instant next round.** *Done when:* an automated test measures 5 seconds or less from Roll again to the first item.
-- [ ] **4.8 Passport stamps.** The 18 stamps, a page to view them, and the results screen notice. *Done when:* they survive a reload, and the game still works with browser storage turned off.
+- [x] **4.8 Passport stamps.** The 18 stamps, a page to view them, and the results screen notice. *Done when:* they survive a reload, and the game still works with browser storage turned off.
 - [ ] **4.9 Balance test, cards.** The rest of `game_design.md` section 12. *Done when:* every row passes for all three packs.
 - [ ] **4.10 Phase 4 playthrough.** *Done when:* a fast run and a slow run both pass, and the Phase 4 exit checks are ticked.
 
@@ -110,6 +110,8 @@ Suggested changes to rules, numbers or items, for the owner to accept or reject.
 ## Log
 
 Newest first: date, task, what changed.
+
+- 2026-12-23, 4.8: Passport stamps: 18 per pack (6 destinations, 5 verdicts, 7 special) earned from each round's facts, saved by id on the device, a "New stamp: ... (n of 18)" notice after the reveal (and on the head-to-head), and a Passport page from the title with "???" for missing ones. Playwright: stamps survive a reload, and a full Moving Day runs with no errors when localStorage throws. Toasts now wrap to two lines.
 
 - 2026-12-23, 4.7: Roll again goes straight to a new roll; the dice start packing on their own 1.4 s after landing (a tap still skips). Playwright measures 3.3 s from tapping Roll again to the first item, and the new deal differs. Also fixed: forgive cards had leaked into the couple gap; it now uses plain swipe scores only, with a test.
 

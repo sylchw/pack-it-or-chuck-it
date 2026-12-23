@@ -1,4 +1,4 @@
-import { drawText, textWidth } from "./font";
+import { drawText, textWidth, wrap } from "./font";
 import { PALETTE } from "./palette";
 import type { Action } from "./rules/scoring";
 
@@ -39,11 +39,12 @@ export function actionButtonAt(x: number, y: number): Action | null {
 }
 
 export function drawToast(ctx: CanvasRenderingContext2D, text: string): void {
-  const w = Math.min(176, textWidth(text) + 12);
-  const r: Rect = { x: Math.floor((180 - w) / 2), y: 250, w, h: 18 };
+  const lines = wrap(text, 164).slice(0, 2);
+  const w = Math.min(176, Math.max(...lines.map(textWidth)) + 12);
+  const r: Rect = { x: Math.floor((180 - w) / 2), y: 250 - (lines.length - 1) * 10, w, h: 8 + lines.length * 10 };
   ctx.fillStyle = PALETTE[0];
   ctx.fillRect(r.x, r.y, r.w, r.h);
-  drawText(ctx, text, r.x + 6, r.y + 5, PALETTE[10]);
+  lines.forEach((ln, i) => drawText(ctx, ln, r.x + Math.floor((w - textWidth(ln)) / 2), r.y + 5 + i * 10, PALETTE[10]));
 }
 
 /** A suitcase that gets fatter with every packed item, whatever it weighs. Its bottom centre is at (cx, bottom). */

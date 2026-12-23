@@ -14,6 +14,9 @@ import { drawMovingDay } from "./rules/movingDay";
 import { dealTrip, type Deal } from "./rules/deal";
 import { weighIn } from "./rules/scale";
 import { replay } from "./rules/replay";
+import { score, verdict } from "./rules/scoring";
+import { earnStamps, ownedStamps, roundStamps, stampList } from "./stamps";
+import { passportScene } from "./scenes/passport";
 import { scaleScene } from "./scenes/scale";
 import { floorScene } from "./scenes/floor";
 import { playReveal, playScale } from "./audio";
@@ -65,6 +68,11 @@ function packFor(s: Scenario): Pack | undefined {
 }
 
 export function startGame(stage: Stage, opts: GameOptions = {}): void {
+  const stampSets = new Map<string, Set<string>>();
+  const stampMemory = (pack: string) => {
+    if (!stampSets.has(pack)) stampSets.set(pack, ownedStamps(pack));
+    return stampSets.get(pack)!;
+  };
   let scene: Scene;
   let toast: { text: string; until: number } | null = null;
   let player: Player | null = savedPlayer();
@@ -108,7 +116,9 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
         if (b === "movingDay") withPlayer(() => start(freshRun("movingDay")));
         else if (b === "dice") dice();
         else if (b === "code") enterCode();
-        else pick(title);
+        else if (b === "passport") {
+          if (opts.pack) director.go(passportScene(stampList(content.core, opts.pack), stampMemory(opts.pack.id), title));
+        } else pick(title);
       }),
     );
 
@@ -204,10 +214,11 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
     const lines = { clear: pack.moments.clear, saved: pack.moments.saved, over: pack.moments.over, perfect: pack.moments.perfect };
     const names = Object.fromEntries(deal.items.map((it, i) => [i, it.name]));
     const afterScale = () => {
-      if (w.outcome !== "over") return done(run, r, { perfect: w.perfect });
+      const facts = { trip: deal, outcome: w.outcome };
+      if (w.outcome !== "over") return done(run, r, { perfect: w.perfect, ...facts });
       const floorItems = packed.map((p) => ({ ...p, id: deal.items[p.index].id, name: deal.items[p.index].name }));
       director.go(
-        floorScene(deal.trip.bag, floorItems, w.weightless, w.limit, pack.moments.staff, (f) => done(run, r, { dumped: [...f.dumped, ...f.staff] }), director.report),
+        floorScene(deal.trip.bag, floorItems, w.weightless, w.limit, pack.moments.staff, (f) => done(run, r, { dumped: [...f.dumped, ...f.staff], playerDumps: f.dumped.length, ...facts }), director.report),
       );
     };
     director.go(
@@ -218,7 +229,11 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
     );
   };
 
-  const done = (run: Run, played: RunResult, extra: { perfect?: boolean; dumped?: number[] } = {}) => {
+  const done = (
+    run: Run,
+    played: RunResult,
+    extra: { perfect?: boolean; dumped?: number[]; playerDumps?: number; trip?: Deal; outcome?: "clear" | "saved" | "over" } = {},
+  ) => {
     markMovingDayDone();
     const dumped = new Set(extra.dumped ?? []);
     const r: RunResult = { ...played, actions: played.actions.map((a, i) => (dumped.has(i) ? "THROW" : a)) };
@@ -228,16 +243,44 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
       bonuses: r.cards,
     };
     const resultCode = encodeResult(run.scenarioCode, mine);
+    const view = resultsView(r, run.pack, extra.perfect);
+    let stampNotice: string | null = null;
+    if (run.pack) {
+      const t = extra.trip?.trip;
+      const passportIndex = extra.trip?.items.findIndex((i) => i.id === "passport") ?? -1;
+      const ids = roundStamps({
+        level: t ? "trip" : "movingDay",
+        destination: t?.destination.id,
+        domestic: t?.tags.includes("domestic"),
+        verdict: verdict(score(r.items.map((item, i) => ({ item, action: r.actions[i] })), { cards: r.cards, perfect: !!extra.perfect, forgive: view.forgive.length })),
+        bag: t?.bag,
+        outcome: extra.outcome,
+        perfect: extra.perfect,
+        playerDumps: extra.playerDumps,
+        golden: t?.golden,
+        bestQuickRun: played.bestQuick,
+        threwPassport: passportIndex >= 0 && r.actions[passportIndex] === "THROW",
+      });
+      const fresh = earnStamps(run.pack.id, ids, stampMemory(run.pack.id));
+      const list = stampList(content.core, run.pack);
+      director.report("stampsNew", fresh.join(","));
+      if (fresh.length) {
+        const names = fresh.map((id) => list.find((s) => s.id === id)?.name ?? id);
+        stampNotice = `New stamp: ${names[0]}${names.length > 1 ? ` +${names.length - 1}` : ""} (${stampMemory(run.pack.id).size} of ${list.length})`;
+      }
+    }
     stage.canvas.dataset.actions = r.actions.join(",");
     stage.canvas.dataset.coded = mine.actions.join(",");
     stage.canvas.dataset.timeouts = String(r.timedOut.filter(Boolean).length);
     stage.canvas.dataset.resultCode = resultCode;
     stage.canvas.dataset.link = linkHash(run.scenarioCode, resultCode);
-    director.report("gap", String(resultsView(r, run.pack, extra.perfect).gap));
+    director.report("gap", String(view.gap));
     if (run.earlier.length > 0) {
       const first = run.earlier[0];
       stage.canvas.dataset.link = linkHash(run.scenarioCode, encodeResult(run.scenarioCode, first), resultCode);
-      return compare(run, first, mine, true);
+      compare(run, first, mine, true);
+      if (stampNotice) director.toast(stampNotice);
+      return;
     }
     director.go(
       resultsScene(
@@ -252,6 +295,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
         (st) => {
           director.report("reveal", st);
           playReveal(st);
+          if (st === "done" && stampNotice) director.toast(stampNotice);
         },
       ),
     );
