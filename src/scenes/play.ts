@@ -4,7 +4,7 @@ import type { Bonus, MovingDayItem } from "../content/types";
 import { drawCentered, drawText, drawWrapped, LINE_H, textWidth, wrap } from "../font";
 import { ActionGate } from "../input";
 import { PALETTE } from "../palette";
-import { REACTION_MS, RUSH_ANNOUNCE_MS, STREAK_FROM } from "../rules/constants";
+import { CARD_POP_MS, REACTION_MS, RUSH_ANNOUNCE_MS, STREAK_FROM } from "../rules/constants";
 import { Meter } from "../rules/meter";
 import { type Face, faceFor } from "../rules/reaction";
 import { isRush, type Level, Round } from "../rules/round";
@@ -115,7 +115,8 @@ export function playScene(
     if (step.streak && step.quickRun === STREAK_FROM) streakUntil = now + 1000;
     if (step.card) {
       playCard();
-      cardUntil = now + 800;
+      cardUntil = now + CARD_POP_MS;
+      director.report("cardsEarned", bonuses.slice(0, meter.cards).map((b) => b.id).join(","));
     }
     director.report("meter", `${meter.value},${meter.cards},${step.streak ? 1 : 0}`);
   };
@@ -215,8 +216,16 @@ export function playScene(
         ctx.fillRect(40, 196, Math.round((130 * meter.value) / meter.full), 3);
         drawText(ctx, "BONUS", 6, 194, PALETTE[6]);
         for (let c = 0; c < meter.maxCards; c++) {
-          ctx.fillStyle = c < meter.cards ? PALETTE[10] : PALETTE[5];
-          ctx.fillRect(4 + c * 9, 38, 7, 9);
+          const earned = c < meter.cards;
+          ctx.fillStyle = PALETTE[0];
+          ctx.fillRect(3 + c * 10, 37, 9, 11);
+          ctx.fillStyle = earned ? PALETTE[10] : PALETTE[5];
+          ctx.fillRect(4 + c * 10, 38, 7, 9);
+          if (earned) {
+            ctx.fillStyle = PALETTE[9];
+            ctx.fillRect(6 + c * 10, 40, 3, 1);
+            ctx.fillRect(6 + c * 10, 43, 3, 1);
+          }
         }
       }
       if (flying) {
@@ -229,7 +238,19 @@ export function playScene(
         }
       }
       if (now < streakUntil) drawWrapped(ctx, opts.streakLine ?? "On fire!", 6, 232, 168, PALETTE[9], "center");
-      if (now < cardUntil) drawCentered(ctx, "Bonus card!", 244, PALETTE[10], 2);
+      if (now < cardUntil) {
+        const card = bonuses[meter.cards - 1];
+        const k = Math.min(1, (now - (cardUntil - CARD_POP_MS)) / 120);
+        const h = Math.round(40 * k);
+        ctx.fillStyle = PALETTE[0];
+        ctx.fillRect(10, 262 - h, 160, h + 2);
+        ctx.fillStyle = PALETTE[10];
+        ctx.fillRect(12, 264 - h, 156, h - 2);
+        if (k >= 1) {
+          drawCentered(ctx, "BONUS CARD", 226, PALETTE[1]);
+          drawWrapped(ctx, card?.text ?? "Bonus!", 16, 237, 148, PALETTE[1], "center");
+        }
+      }
       if (now < rushUntil) {
         ctx.fillStyle = PALETTE[0];
         ctx.fillRect(0, 52, 180, 27);

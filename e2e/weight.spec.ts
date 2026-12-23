@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { loadContent } from "../src/content/load";
 import { computeLayout } from "../src/stage";
 
 const W = 390;
@@ -37,8 +38,10 @@ test("no weight, total or warning appears before the scale, and the bag grows wi
     t.on = false;
     return [...new Set(t.lines.map((x) => x.text))];
   });
+  const bonusText = loadContent(`${process.cwd()}/packs`).packs.singapore.bonuses.map((b) => b.text);
   for (const line of lines) {
     if (line === `${bag} kg`) continue;
+    if (bonusText.some((t) => t.includes(line))) continue;
     expect(line, `"${line}" gives the weight away`).not.toMatch(/\bkg\b|\d+\.\d|heavy|over|weigh|total|limit/i);
   }
   expect(lines).toContain(`${bag} kg`);
