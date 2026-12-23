@@ -38,7 +38,7 @@ Set this to `singapore`, `aussie` or `aussie_asian`. Everything before task 1.13
 ## Phase 2: Couples can compare
 
 - [x] **2.1 Codes.** Write and read scenario and result codes. *Done when:* 1,000 random runs survive a round trip with the same scores, and at least 90% of single-character mistakes in scenario codes are caught.
-- [ ] **2.2 Opening a link.** Player pick, hint, then the shared scenario, with a "locked until you finish" notice. *Done when:* the partner's result appears nowhere on screen before the end.
+- [x] **2.2 Opening a link.** Player pick, hint, then the shared scenario, with a "locked until you finish" notice. *Done when:* the partner's result appears nowhere on screen before the end.
 - [ ] **2.3 Head-to-head.** Everything in `game_design.md` section 10, with arguments flipping over one at a time. *Done when:* it reads correctly for him and her, two hims, two hers and just judge me.
 - [ ] **2.4 Send to partner.** The phone's share menu where it exists, otherwise copy the link, with the 7-character code always visible. *Done when:* both routes work.
 - [ ] **2.5 Send it back.** The link holding both results. *Done when:* the first player sees the same head-to-head without replaying.
@@ -110,6 +110,8 @@ Suggested changes to rules, numbers or items, for the owner to accept or reject.
 ## Log
 
 Newest first: date, task, what changed.
+
+- 2026-12-23, 2.2: Links `#SCENARIO[-FIRST[-SECOND]]` open the player pick (with the locked notice when a partner has played), then a one-screen swipe hint for anyone who has never swiped, then the same deck. A two-browser Playwright run checks no score, gap or bare number appears before the end; bad and old codes show their messages.
 
 - 2026-12-23, 2.1: Scenario (7 chars, 35 bits) and result (10 chars, 50 bits) codes in Crockford base32 with weighted checksums; 1,000 random Moving Day runs round-trip with identical scores, and 97.2% of single-character mistakes in scenario codes are caught.
 

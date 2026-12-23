@@ -1,17 +1,23 @@
 import content from "virtual:content";
 import { lastSound, soundsPlayed, unlockAudio } from "./audio";
-import type { MovingDayItem, Pack } from "./content/types";
+import type { MovingDayItem, Pack, PackId } from "./content/types";
 import { textLog } from "./font";
 import { attachInput, type InputEvent } from "./input";
+import { linkHash, parseLink } from "./link";
 import { markMovingDayDone, movingDayDone, type Player, savedPlayer, savePlayer } from "./player";
+import { type CodedAction, encodeResult, encodeScenario, type Result, type Scenario } from "./rules/codes";
 import { coachLine } from "./rules/coaching";
+import { CONTENT_VERSION } from "./rules/constants";
 import { drawMovingDay } from "./rules/movingDay";
+import type { Action } from "./rules/scoring";
+import { hintScene, LOCKED_TEXT } from "./scenes/hint";
 import { notYetScene } from "./scenes/notYet";
 import { pickScene } from "./scenes/pick";
 import { playScene, type RunItem, type RunResult } from "./scenes/play";
 import { resultsScene, resultsView } from "./scenes/results";
 import type { Director, Scene } from "./scenes/scene";
 import { titleScene } from "./scenes/title";
+import { loadSetting, saveSetting } from "./settings";
 import type { Stage } from "./stage";
 
 export const GAME_NAME = "Pack It or Chuck It";
@@ -24,10 +30,26 @@ export function newSeed(): number {
   return crypto.getRandomValues(new Uint32Array(1))[0] & 0xffffff;
 }
 
+const CODED: Record<Action, CodedAction> = { PACK: 0, KEEP: 1, THROW: 2 };
+
+export interface Run {
+  scenario: Scenario;
+  scenarioCode: string;
+  pack?: Pack;
+  /** Results from the link, played before this one. */
+  earlier: Result[];
+}
+
 export interface GameOptions {
   pack?: Pack;
   /** Start Moving Day straight away with this seed, skipping the title. */
   seed?: number;
+  /** The part of the URL after #. */
+  hash?: string;
+}
+
+function packFor(s: Scenario): Pack | undefined {
+  return s.pack === "none" ? undefined : content.packs[s.pack as PackId];
 }
 
 export function startGame(stage: Stage, opts: GameOptions = {}): void {
@@ -35,6 +57,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
   let player: Player | null = savedPlayer();
   const input = attachInput(stage.canvas, stage.layout, (e: InputEvent) => {
     unlockAudio();
+    if (e.type === "action") saveSetting("swiped", "1");
     scene.input?.(e, performance.now());
     stage.canvas.dataset.sounds = String(soundsPlayed());
     stage.canvas.dataset.lastSound = lastSound();
@@ -48,22 +71,27 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
     report: (k, v) => (stage.canvas.dataset[k] = v),
   };
 
+  const freshRun = (level: Scenario["level"]): Run => {
+    const scenario: Scenario = { version: CONTENT_VERSION, pack: opts.pack?.id ?? "none", level, seed: newSeed() };
+    return { scenario, scenarioCode: encodeScenario(scenario), pack: opts.pack, earlier: [] };
+  };
+
   const title = () =>
     director.go(
       titleScene(movingDayDone(), player, (b) => {
-        if (b === "movingDay") withPlayer(() => movingDay(newSeed()));
+        if (b === "movingDay") withPlayer(() => start(freshRun("movingDay")));
         else if (b === "dice") dice();
         else pick(title);
       }),
     );
 
-  const pick = (then: () => void) =>
+  const pick = (then: () => void, notice?: string) =>
     director.go(
       pickScene((p) => {
         player = p;
         savePlayer(p);
         then();
-      }),
+      }, notice),
     );
 
   const withPlayer = (then: () => void) => (player ? then() : pick(then));
@@ -73,36 +101,56 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
     director.go(notYetScene("The dice", title));
   };
 
-  const movingDay = (seed: number) => {
-    const draw = drawMovingDay(seed, content.core, opts.pack);
-    const rush = opts.pack?.moments.rush_home ?? "Faster!";
-    stage.canvas.dataset.seed = String(seed);
+  const start = (run: Run) => {
+    if (run.scenario.level === "dice") return dice();
+    const draw = drawMovingDay(run.scenario.seed, content.core, run.pack);
+    const rush = run.pack?.moments.rush_home ?? "Faster!";
+    stage.canvas.dataset.seed = String(run.scenario.seed);
+    stage.canvas.dataset.scenarioCode = run.scenarioCode;
     stage.canvas.dataset.deck = draw.deck.map((i) => i.id).join(",");
     director.go(
-      playScene(director, "movingDay", draw.deck.map(runItem), draw.bonuses, done, {
+      playScene(director, "movingDay", draw.deck.map(runItem), draw.bonuses, (r) => done(run, r), {
         coach: (i) => coachLine(i, draw.deck.length, rush),
         onSkip: dice,
-        setupLine: opts.pack?.setupLine,
-        labels: opts.pack?.actions,
+        setupLine: run.pack?.setupLine,
+        labels: run.pack?.actions,
       }),
     );
   };
 
-  const done = (r: RunResult) => {
+  const fromLink = (run: Run) => {
+    const locked = run.earlier.length > 0 ? LOCKED_TEXT : undefined;
+    const go = () => start(run);
+    pick(() => (loadSetting("swiped") === "1" ? go() : director.go(hintScene(!!locked, go))), locked);
+  };
+
+  const done = (run: Run, r: RunResult) => {
     markMovingDayDone();
+    const mine: Result = { player: player ?? "judge", actions: r.actions.map((a) => CODED[a]), bonuses: 0 };
+    const resultCode = encodeResult(run.scenarioCode, mine);
     stage.canvas.dataset.actions = r.actions.join(",");
     stage.canvas.dataset.timeouts = String(r.timedOut.filter(Boolean).length);
-    director.report("gap", String(resultsView(r, opts.pack).gap));
+    stage.canvas.dataset.resultCode = resultCode;
+    stage.canvas.dataset.link = linkHash(run.scenarioCode, resultCode);
+    director.report("gap", String(resultsView(r, run.pack).gap));
     director.go(
-      resultsScene(r, opts.pack, (b) => {
+      resultsScene(r, run.pack, (b) => {
         if (b === "again") dice();
       }),
     );
   };
 
   (window as unknown as { __textLog: typeof textLog }).__textLog = textLog;
-  if (opts.seed !== undefined) movingDay(opts.seed);
-  else title();
+  const link = parseLink(opts.hash ?? "");
+  if (link && link.ok) {
+    fromLink({ scenario: link.link.scenario, scenarioCode: link.link.scenarioCode, pack: packFor(link.link.scenario), earlier: link.link.results });
+  } else if (link && !link.ok) {
+    director.go(notYetScene(link.message, title, true));
+  } else if (opts.seed !== undefined) {
+    const scenario: Scenario = { version: CONTENT_VERSION, pack: opts.pack?.id ?? "none", level: "movingDay", seed: opts.seed };
+    start({ scenario, scenarioCode: encodeScenario(scenario), pack: opts.pack, earlier: [] });
+  } else title();
+
   const frame = (now: number) => {
     scene.update?.(now);
     scene.draw(stage.ctx, now);
