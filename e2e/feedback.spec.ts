@@ -36,7 +36,8 @@ test("every swipe reacts within 100 ms with its own sound, faces and a buzz", as
 });
 
 test("no numbers show during a run apart from item names", async ({ page }) => {
-  const allowed = new Set(["← THROW", "KEEP ↓", "PACK →", "SOUND", "MUTED"]);
+  const allowed = new Set(["← THROW", "KEEP ↓", "PACK →", "SOUND", "MUTED", "Skip"]);
+  const coaching = ["Swipe right to pack", "down to leave at mum's", "left to chuck", "Be quick. Quick swipes fill the meter.", "Faster!"];
   for (const key of ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowRight"]) {
     await page.evaluate(() => {
       const t = (window as unknown as { __textLog: { on: boolean; lines: { text: string }[] } }).__textLog;
@@ -53,7 +54,7 @@ test("no numbers show during a run apart from item names", async ({ page }) => {
     });
     const names = new Set(loadContent(`${process.cwd()}/packs`).core.movingDay.map((i) => i.name));
     for (const line of new Set(lines)) {
-      if (allowed.has(line)) continue;
+      if (allowed.has(line) || coaching.some((c) => c.includes(line))) continue;
       const isName = [...names].some((n) => n === line || n.includes(line));
       expect(isName, `unexpected text on screen: "${line}"`).toBe(true);
     }

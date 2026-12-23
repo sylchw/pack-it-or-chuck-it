@@ -1,0 +1,54 @@
+import { drawSprite } from "../art/draw";
+import { drawCentered } from "../font";
+import { PALETTE } from "../palette";
+import { PLAYER_LABEL, type Player } from "../player";
+import { drawButton, inside, type Rect } from "../ui";
+import type { Scene } from "./scene";
+
+export type TitleButton = "movingDay" | "dice" | "change";
+
+interface TitleBtn {
+  id: TitleButton;
+  label: string;
+  rect: Rect;
+  fill: string;
+}
+
+export function titleButtons(diceFirst: boolean, player: Player | null): TitleBtn[] {
+  const big = (y: number): Rect => ({ x: 20, y, w: 140, h: 24 });
+  const small = (y: number): Rect => ({ x: 40, y, w: 100, h: 16 });
+  const out: TitleBtn[] = diceFirst
+    ? [
+        { id: "dice", label: "Roll the dice", rect: big(196), fill: PALETTE[3] },
+        { id: "movingDay", label: "Moving Day", rect: small(228), fill: PALETTE[13] },
+      ]
+    : [
+        { id: "movingDay", label: "Start: Moving Day", rect: big(196), fill: PALETTE[3] },
+        { id: "dice", label: "Skip to the dice", rect: small(228), fill: PALETTE[13] },
+      ];
+  if (player) out.push({ id: "change", label: `${PLAYER_LABEL[player]} - change`, rect: { x: 30, y: 290, w: 120, h: 14 }, fill: PALETTE[5] });
+  return out;
+}
+
+export function titleScene(diceFirst: boolean, player: Player | null, on: (b: TitleButton) => void): Scene {
+  const buttons = titleButtons(diceFirst, player);
+  return {
+    name: "title",
+    input(e) {
+      if (e.type !== "tap") return;
+      const b = buttons.find((x) => inside(x.rect, e.x, e.y));
+      if (b) on(b.id);
+    },
+    draw(ctx, now) {
+      ctx.fillStyle = PALETTE[1];
+      ctx.fillRect(0, 0, 180, 320);
+      drawCentered(ctx, "PACK IT", 40, PALETTE[11], 3);
+      drawCentered(ctx, "or", 72, PALETTE[7], 2);
+      drawCentered(ctx, "CHUCK IT", 92, PALETTE[8], 3);
+      const bob = Math.round(Math.sin(now / 300) * 2);
+      drawSprite(ctx, "judge_him_pleased", 40, 136 + bob);
+      drawSprite(ctx, "judge_her_pleased", 108, 136 - bob);
+      for (const b of buttons) drawButton(ctx, b.rect, b.label, b.fill);
+    },
+  };
+}

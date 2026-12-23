@@ -9,7 +9,7 @@ import { type Face, faceFor } from "../rules/reaction";
 import { isRush, type Level, Round } from "../rules/round";
 import type { Action } from "../rules/scoring";
 import { STAGE_W } from "../stage";
-import { actionButtonAt, drawActionButtons, inside, type Rect } from "../ui";
+import { actionButtonAt, drawActionButtons, drawButton, inside, type Rect } from "../ui";
 import type { Director, Scene } from "./scene";
 
 export interface RunItem {
@@ -49,12 +49,21 @@ const FLY_TO: Record<Action, { dx: number; dy: number }> = {
   THROW: { dx: -160, dy: 40 },
 };
 
+export interface PlayOptions {
+  /** Hint shown under the timer for the item at an index. */
+  coach?: (index: number) => string;
+  onSkip?: () => void;
+}
+
+export const SKIP: Rect = { x: 144, y: 38, w: 34, h: 13 };
+
 export function playScene(
   director: Director,
   level: Level,
   items: RunItem[],
   bonuses: Bonus[],
   onDone: (r: RunResult) => void,
+  opts: PlayOptions = {},
 ): Scene {
   const round = new Round(level, items.length);
   const gate = new ActionGate();
@@ -104,6 +113,11 @@ export function playScene(
         setMuted(!isMuted());
         return;
       }
+      if (e.type === "tap" && opts.onSkip && inside(SKIP, e.x, e.y)) {
+        gate.close();
+        opts.onSkip();
+        return;
+      }
       if (round.done) return;
       const action = e.type === "action" ? e.action : actionButtonAt(e.x, e.y);
       if (!action || !gate.accepts(now)) return;
@@ -143,6 +157,7 @@ export function playScene(
           ctx.fillStyle = rush ? PALETTE[8] : PALETTE[10];
           ctx.fillRect(10, 178 + LINE_H, Math.round(160 * round.timeLeft(now)), 4);
         }
+        if (opts.coach) drawWrapped(ctx, opts.coach(round.index), 10, 200, 160, PALETTE[10], "center");
       }
       if (flying) {
         const t = (now - flying.at) / FLY_MS;
@@ -154,6 +169,7 @@ export function playScene(
         }
       }
       drawActionButtons(ctx);
+      if (opts.onSkip) drawButton(ctx, SKIP, "Skip", PALETTE[5]);
       if (feedbackFrom !== null) {
         feedbackCount++;
         director.report("feedbackMs", String(Math.round(performance.now() - feedbackFrom)));
