@@ -15,6 +15,7 @@ async function finishRun(page: Page) {
   }
   const stage = page.locator("#stage");
   await expect(stage).toHaveAttribute("data-scene", "results");
+  await expect(stage).toHaveAttribute("data-reveal", "done", { timeout: 8000 });
   return stage;
 }
 

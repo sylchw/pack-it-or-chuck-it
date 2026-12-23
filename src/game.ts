@@ -13,9 +13,10 @@ import { CONTENT_VERSION } from "./rules/constants";
 import { drawMovingDay } from "./rules/movingDay";
 import { dealTrip, type Deal } from "./rules/deal";
 import { weighIn } from "./rules/scale";
+import { replay } from "./rules/replay";
 import { scaleScene } from "./scenes/scale";
 import { floorScene } from "./scenes/floor";
-import { playScale } from "./audio";
+import { playReveal, playScale } from "./audio";
 import { diceScene } from "./scenes/dice";
 import type { Action } from "./rules/scoring";
 import { codeScene } from "./scenes/code";
@@ -239,10 +240,20 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
       return compare(run, first, mine, true);
     }
     director.go(
-      resultsScene(r, run.pack, run.scenarioCode, (b) => {
-        if (b === "again") dice();
-        else if (b === "send") send(linkHash(run.scenarioCode, resultCode), run.scenarioCode);
-      }, extra.perfect),
+      resultsScene(
+        r,
+        run.pack,
+        run.scenarioCode,
+        (b) => {
+          if (b === "again") dice();
+          else if (b === "send") send(linkHash(run.scenarioCode, resultCode), run.scenarioCode);
+        },
+        extra.perfect,
+        (st) => {
+          director.report("reveal", st);
+          playReveal(st);
+        },
+      ),
     );
   };
 
@@ -251,7 +262,10 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
       run.scenario.level === "dice" && run.pack
         ? dealTrip(run.scenario.seed, content.core, run.pack).items
         : drawMovingDay(run.scenario.seed, content.core, run.pack).deck.map(runItem);
-    const view = headToHead(items, a, b);
+    const view = headToHead(items, a, b, [
+      replay(content.core, run.pack, run.scenario, a),
+      replay(content.core, run.pack, run.scenario, b),
+    ]);
     const both = linkHash(run.scenarioCode, encodeResult(run.scenarioCode, a), encodeResult(run.scenarioCode, b));
     director.report("coupleGap", String(view.coupleGap));
     director.report("labels", view.labels.join(","));

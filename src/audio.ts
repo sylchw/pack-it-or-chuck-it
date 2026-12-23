@@ -132,3 +132,15 @@ export function playRush(): void {
   tone(330, 330, 140, "square", 0.12);
   setTimeout(() => tone(330, 330, 200, "square", 0.12), 180);
 }
+
+/** Score reveal: ticks while scores count, a flip for forgive cards, the biggest slam for the gap. */
+export function playReveal(step: string): void {
+  if (muted || !ctx) return;
+  if (step === "him" || step === "her") tone(step === "him" ? 300 : 360, step === "him" ? 600 : 720, 900, "square", 0.05);
+  else if (step === "forgive") tone(600, 900, 150, "triangle", 0.12);
+  else if (step === "gap") {
+    tone(70, 30, 600, "sawtooth", 0.4);
+    noise(400, 800, 100, 0.5);
+    tone(140, 60, 500, "square", 0.2);
+  } else if (step === "title") noise(120, 2000, 800, 0.25);
+}

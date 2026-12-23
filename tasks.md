@@ -66,7 +66,7 @@ Set this to `singapore`, `aussie` or `aussie_asian`. Everything before task 1.13
 - [x] **4.3 Bonus cards.** The seeded draw, the card pop-up and cards held in hand. *Done when:* two players with the same code are offered the same cards, and the pop-up takes 0.8 s or less.
 - [x] **4.4 Cards at the scale.** `pocket`, `wear` and `allowance` played one at a time, only while the bag is over. *Done when:* each has a test, and the `saved` line shows when a card rescues the bag.
 - [x] **4.5 Gold items.** Shimmer, "COUNTS DOUBLE", double scoring and the golden dice. *Done when:* a golden code gives the same 4 gold items on another device.
-- [ ] **4.6 Score reveal.** The five steps in `game_design.md` section 8, including `forgive` cards. *Done when:* it takes 6 seconds or less, and a tap jumps to the end.
+- [x] **4.6 Score reveal.** The five steps in `game_design.md` section 8, including `forgive` cards. *Done when:* it takes 6 seconds or less, and a tap jumps to the end.
 - [ ] **4.7 Instant next round.** *Done when:* an automated test measures 5 seconds or less from Roll again to the first item.
 - [ ] **4.8 Passport stamps.** The 18 stamps, a page to view them, and the results screen notice. *Done when:* they survive a reload, and the game still works with browser storage turned off.
 - [ ] **4.9 Balance test, cards.** The rest of `game_design.md` section 12. *Done when:* every row passes for all three packs.
@@ -110,6 +110,8 @@ Suggested changes to rules, numbers or items, for the owner to accept or reject.
 ## Log
 
 Newest first: date, task, what changed.
+
+- 2026-12-23, 4.6: Score reveal in five steps: HIM counts up with his face changing, then HER, then `forgive` cards flip and fix both scores, then THE GAP slams in with a screen shake and the biggest sound, then the verdict stamps on; 5.3 s with forgive cards, and a tap jumps to the end. Forgive cards cancel each judge's costliest swipe. The head-to-head now replays each code's weigh-in for the perfect pack and forgive cards (fixes the 3.11 gap).
 
 - 2026-12-23, 4.5: Gold items shimmer inside a gold frame and say COUNTS DOUBLE; they score double for both judges (since 1.5); golden rolls land gold dice with the pack's `golden` line. Playwright opens a golden code on a phone and a desktop and both get the same 4 gold items, matching `dealTrip`.
 

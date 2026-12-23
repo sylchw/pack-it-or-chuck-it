@@ -12,7 +12,13 @@ function fakeCtx() {
   const rects: { x: number; y: number; w: number; h: number }[] = [];
   return {
     rects,
-    ctx: { fillStyle: "", fillRect: (x: number, y: number, w: number, h: number) => rects.push({ x, y, w, h }) } as unknown as CanvasRenderingContext2D,
+    ctx: {
+      fillStyle: "",
+      fillRect: (x: number, y: number, w: number, h: number) => rects.push({ x, y, w, h }),
+      save: () => undefined,
+      restore: () => undefined,
+      translate: () => undefined,
+    } as unknown as CanvasRenderingContext2D,
   };
 }
 
@@ -76,5 +82,48 @@ describe("results screen", () => {
     const { lines } = render(cases[3]);
     const rows = lines.filter((l) => l.y >= 130 && l.y < 276);
     for (const l of rows) expect(l.y + l.h).toBeLessThanOrEqual(275);
+  });
+});
+
+describe("score reveal", () => {
+  const items = worstItems();
+  const actions: Action[] = ["PACK", "THROW", "KEEP", "PACK", "THROW", "KEEP", "PACK", "THROW", "KEEP", "PACK", "THROW", "KEEP"];
+  const base = { level: "movingDay" as const, items, actions, timedOut: actions.map(() => false) };
+  const forgive = content.packs.singapore.bonuses.filter((b) => b.effect.kind === "forgive");
+
+  it("takes 6 seconds or less, even with forgive cards", async () => {
+    const { revealDuration } = await import("../src/scenes/results");
+    expect(revealDuration(resultsView({ ...base, bonuses: forgive, cards: 2 }, content.packs.singapore))).toBeLessThanOrEqual(6000);
+  });
+
+  it("counts HIM, then HER, then flips forgive cards, then slams the gap, then the verdict", async () => {
+    const { revealAt, REVEAL } = await import("../src/scenes/results");
+    const v = resultsView({ ...base, bonuses: forgive, cards: 2 }, content.packs.singapore);
+    expect(v.forgive).toHaveLength(2);
+    expect(revealAt(v, 0)).toMatchObject({ him: 0, her: 0, showGap: false });
+    expect(revealAt(v, REVEAL.him)).toMatchObject({ him: v.himBefore, her: 0, showGap: false });
+    expect(revealAt(v, REVEAL.him + REVEAL.her)).toMatchObject({ him: v.himBefore, her: v.herBefore, flipping: expect.any(String) });
+    const gapAt = REVEAL.him + REVEAL.her + REVEAL.forgive;
+    expect(revealAt(v, gapAt)).toMatchObject({ him: v.him, her: v.her, showGap: true, showTitle: false });
+    expect(revealAt(v, gapAt + REVEAL.gap)).toMatchObject({ showTitle: true, full: false });
+    expect(revealAt(v, 6000)).toMatchObject({ him: v.him, her: v.her, full: true });
+  });
+
+  it("forgive cards raise both scores", () => {
+    const v = resultsView({ ...base, bonuses: forgive, cards: 2 }, content.packs.singapore);
+    expect(v.him).toBeGreaterThanOrEqual(v.himBefore);
+    expect(v.her).toBeGreaterThanOrEqual(v.herBefore);
+    expect(v.him + v.her).toBeGreaterThan(v.himBefore + v.herBefore);
+  });
+
+  it("a tap jumps to the end", async () => {
+    const { resultsScene } = await import("../src/scenes/results");
+    const { ctx } = fakeCtx();
+    const steps: string[] = [];
+    const scene = resultsScene({ ...base, bonuses: [], cards: 0 }, content.packs.singapore, "K7P2M4Q", () => undefined, false, (s) => steps.push(s));
+    scene.draw(ctx, 1000);
+    scene.input!({ type: "tap", x: 90, y: 100 }, 1100);
+    scene.draw(ctx, 1110);
+    expect(steps.at(-1)).toBe("done");
   });
 });

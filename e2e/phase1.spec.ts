@@ -84,6 +84,8 @@ for (const s of sizes) {
       }
 
       await expect(stage).toHaveAttribute("data-scene", "results");
+
+      await expect(stage).toHaveAttribute("data-reveal", "done", { timeout: 8000 });
       await expect(stage).toHaveAttribute("data-actions", "PACK,KEEP,THROW,PACK,KEEP,THROW,PACK,KEEP,THROW,PACK,THROW,PACK");
       await page.waitForTimeout(100);
       await shot("5-results");

@@ -29,6 +29,7 @@ test("dumped items score as THROW and the shared code reproduces them", async ({
     if (slot === 1) await stage.screenshot({ path: "playtest/floor-dump.png" });
   }
   await expect(stage).toHaveAttribute("data-scene", "results");
+  await expect(stage).toHaveAttribute("data-reveal", "done", { timeout: 8000 });
   const dumped = (await stage.getAttribute("data-floor-dumped"))!.split(",").map(Number);
   expect(dumped.length).toBeGreaterThan(0);
   const [w, limit] = (await stage.getAttribute("data-floor-weight"))!.split(",").map(Number);
@@ -53,6 +54,7 @@ test("if time runs out, staff remove the heaviest items until the bag is under",
   await stage.screenshot({ path: "playtest/floor-staff.png" });
   expect((await stage.getAttribute("data-floor-staff"))!.length).toBeGreaterThan(0);
   await expect(stage).toHaveAttribute("data-scene", "results");
+  await expect(stage).toHaveAttribute("data-reveal", "done", { timeout: 8000 });
   const coded = (await stage.getAttribute("data-coded"))!.split(",").map(Number);
   for (const i of (await stage.getAttribute("data-floor-staff"))!.split(",").map(Number)) expect(coded[i]).toBe(3);
 });
