@@ -74,7 +74,7 @@ Set this to `singapore`, `aussie` or `aussie_asian`. Everything before task 1.13
 
 ## Phase 5: Ready for creators
 
-- [ ] **5.1 Share card.** A 1080×1920 picture of the result or head-to-head, saved or shared. *Done when:* the gap, both scores, one argument and the game's address are readable at thumbnail size.
+- [x] **5.1 Share card.** A 1080×1920 picture of the result or head-to-head, saved or shared. *Done when:* the gap, both scores, one argument and the game's address are readable at thumbnail size.
 - [ ] **5.2 Sound pass.** Simple music that speeds up in the rush, plus any moment in `game_design.md` section 1 still without a sound. *Done when:* every moment has one, and the mute setting survives a reload.
 - [x] **5.3 Today's trip.** The title button and daily seed in `game_design.md` section 13. *Done when:* tests in two time zones give the same trip, and it changes at midnight in Singapore.
 - [ ] **5.4 Link preview.** Title, description and the build-generated picture. *Done when:* the built page has all three and the repo still has no image files.
@@ -112,6 +112,8 @@ Suggested changes to rules, numbers or items, for the owner to accept or reject.
 ## Log
 
 Newest first: date, task, what changed.
+
+- 2026-12-23, 5.1: Share card: Save card on the results and head-to-head screens draws a 1080×1920 PNG (the 180×320 grid at 6×) with the game name, the gap at 6× size, the verdict or couple label, both judges' scores, one argument and the game's address; it uses the share sheet for files where supported, otherwise downloads. A unit test checks every element is present and on the card; Playwright saves a real 1080×1920 PNG, and a 270×480 thumbnail of it was checked by eye.
 
 - 2026-12-23, 5.3: Today's trip on the title: the seed is the first 24 bits of mulberry32's first output for the Singapore date (e.g. 20270115), giving a normal shareable dice code. Unit tests show it is the same across time zones and changes at 16:00 UTC (midnight in Singapore); Playwright opens it in Sydney and London time zones and gets the same code and deal. No streaks.
 
