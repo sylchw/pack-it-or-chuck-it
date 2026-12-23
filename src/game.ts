@@ -7,11 +7,12 @@ import { drawToast } from "./ui";
 import { attachInput, type InputEvent } from "./input";
 import { linkHash, parseLink } from "./link";
 import { markMovingDayDone, movingDayDone, type Player, savedPlayer, savePlayer } from "./player";
-import { type CodedAction, encodeResult, encodeScenario, type Result, type Scenario } from "./rules/codes";
+import { type CodedAction, encodeResult, encodeScenario, ERROR_TEXT, type Result, type Scenario } from "./rules/codes";
 import { coachLine } from "./rules/coaching";
 import { CONTENT_VERSION } from "./rules/constants";
 import { drawMovingDay } from "./rules/movingDay";
 import type { Action } from "./rules/scoring";
+import { codeScene } from "./scenes/code";
 import { hintScene, LOCKED_TEXT } from "./scenes/hint";
 import { headToHeadScene } from "./scenes/headToHead";
 import { headToHead } from "./rules/headToHead";
@@ -69,6 +70,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
   });
   const director: Director = {
     go(s) {
+      scene?.leave?.();
       scene = s;
       stage.canvas.dataset.scene = s.name;
     },
@@ -98,8 +100,28 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
       titleScene(movingDayDone(), player, (b) => {
         if (b === "movingDay") withPlayer(() => start(freshRun("movingDay")));
         else if (b === "dice") dice();
+        else if (b === "code") enterCode();
         else pick(title);
       }),
+    );
+
+  const enterCode = () =>
+    director.go(
+      codeScene(
+        stage.canvas.parentElement!,
+        stage.layout,
+        (typed) => {
+          const link = parseLink(typed.includes("#") ? typed.slice(typed.indexOf("#")) : `#${typed.trim()}`);
+          if (!link) return ERROR_TEXT.format;
+          if (!link.ok) return link.message;
+          const run: Run = { scenario: link.link.scenario, scenarioCode: link.link.scenarioCode, pack: packFor(link.link.scenario), earlier: link.link.results };
+          director.report("enteredCode", run.scenarioCode);
+          if (run.earlier.length >= 2) compare(run, run.earlier[0], run.earlier[1], false);
+          else fromLink(run);
+          return null;
+        },
+        title,
+      ),
     );
 
   const pick = (then: () => void, notice?: string) =>

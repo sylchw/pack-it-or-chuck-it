@@ -5,6 +5,8 @@ export interface Scene {
   update?(now: number): void;
   draw(ctx: CanvasRenderingContext2D, now: number): void;
   input?(e: InputEvent, now: number): void;
+  /** Called when another scene replaces this one. */
+  leave?(): void;
 }
 
 export interface Director {

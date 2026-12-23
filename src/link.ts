@@ -1,4 +1,4 @@
-import { decodeResult, decodeScenario, type DecodeError, ERROR_TEXT, type Result, type Scenario } from "./rules/codes";
+import { decodeResult, decodeScenario, type DecodeError, ERROR_TEXT, normalise, type Result, type Scenario } from "./rules/codes";
 
 export interface Link {
   scenarioCode: string;
@@ -20,7 +20,7 @@ export function parseLink(hash: string, count?: number): { ok: true; link: Link 
     if (!d.ok) return { ok: false, error: d.error, message: ERROR_TEXT[d.error] };
     results.push(d.result);
   }
-  return { ok: true, link: { scenarioCode: s.toUpperCase(), scenario: sc.scenario, results } };
+  return { ok: true, link: { scenarioCode: normalise(s), scenario: sc.scenario, results } };
 }
 
 export function linkHash(scenarioCode: string, ...resultCodes: string[]): string {
