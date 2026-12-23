@@ -2,6 +2,7 @@ import content from "virtual:content";
 import { lastSound, soundsPlayed, unlockAudio } from "./audio";
 import type { MovingDayItem, Pack, PackId } from "./content/types";
 import { textLog } from "./font";
+import { saveShareCard, type ShareCardView } from "./shareCard";
 import { linkUrl, shareLink } from "./share";
 import { drawToast } from "./ui";
 import { attachInput, type InputEvent } from "./input";
@@ -96,6 +97,14 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
       toast = { text, until: performance.now() + 1800 };
       stage.canvas.dataset.toast = text;
     },
+  };
+
+  const saveCard = (v: ShareCardView, code: string) => {
+    director.report("cardView", JSON.stringify(v));
+    void saveShareCard(v, `pack-it-or-chuck-it-${code}.png`).then((o) => {
+      director.report("cardOutcome", o);
+      if (o === "downloaded") director.toast("Card saved.");
+    });
   };
 
   const send = (hash: string, code: string) => {
@@ -299,6 +308,20 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
         (b) => {
           if (b === "again") dice();
           else if (b === "send") send(linkHash(run.scenarioCode, resultCode), run.scenarioCode);
+          else {
+            const top = view.argued[0];
+            saveCard(
+              {
+                heading: "THE GAP",
+                gap: view.gap,
+                label: view.title,
+                rows: [{ name: "", him: view.him, her: view.her }],
+                argument: top ? `${top.name}. ${top.line}` : "",
+                address: location.host || "pack it or chuck it",
+              },
+              run.scenarioCode,
+            );
+          }
         },
         extra.perfect,
         (st) => {
@@ -329,7 +352,20 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
         showBack,
         (btn) => {
           if (btn === "again") dice();
-          else send(both, run.scenarioCode);
+          else if (btn === "save") {
+            const worst = view.arguments[view.arguments.length - 1];
+            saveCard(
+              {
+                heading: "COUPLE GAP",
+                gap: view.coupleGap,
+                label: view.coupleLabel,
+                rows: view.labels.map((name, i) => ({ name, ...view.scores[i] })),
+                argument: worst?.text ?? "",
+                address: location.host || "pack it or chuck it",
+              },
+              run.scenarioCode,
+            );
+          } else send(both, run.scenarioCode);
         },
         (n) => director.report("flipped", String(n)),
       ),
