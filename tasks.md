@@ -76,7 +76,7 @@ Set this to `singapore`, `aussie` or `aussie_asian`. Everything before task 1.13
 
 - [ ] **5.1 Share card.** A 1080×1920 picture of the result or head-to-head, saved or shared. *Done when:* the gap, both scores, one argument and the game's address are readable at thumbnail size.
 - [ ] **5.2 Sound pass.** Simple music that speeds up in the rush, plus any moment in `game_design.md` section 1 still without a sound. *Done when:* every moment has one, and the mute setting survives a reload.
-- [ ] **5.3 Today's trip.** The title button and daily seed in `game_design.md` section 13. *Done when:* tests in two time zones give the same trip, and it changes at midnight in Singapore.
+- [x] **5.3 Today's trip.** The title button and daily seed in `game_design.md` section 13. *Done when:* tests in two time zones give the same trip, and it changes at midnight in Singapore.
 - [ ] **5.4 Link preview.** Title, description and the build-generated picture. *Done when:* the built page has all three and the repo still has no image files.
 - [ ] **5.5 Comfort pass.** Reduced motion, no colour-only meaning, full keyboard play. *Done when:* an automated keyboard-only run passes.
 - [x] **5.6 Launch rules check.** Tests for no image, audio or font files in the repo, and no outside network requests. *Done when:* both are part of `npm run check`.
@@ -112,6 +112,8 @@ Suggested changes to rules, numbers or items, for the owner to accept or reject.
 ## Log
 
 Newest first: date, task, what changed.
+
+- 2026-12-23, 5.3: Today's trip on the title: the seed is the first 24 bits of mulberry32's first output for the Singapore date (e.g. 20270115), giving a normal shareable dice code. Unit tests show it is the same across time zones and changes at 16:00 UTC (midnight in Singapore); Playwright opens it in Sydney and London time zones and gets the same code and deal. No streaks.
 
 - 2026-12-23, 5.6: Launch rules in `npm run check`: a unit test fails on any image, audio or font file in the repo and on network calls or outside script, style or font URLs in source; a Playwright run (`npm run check:launch`) plays a whole trip and fails on any request to another origin or any non-module request after loading.
 
