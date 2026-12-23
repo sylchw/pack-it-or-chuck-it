@@ -1,4 +1,4 @@
-import { drawCentered } from "../font";
+import { drawCentered, drawWrapped } from "../font";
 import { PALETTE } from "../palette";
 import type { Player } from "../player";
 import { drawButton, inside, type Rect } from "../ui";
@@ -10,7 +10,7 @@ export const PICK_BUTTONS: { id: Player; label: string; rect: Rect; fill: string
   { id: "judge", label: "Just judge me", rect: { x: 20, y: 192, w: 140, h: 28 }, fill: PALETTE[13] },
 ];
 
-export function pickScene(on: (p: Player) => void): Scene {
+export function pickScene(on: (p: Player) => void, notice?: string): Scene {
   return {
     name: "pick",
     input(e) {
@@ -24,6 +24,7 @@ export function pickScene(on: (p: Player) => void): Scene {
       drawCentered(ctx, "Who is packing?", 70, PALETTE[7], 1);
       drawCentered(ctx, "Any pairing works.", 84, PALETTE[6], 1);
       for (const b of PICK_BUTTONS) drawButton(ctx, b.rect, b.label, b.fill);
+      if (notice) drawWrapped(ctx, notice, 10, 240, 160, PALETTE[14], "center");
     },
   };
 }
