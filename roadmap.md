@@ -8,13 +8,13 @@ The couple's link comes before the dice on purpose. Moving Day plus a head-to-he
 
 One person can play the tutorial from title to results, and swiping already feels good.
 
-- [ ] Swipe, mouse drag, arrow keys and buttons all work
-- [ ] The first 3 items teach the swipes with no timer
-- [ ] Every swipe gets a sound and a reaction from both judges within 100 ms
-- [ ] Both judges' scores match the worked examples in `game_design.md`
-- [ ] The results screen shows the verdict, both scores, the gap and three argued-over swipes
-- [ ] The full 12-item deck from the chosen pack is in
-- [ ] An automated playthrough passes at phone and desktop sizes
+- [x] Swipe, mouse drag, arrow keys and buttons all work
+- [x] The first 3 items teach the swipes with no timer
+- [x] Every swipe gets a sound and a reaction from both judges within 100 ms
+- [x] Both judges' scores match the worked examples in `game_design.md`
+- [x] The results screen shows the verdict, both scores, the gap and three argued-over swipes
+- [x] The full 12-item deck from the chosen pack is in
+- [x] An automated playthrough passes at phone and desktop sizes
 
 **Owner looks at:** the sprite sheet page. Can you tell what each item is without its name? Then play it five times. Is swiping satisfying by itself?
 
