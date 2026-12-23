@@ -37,7 +37,7 @@ Set this to `singapore`, `aussie` or `aussie_asian`. Everything before task 1.13
 
 ## Phase 2: Couples can compare
 
-- [ ] **2.1 Codes.** Write and read scenario and result codes. *Done when:* 1,000 random runs survive a round trip with the same scores, and at least 90% of single-character mistakes in scenario codes are caught.
+- [x] **2.1 Codes.** Write and read scenario and result codes. *Done when:* 1,000 random runs survive a round trip with the same scores, and at least 90% of single-character mistakes in scenario codes are caught.
 - [ ] **2.2 Opening a link.** Player pick, hint, then the shared scenario, with a "locked until you finish" notice. *Done when:* the partner's result appears nowhere on screen before the end.
 - [ ] **2.3 Head-to-head.** Everything in `game_design.md` section 10, with arguments flipping over one at a time. *Done when:* it reads correctly for him and her, two hims, two hers and just judge me.
 - [ ] **2.4 Send to partner.** The phone's share menu where it exists, otherwise copy the link, with the 7-character code always visible. *Done when:* both routes work.
@@ -110,6 +110,8 @@ Suggested changes to rules, numbers or items, for the owner to accept or reject.
 ## Log
 
 Newest first: date, task, what changed.
+
+- 2026-12-23, 2.1: Scenario (7 chars, 35 bits) and result (10 chars, 50 bits) codes in Crockford base32 with weighted checksums; 1,000 random Moving Day runs round-trip with identical scores, and 97.2% of single-character mistakes in scenario codes are caught.
 
 - 2026-12-23, 1.14: Phase 1 playthrough at 390×844 and 1440×900 (title, pick, 12 items by drag, keys and buttons, results) with no console errors or outside requests; screenshots in `playtest/`. Fixed the last swipe skipping its reaction. Phase 1 exit checks ticked; sound is checked by which sound was triggered, not by ear.
 
