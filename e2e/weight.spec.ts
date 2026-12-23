@@ -38,7 +38,11 @@ test("no weight, total or warning appears before the scale, and the bag grows wi
     t.on = false;
     return [...new Set(t.lines.map((x) => x.text))];
   });
-  const bonusText = loadContent(`${process.cwd()}/packs`).packs.singapore.bonuses.map((b) => b.text);
+  const packContent = loadContent(`${process.cwd()}/packs`);
+  const bonusText = [
+    ...packContent.packs.singapore.bonuses.map((b) => b.text),
+    ...[...packContent.core.tripItems, ...packContent.packs.singapore.items].map((i) => i.line.text),
+  ];
   for (const line of lines) {
     if (line === `${bag} kg`) continue;
     if (bonusText.some((t) => t.includes(line))) continue;

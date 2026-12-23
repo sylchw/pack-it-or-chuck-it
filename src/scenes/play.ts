@@ -73,6 +73,34 @@ export interface PlayOptions {
 export const SKIP: Rect = { x: 144, y: 38, w: 34, h: 13 };
 
 export const RUSH_LINE_H = 9;
+/** How long a swipe's joke stays up if the next swipe does not replace it first. */
+export const JOKE_MS = 1500;
+export const JOKE_W = 164;
+
+/** The joke bubble sits just above the item, with a tail towards the judge who says it. */
+export function jokeBox(text: string): { y: number; h: number; lines: string[] } {
+  const lines = wrap(text, JOKE_W - 8);
+  const h = 6 + lines.length * RUSH_LINE_H;
+  return { y: ITEM_Y - 1 - h, h, lines };
+}
+
+export function drawJoke(ctx: CanvasRenderingContext2D, judge: "HIM" | "HER", text: string): void {
+  const b = jokeBox(text);
+  const x = 8;
+  ctx.fillStyle = PALETTE[0];
+  ctx.fillRect(x - 1, b.y - 1, JOKE_W + 2, b.h + 2);
+  ctx.fillStyle = PALETTE[7];
+  ctx.fillRect(x, b.y, JOKE_W, b.h);
+  const tailX = judge === "HIM" ? 40 : 136;
+  for (let k = 0; k < 5; k++) {
+    ctx.fillStyle = PALETTE[0];
+    ctx.fillRect(tailX - k - 1, b.y - 1 - k, k * 2 + 3, 1);
+    ctx.fillStyle = PALETTE[7];
+    ctx.fillRect(tailX - k, b.y - k, k * 2 + 1, 1);
+  }
+  const ink = judge === "HIM" ? PALETTE[1] : PALETTE[2];
+  b.lines.forEach((ln, i) => drawCentered(ctx, ln, b.y + 3 + i * RUSH_LINE_H, ink, 1, 180));
+}
 
 /** The rush banner grows upwards from just above the item so its text never covers the item. */
 export function rushBand(text: string): { y: number; h: number; lines: string[] } {
@@ -98,6 +126,8 @@ export function playScene(
   let feedbackFrom: number | null = null;
   let feedbackCount = 0;
   let finishAt: number | null = null;
+  let joke: { judge: "HIM" | "HER"; text: string; until: number } | null = null;
+  let jokeCount = 0;
   let streakUntil = 0;
   let bestQuick = 0;
   let rushUntil = 0;
@@ -146,6 +176,10 @@ export function playScene(
   const react = (item: RunItem, action: Action, now: number, x: number, y: number) => {
     flying = { id: item.id, action, x, y, at: now };
     faces = { him: faceFor(action, item.him, item.home), her: faceFor(action, item.her, item.home), until: now + REACTION_MS };
+    joke = { judge: item.line.judge, text: item.line.text, until: now + JOKE_MS };
+    jokeCount++;
+    director.report("jokes", String(jokeCount));
+    director.report("lastJoke", `${item.line.judge}: ${item.line.text}`);
     playAction(action);
     buzz();
     feedbackFrom = now;
@@ -301,7 +335,9 @@ export function playScene(
         drawCentered(ctx, level === "trip" ? "TAXI RUSH!" : "RUSH!", band.y + 2, PALETTE[10], 2);
         band.lines.forEach((ln, i) => drawCentered(ctx, ln, band.y + 18 + i * RUSH_LINE_H, PALETTE[7]));
       }
-      if (opts.setupLine && round.index < 3) drawWrapped(ctx, opts.setupLine, 6, 56, 168, PALETTE[6], "center");
+      const showJoke = joke !== null && now < joke.until && now >= rushUntil;
+      if (showJoke && joke) drawJoke(ctx, joke.judge, joke.text);
+      else if (opts.setupLine && round.index < 3 && now >= rushUntil) drawWrapped(ctx, opts.setupLine, 6, 56, 168, PALETTE[6], "center");
       if (opts.labels) {
         const cols: [string, number][] = [
           [opts.labels.throw, 4],
