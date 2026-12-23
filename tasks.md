@@ -48,7 +48,7 @@ Set this to `singapore`, `aussie` or `aussie_asian`. Everything before task 1.13
 ## Phase 3: Dice, the scale and the airport floor
 
 - [x] **3.1 Scenario roll.** Destination, length, bag, trip tags, overrides and the golden roll draw. *Done when:* tests cover `hot`, `cold`, `domestic`, `short` and `long`, and about 1 roll in 10 is golden.
-- [ ] **3.2 Dealing.** The five groups and gold item picks in `game_design.md` section 6. *Done when:* every destination and length in all three packs can deal 20 items.
+- [x] **3.2 Dealing.** The five groups and gold item picks in `game_design.md` section 6. *Done when:* every destination and length in all three packs can deal 20 items.
 - [ ] **3.3 Balance test, gaps.** The simulated players in `game_design.md` section 12. *Done when:* all three packs meet the "no cards" and Moving Day rows.
 - [ ] **3.4 Dice screen and skip.** Three dice tumble and land, then show the trip in one sentence. Add **Skip to the dice** to the title and the tutorial, with the swipe hint for new players. *Done when:* there is no way to choose or reroll, and a first-time visitor can reach the dice without playing Moving Day.
 - [ ] **3.5 Secret weight.** The bag type shows, and the bag gets fatter with each packed item. *Done when:* a test confirms no weight, total or warning appears before the scale.
@@ -110,6 +110,8 @@ Suggested changes to rules, numbers or items, for the owner to accept or reject.
 ## Log
 
 Newest first: date, task, what changed.
+
+- 2026-12-23, 3.2: Dealing: trip values from overrides, five groups dealt 2/7/4/4/3 in table order, shuffle, gold picks (1 from Hers and His, or 2 from each on a golden roll), then 3 of 6 bonus items. 3,000 seeds per pack reach all 12 destination and length pairs and always deal 20 distinct items.
 
 - 2026-12-23, 3.1: Scenario roll draws destination, length (three faces each of A and B), bag (7, 7, 20, 20, 20, 30) and the golden roll from the seed, and builds the trip tags. Over 5,000 seeds per pack every face lands and 8 to 12% of rolls are golden; tests cover `hot`, `cold`, `domestic`, `short`, `long` and override order.
 
