@@ -5,7 +5,7 @@ import { PLAYER_LABEL, type Player } from "../player";
 import { drawButton, inside, type Rect } from "../ui";
 import type { Scene } from "./scene";
 
-export type TitleButton = "movingDay" | "dice" | "change";
+export type TitleButton = "movingDay" | "dice" | "change" | "code";
 
 interface TitleBtn {
   id: TitleButton;
@@ -26,6 +26,7 @@ export function titleButtons(diceFirst: boolean, player: Player | null): TitleBt
         { id: "movingDay", label: "Start: Moving Day", rect: big(196), fill: PALETTE[3] },
         { id: "dice", label: "Skip to the dice", rect: small(228), fill: PALETTE[13] },
       ];
+  out.push({ id: "code", label: "Enter a code", rect: small(250), fill: PALETTE[5] });
   if (player) out.push({ id: "change", label: `${PLAYER_LABEL[player]} - change`, rect: { x: 30, y: 290, w: 120, h: 14 }, fill: PALETTE[5] });
   return out;
 }
