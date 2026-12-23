@@ -82,12 +82,28 @@ Set this to `singapore`, `aussie` or `aussie_asian`. Everything before task 1.13
 - [x] **5.6 Launch rules check.** Tests for no image, audio or font files in the repo, and no outside network requests. *Done when:* both are part of `npm run check`.
 - [x] **5.7 Publishing guide.** A short `README.md`: run it, change a joke, publish the static folder. *Done when:* every command in it has been run.
 
+### Beta test fixes
+
+From a phone-sized playtest (375×812) on 2026-12-24. Do these in order, before going back to the owner tasks. None of them changes a score, a weight or a deal, so old codes must still open.
+
+- [ ] **5.12 Fast swipes must not skip the scale.** `src/scenes/scale.ts` accepts every tap and swipe, so leftover rush swipes jump to the end and then dismiss it. On the scale, ignore swipes and arrow keys completely, and ignore taps for the first 0.8 s. On the airport floor, ignore taps for the first 250 ms, because a dump cannot be undone. *Done when:* a Playwright run that keeps swiping every 150 ms after the last item still shows the settled weight and the verdict line, a later tap still skips, and keyboard-only play still works.
+- [ ] **5.13 A way back to the title.** Add a small Home button to the results and head-to-head screens. **Roll again** and **Send to partner** stay the main buttons. *Done when:* Passport and Today's trip can be reached after a round without reloading, by touch, mouse and keyboard, and nothing is cut off at 360 px wide.
+- [ ] **5.14 Text that spills over.** The rush banner's second line runs onto the item (`src/scenes/play.ts`, the 27 px band), and long stamp names leave their passport boxes (`src/scenes/passport.ts`). *Done when:* a test measures every rush line and every stamp name in all three packs and they fit inside their boxes.
+- [ ] **5.15 A joke on every swipe.** Only 3 of a trip's 20 jokes are ever seen. After each swipe, show that item's line beside the judge who says it. Keep it up until the next swipe or for 1.5 s, whichever comes first. *Done when:* a Playwright trip sees a line after every swipe, the next item is never delayed or covered, no score or weight appears, and time-outs show a line too.
+- [ ] **5.16 Keep the trip on screen.** Show the destination and length, such as "Korea in winter, 10 days", during the swipes and on the airport floor. *Done when:* every destination in all three packs fits on one line beside the bag type, and nothing hints at the weight.
+- [ ] **5.17 Say what bonus cards do.** "Partner act blur, never see" does not explain itself. Add one plain line for each effect: `pocket` "One small item weighs nothing", `wear` "Your heaviest clothes weigh nothing", `allowance` "A higher weight limit", `forgive` "Your worst swipe is forgiven". Show it on the card pop-up and again when the card is played. *Done when:* all four show in both places, with no numbers during the swipes, and the pop-up still takes 0.8 s or less.
+- [ ] **5.18 Stamp clues.** Tapping a "???" stamp shows how to earn it. The `how` text exists in `src/stamps.ts` but is never shown. The five verdict stamps all say "Get this verdict", so write a real clue for each, such as "Please both judges". *Done when:* all 18 stamps have a useful clue, reachable by touch and keyboard, and the locked name stays hidden.
+- [ ] **5.19 Today's trip feels like today's.** Label it "Today's trip" and the date on the dice, results and share card. Save the first finished result for the day on the phone, and show it on the title button, such as "Today: gap 58". It can still be replayed. *Done when:* the label and saved result survive a reload and clear at midnight in Singapore. Do not add a countdown or a streak, because `north_star.md` rules both out.
+- [ ] **5.20 The second player sees their own result first.** After a shared link, the game jumps straight to the couple gap (`done` in `src/game.ts`), although `game_design.md` section 1 promises the score reveal on every run. *Done when:* the second player gets the full reveal, then one button opens the head-to-head, and link to head-to-head still takes under 3 minutes.
+- [ ] **5.21 A best score to beat.** Save the best trip score from the player's own judge on the phone: HIM for him, HER for her, and the lower of the two for just judge me. Show "Your best with HER: 74" on the dice screen, and "New best!" on the results. *Done when:* it survives a reload, works with storage turned off, ignores Moving Day, and shows no number during the swipes.
+
 ### Owner tasks
 
 - [x] **5.8** Choose a web host and publish the site.
 - [ ] **5.9** Open a link inside the Instagram and TikTok apps on a real phone.
 - [ ] **5.10** Have locals read the jokes in the chosen pack.
 - [ ] **5.11** Watch three couples play. Under "Playtest notes", write what they argued about and whether they rolled again without being asked.
+- [ ] **5.22** Mark proposals P1 to P5 "Accepted" or "Rejected" under "Proposals". P1 matters most.
 
 ## Phase 6: The other two packs
 
@@ -107,11 +123,21 @@ Suggested changes to rules, numbers or items, for the owner to accept or reject.
 
 - **Balance, "pack everything" (section 12).** Scored as swiped, packing everything averages 14 to 15 (HIM) and 21 to 24 (HER), well under 35. If the airport floor runs (staff remove the heaviest items, which then score as THROW), aussie_asian HIM rises to 38, over the 35 cap; singapore and aussie stay at 32. The test currently scores the row as swiped, which matches the design's simulated -34 to 24 range. If the row should include the floor, consider lowering a heavy HIM-need item in `packs/aussie_asian.md` or the 30 kg bag's basics.
 
+From the beta test on 2026-12-24. "Simulated" means the section 12 players on the Singapore pack, over 8,000 trips.
+
+- **P1. More items (`packs/`).** Awaiting owner. The trip pool has 57 items, and simulated players meet about 20, 13, 8, 5 and 3 new ones in their first five trips. Add 24 or more, spread over the five deal groups, each with a joke and a picture. This raises the content version, so codes shared before then stop opening. *Suggest: accept, and do it before sharing the site widely.*
+- **P2. More verdict titles (section 8).** Awaiting owner. HIS and HERS cover 88% of simulated trips. Give each a second title for a lead of 80 or more. That would split the 88% into about 55% and 33%. Stamps would not change. *Suggest: accept.*
+- **P3. A fairer "You pack 78% like HIM" (section 8).** Awaiting owner. Time-outs count as KEEP, so a run with 19 of 20 timed out said "100% like HER" beside a HER score of -8. Leave out items that timed out, and hide the line if fewer than 5 are left. *Suggest: accept.*
+- **P4. A goal for each trip (section 5).** Awaiting owner. The dice land a goal, such as "Get HER above 80" or "Keep the gap under 20", the same for everyone with that code. Draw it last, so old codes keep their items. Simulated players score a median of 82 with their own judge, so 80 is about an even chance. *Suggest: decide after 5.21 has been played, because a best score may be enough.*
+- **P5. Players choose when to use a bonus card (sections 7 and 9).** Awaiting owner. The result code has no room for the choice, so the head-to-head could not replay the weigh-in without a longer code. *Suggest: reject for now. 5.17 fixes most of the confusion.*
+
 ## Playtest notes
 
 ## Log
 
 Newest first: date, task, what changed.
+
+- 2026-12-24, beta test: At the owner's request, added tasks 5.12 to 5.22 and proposals P1 to P5 from a phone-sized playtest. No game code changed.
 
 - 2026-12-23, 5.8: At the owner's request, published to GitHub Pages at https://sylchw.github.io/pack-it-or-chuck-it/ from a `gh-pages` branch holding only the `SITE_URL=https://sylchw.github.io/pack-it-or-chuck-it/ npm run build` output (build of develop 84fe3a0). The live page loads the title with no errors and serves preview.png.
 - 2026-12-23, launch checks and STOP: Measured the launch items. A second player on a 360 px touch phone goes from the link to the head-to-head in 28 s (target under 3 min); the whole trip plays by mouse at 360×640 and 1440×900, by touch, and by keyboard only; the same codes deal identically in Chromium and WebKit; the balance test averages 61 or more per destination (target 50); `npm run check` fails on asset files and outside requests; the share card was read at thumbnail size; Roll again to first item is 3.3 s (target 5). Stamp notices shortened to fit. Phase 5 exit checks ticked where seen working; the chat-app preview, sound by ear and in-app browsers need the owner's published site and phone. Only owner tasks are left in Phase 5, so the loop stops here (STOP created, loop rule 7).
