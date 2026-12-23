@@ -72,6 +72,15 @@ export interface PlayOptions {
 
 export const SKIP: Rect = { x: 144, y: 38, w: 34, h: 13 };
 
+export const RUSH_LINE_H = 9;
+
+/** The rush banner grows upwards from just above the item so its text never covers the item. */
+export function rushBand(text: string): { y: number; h: number; lines: string[] } {
+  const lines = wrap(text, 168);
+  const h = 18 + lines.length * RUSH_LINE_H;
+  return { y: ITEM_Y - 1 - h, h, lines };
+}
+
 export function playScene(
   director: Director,
   level: Level,
@@ -285,10 +294,12 @@ export function playScene(
         }
       }
       if (now < rushUntil) {
+        const text = (level === "trip" ? opts.rushLine : opts.coach?.(round.index)) ?? "Faster!";
+        const band = rushBand(text);
         ctx.fillStyle = PALETTE[0];
-        ctx.fillRect(0, 52, 180, 27);
-        drawCentered(ctx, level === "trip" ? "TAXI RUSH!" : "RUSH!", 54, PALETTE[10], 2);
-        drawWrapped(ctx, (level === "trip" ? opts.rushLine : opts.coach?.(round.index)) ?? "Faster!", 6, 70, 168, PALETTE[7], "center");
+        ctx.fillRect(0, band.y, 180, band.h);
+        drawCentered(ctx, level === "trip" ? "TAXI RUSH!" : "RUSH!", band.y + 2, PALETTE[10], 2);
+        band.lines.forEach((ln, i) => drawCentered(ctx, ln, band.y + 18 + i * RUSH_LINE_H, PALETTE[7]));
       }
       if (opts.setupLine && round.index < 3) drawWrapped(ctx, opts.setupLine, 6, 56, 168, PALETTE[6], "center");
       if (opts.labels) {
