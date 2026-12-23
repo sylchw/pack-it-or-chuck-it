@@ -76,6 +76,7 @@ export function playScene(
   let faces: { him: Face; her: Face; until: number } | null = null;
   let feedbackFrom: number | null = null;
   let feedbackCount = 0;
+  let finishAt: number | null = null;
 
   const finish = () => {
     gate.close();
@@ -108,8 +109,12 @@ export function playScene(
       const p = round.tick(now);
       if (p) {
         react(item, "KEEP", now, ITEM_X, ITEM_Y);
-        if (round.done) finish();
+        if (round.done) finishAt = now + REACTION_MS;
         else gate.open(now);
+      }
+      if (finishAt !== null && now >= finishAt) {
+        finishAt = null;
+        finish();
       }
     },
     input(e, now) {
@@ -129,8 +134,10 @@ export function playScene(
       const d = e.type === "action" && e.via === "swipe" ? e.drag : undefined;
       round.act(action, now);
       react(item, action, now, ITEM_X + (d?.dx ?? 0), ITEM_Y + Math.max(0, d?.dy ?? 0));
-      if (round.done) finish();
-      else gate.open(now);
+      if (round.done) {
+        gate.close();
+        finishAt = now + REACTION_MS;
+      } else gate.open(now);
     },
     draw(ctx, now) {
       ctx.fillStyle = PALETTE[1];

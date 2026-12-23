@@ -33,7 +33,7 @@ Set this to `singapore`, `aussie` or `aussie_asian`. Everything before task 1.13
 - [x] **1.11 Results screen.** The full screen in `game_design.md` section 8, without the animated reveal or stamps. *Done when:* the gap is the biggest text, and nothing is cut off at 360px wide.
 - [x] **1.12 Title, player pick and tutorial.** The name, player buttons, and the coaching in `game_design.md` section 1, with no timer on the first 3 items. *Done when:* a new player reaches the first item in three taps or fewer, and any swipe is accepted during coaching.
 - [x] **1.13 Chosen pack's Moving Day.** The 4 pack items with pictures, plus its setup line, action labels, moments and verdict titles. *Needs:* `ACTIVE_PACK`. *Done when:* the deck has 12 items.
-- [ ] **1.14 Phase 1 playthrough.** An automated run at 390×844 and 1440×900 that saves screenshots to `playtest/`, which git ignores. *Done when:* it passes, and the Phase 1 exit checks are ticked.
+- [x] **1.14 Phase 1 playthrough.** An automated run at 390×844 and 1440×900 that saves screenshots to `playtest/`, which git ignores. *Done when:* it passes, and the Phase 1 exit checks are ticked.
 
 ## Phase 2: Couples can compare
 
@@ -110,6 +110,8 @@ Suggested changes to rules, numbers or items, for the owner to accept or reject.
 ## Log
 
 Newest first: date, task, what changed.
+
+- 2026-12-23, 1.14: Phase 1 playthrough at 390×844 and 1440×900 (title, pick, 12 items by drag, keys and buttons, results) with no console errors or outside requests; screenshots in `playtest/`. Fixed the last swipe skipping its reaction. Phase 1 exit checks ticked; sound is checked by which sound was triggered, not by ear.
 
 - 2026-12-23, 1.13: Build reads `ACTIVE_PACK` from tasks.md; Singapore Moving Day deals 12 items with pictures for its 4, shows the BTO setup line, the pack's action labels, `rush_home` and its verdict titles. Playwright checks the deck and the text on screen.
 
