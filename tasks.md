@@ -43,7 +43,7 @@ Set this to `singapore`, `aussie` or `aussie_asian`. Everything before task 1.13
 - [x] **2.4 Send to partner.** The phone's share menu where it exists, otherwise copy the link, with the 7-character code always visible. *Done when:* both routes work.
 - [x] **2.5 Send it back.** The link holding both results. *Done when:* the first player sees the same head-to-head without replaying.
 - [x] **2.6 Enter a code.** A title screen button and input, with both error messages. *Done when:* lower case and O/0 or I/1 mix-ups still work.
-- [ ] **2.7 Two-player playthrough.** An automated run with two separate browser sessions. *Done when:* it goes from link to head-to-head and back, and the Phase 2 exit checks are ticked.
+- [x] **2.7 Two-player playthrough.** An automated run with two separate browser sessions. *Done when:* it goes from link to head-to-head and back, and the Phase 2 exit checks are ticked.
 
 ## Phase 3: Dice, the scale and the airport floor
 
@@ -110,6 +110,8 @@ Suggested changes to rules, numbers or items, for the owner to accept or reject.
 ## Log
 
 Newest first: date, task, what changed.
+
+- 2026-12-23, 2.7: Two-player playthrough in separate browser sessions (HIM on 1440×900, HER on 390×844): share link, partner result hidden until the end, head-to-head with every argument flipped, Send it back, and HIM sees the same head-to-head. No page errors or outside requests. Phase 2 exit checks ticked.
 
 - 2026-12-23, 2.6: Enter a code on the title: a hidden text input over a pixel-drawn field (so phones open their keyboard), Enter or Play this code, and both error messages. Playwright types a code in lower case with O for 0 and I for 1 and reaches the player pick; mistyped and old codes show their messages.
 
