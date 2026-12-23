@@ -47,7 +47,7 @@ Set this to `singapore`, `aussie` or `aussie_asian`. Everything before task 1.13
 
 ## Phase 3: Dice, the scale and the airport floor
 
-- [ ] **3.1 Scenario roll.** Destination, length, bag, trip tags, overrides and the golden roll draw. *Done when:* tests cover `hot`, `cold`, `domestic`, `short` and `long`, and about 1 roll in 10 is golden.
+- [x] **3.1 Scenario roll.** Destination, length, bag, trip tags, overrides and the golden roll draw. *Done when:* tests cover `hot`, `cold`, `domestic`, `short` and `long`, and about 1 roll in 10 is golden.
 - [ ] **3.2 Dealing.** The five groups and gold item picks in `game_design.md` section 6. *Done when:* every destination and length in all three packs can deal 20 items.
 - [ ] **3.3 Balance test, gaps.** The simulated players in `game_design.md` section 12. *Done when:* all three packs meet the "no cards" and Moving Day rows.
 - [ ] **3.4 Dice screen and skip.** Three dice tumble and land, then show the trip in one sentence. Add **Skip to the dice** to the title and the tutorial, with the swipe hint for new players. *Done when:* there is no way to choose or reroll, and a first-time visitor can reach the dice without playing Moving Day.
@@ -110,6 +110,8 @@ Suggested changes to rules, numbers or items, for the owner to accept or reject.
 ## Log
 
 Newest first: date, task, what changed.
+
+- 2026-12-23, 3.1: Scenario roll draws destination, length (three faces each of A and B), bag (7, 7, 20, 20, 20, 30) and the golden roll from the seed, and builds the trip tags. Over 5,000 seeds per pack every face lands and 8 to 12% of rolls are golden; tests cover `hot`, `cold`, `domestic`, `short`, `long` and override order.
 
 - 2026-12-23, 2.7: Two-player playthrough in separate browser sessions (HIM on 1440×900, HER on 390×844): share link, partner result hidden until the end, head-to-head with every argument flipped, Send it back, and HIM sees the same head-to-head. No page errors or outside requests. Phase 2 exit checks ticked.
 
