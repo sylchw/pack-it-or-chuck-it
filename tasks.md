@@ -80,7 +80,7 @@ Set this to `singapore`, `aussie` or `aussie_asian`. Everything before task 1.13
 - [x] **5.4 Link preview.** Title, description and the build-generated picture. *Done when:* the built page has all three and the repo still has no image files.
 - [x] **5.5 Comfort pass.** Reduced motion, no colour-only meaning, full keyboard play. *Done when:* an automated keyboard-only run passes.
 - [x] **5.6 Launch rules check.** Tests for no image, audio or font files in the repo, and no outside network requests. *Done when:* both are part of `npm run check`.
-- [ ] **5.7 Publishing guide.** A short `README.md`: run it, change a joke, publish the static folder. *Done when:* every command in it has been run.
+- [x] **5.7 Publishing guide.** A short `README.md`: run it, change a joke, publish the static folder. *Done when:* every command in it has been run.
 
 ### Owner tasks
 
@@ -112,6 +112,8 @@ Suggested changes to rules, numbers or items, for the owner to accept or reject.
 ## Log
 
 Newest first: date, task, what changed.
+
+- 2026-12-23, 5.7: README.md: run it, change a joke, publish the static folder. Every command was run: `npm install`, `npm run dev` (pages `/?sheet` and `/?font` load), `npx playwright install chromium webkit`, `npm run check`, `npm run e2e`, `npx vitest run tests/content.test.ts` (after editing and restoring the golf joke), `SITE_URL=https://example.com/ npm run build` (absolute og:image) and `npm run preview` (page and preview.png load).
 
 - 2026-12-23, 5.2: Sound pass: a simple looping bass-and-lead tune during runs that plays half again as fast in the rush, plus new sounds for a gold item appearing, the airport floor and a new stamp; every moment in section 1 now has a sound. Playwright plays a full trip and confirms each moment's sound was triggered, and the mute setting survives a reload (since 1.10). Test browsers are kept silent, so the music has not been heard by ear yet.
 
