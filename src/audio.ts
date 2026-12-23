@@ -72,6 +72,7 @@ function noise(ms: number, from: number, to: number, gain = 0.3): void {
 
 /** PACK thuds into the bag, KEEP clunks onto the shelf, THROW splashes into the bin. */
 export function playAction(action: Action): void {
+  momentsHeard.add("swipe");
   played++;
   last = action;
   if (muted || !ctx) return;
@@ -93,6 +94,7 @@ export function buzz(ms = 15): void {
 
 /** A short note that rises with each quick swipe in a row. */
 export function playStreakNote(run: number): void {
+  momentsHeard.add("streak");
   if (muted || !ctx) return;
   const f = 440 * Math.pow(2, Math.min(run, 12) / 12);
   tone(f, f * 1.01, 90, "square", 0.08);
@@ -100,6 +102,7 @@ export function playStreakNote(run: number): void {
 
 /** Bonus card earned. */
 export function playCard(): void {
+  momentsHeard.add("card");
   played++;
   last = "CARD";
   if (muted || !ctx) return;
@@ -109,6 +112,7 @@ export function playCard(): void {
 
 /** Scale sounds: the thump, a ticking climb, a card chime, then the result. */
 export function playScale(phase: string, outcome: "clear" | "saved" | "over"): void {
+  momentsHeard.add("scale");
   played++;
   last = `SCALE:${phase}`;
   if (muted || !ctx) return;
@@ -128,6 +132,7 @@ export function playScale(phase: string, outcome: "clear" | "saved" | "over"): v
 
 /** Taxi rush horn. */
 export function playRush(): void {
+  momentsHeard.add("rush");
   if (muted || !ctx) return;
   tone(330, 330, 140, "square", 0.12);
   setTimeout(() => tone(330, 330, 200, "square", 0.12), 180);
@@ -135,6 +140,7 @@ export function playRush(): void {
 
 /** Score reveal: ticks while scores count, a flip for forgive cards, the biggest slam for the gap. */
 export function playReveal(step: string): void {
+  momentsHeard.add("reveal");
   if (muted || !ctx) return;
   if (step === "him" || step === "her") tone(step === "him" ? 300 : 360, step === "him" ? 600 : 720, 900, "square", 0.05);
   else if (step === "forgive") tone(600, 900, 150, "triangle", 0.12);
@@ -143,4 +149,66 @@ export function playReveal(step: string): void {
     noise(400, 800, 100, 0.5);
     tone(140, 60, 500, "square", 0.2);
   } else if (step === "title") noise(120, 2000, 800, 0.25);
+}
+
+/** Every moment that has a sound, recorded even while muted so tests can check coverage. */
+export const momentsHeard = new Set<string>();
+
+function moment(name: string): boolean {
+  momentsHeard.add(name);
+  return !muted && !!ctx;
+}
+
+/** A gold item appears: a bright shimmer. */
+export function playGold(): void {
+  if (!moment("gold")) return;
+  [1046, 1318, 1568, 2093].forEach((f, i) => setTimeout(() => tone(f, f, 90, "triangle", 0.07), i * 60));
+}
+
+/** The airport floor opens: a murmuring queue and a zip. */
+export function playFloor(): void {
+  if (!moment("floor")) return;
+  noise(500, 600, 300, 0.15);
+  tone(900, 300, 250, "sawtooth", 0.05);
+}
+
+/** A new passport stamp: a thump and a ding. */
+export function playStamp(): void {
+  if (!moment("stamp")) return;
+  tone(120, 60, 120, "sine", 0.4);
+  setTimeout(() => tone(1568, 1568, 300, "triangle", 0.12), 120);
+}
+
+let music: { timer: ReturnType<typeof setTimeout>; step: number; fast: boolean } | null = null;
+const BASS = [110, 110, 165, 147, 110, 110, 196, 165];
+const LEAD = [440, 0, 523, 0, 587, 523, 440, 0];
+
+/** Simple looping music for a run. It plays half again as fast during the rush. */
+export function startMusic(): void {
+  stopMusic();
+  momentsHeard.add("music");
+  music = { timer: setTimeout(() => undefined, 0), step: 0, fast: false };
+  const tick = () => {
+    if (!music) return;
+    if (!muted && ctx) {
+      const s = music.step % BASS.length;
+      tone(BASS[s], BASS[s], 140, "triangle", 0.08);
+      if (LEAD[s]) tone(LEAD[s], LEAD[s], 90, "square", 0.025);
+    }
+    music.step++;
+    music.timer = setTimeout(tick, music.fast ? 160 : 240);
+  };
+  tick();
+}
+
+export function setMusicFast(fast: boolean): void {
+  if (music) {
+    if (fast && !music.fast) momentsHeard.add("music-fast");
+    music.fast = fast;
+  }
+}
+
+export function stopMusic(): void {
+  if (music) clearTimeout(music.timer);
+  music = null;
 }
