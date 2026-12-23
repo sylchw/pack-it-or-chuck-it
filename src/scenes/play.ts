@@ -202,8 +202,6 @@ export function playScene(
           ctx.fillStyle = c < meter.cards ? PALETTE[10] : PALETTE[5];
           ctx.fillRect(4 + c * 9, 38, 7, 9);
         }
-        if (now < streakUntil) drawWrapped(ctx, opts.streakLine ?? "On fire!", 6, 62, 168, PALETTE[9], "center");
-        if (now < cardUntil) drawCentered(ctx, "Bonus card!", 62, PALETTE[10], 2);
       }
       if (flying) {
         const t = (now - flying.at) / FLY_MS;
@@ -214,6 +212,8 @@ export function playScene(
           drawSprite(ctx, flying.id, Math.round(flying.x + to.dx * e), Math.round(flying.y + to.dy * e - 30 * Math.sin(t * Math.PI) * (flying.action === "KEEP" ? 0 : 1)), 4);
         }
       }
+      if (now < streakUntil) drawWrapped(ctx, opts.streakLine ?? "On fire!", 6, 62, 168, PALETTE[9], "center");
+      if (now < cardUntil) drawCentered(ctx, "Bonus card!", 62, PALETTE[10], 2);
       if (opts.setupLine && round.index < 3) drawWrapped(ctx, opts.setupLine, 6, 56, 168, PALETTE[6], "center");
       if (opts.labels) {
         const cols: [string, number][] = [

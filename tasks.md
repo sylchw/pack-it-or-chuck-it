@@ -54,14 +54,14 @@ Set this to `singapore`, `aussie` or `aussie_asian`. Everything before task 1.13
 - [ ] **3.5 Secret weight.** The bag type shows, and the bag gets fatter with each packed item. *Done when:* a test confirms no weight, total or warning appears before the scale.
 - [ ] **3.6 The scale.** The climb, the wobble, and the `clear`, `over` and `perfect` results. *Done when:* it takes 5 seconds or less, and tests cover exactly on, just under and just over the limit.
 - [ ] **3.7 Airport floor.** The 10-second round. Weights stay hidden until an item is dumped, and staff remove items if time runs out. *Done when:* dumped items score as THROW and the shared code reproduces them.
-- [ ] **3.8 Core pictures, part 1.** The first 20 items in `packs/core_items.md`. *Done when:* none show placeholders.
+- [x] **3.8 Core pictures, part 1.** The first 20 items in `packs/core_items.md`. *Done when:* none show placeholders.
 - [x] **3.9 Core pictures, part 2.** The rest of the core items. *Done when:* none show placeholders.
 - [x] **3.10 Chosen pack's pictures.** *Needs:* `ACTIVE_PACK`. *Done when:* the pack has no placeholders.
 - [ ] **3.11 Dice playthrough.** An automated run through roll, scale, floor, results and head-to-head. *Done when:* it passes in Chromium and WebKit with identical deals, and the Phase 3 exit checks are ticked.
 
 ## Phase 4: Rushes and rewards
 
-- [ ] **4.1 Meter and streaks.** The timing table, streak doubling and rising notes. *Done when:* tests cover each time band, the card limits, and a streak starting and breaking.
+- [x] **4.1 Meter and streaks.** The timing table, streak doubling and rising notes. *Done when:* tests cover each time band, the card limits, and a streak starting and breaking.
 - [ ] **4.2 Taxi rush.** The last 5 trip items and last 3 Moving Day items. *Done when:* the timer drops to 2.5 s, points double, and a streak during the rush does not double them again.
 - [ ] **4.3 Bonus cards.** The seeded draw, the card pop-up and cards held in hand. *Done when:* two players with the same code are offered the same cards, and the pop-up takes 0.8 s or less.
 - [ ] **4.4 Cards at the scale.** `pocket`, `wear` and `allowance` played one at a time, only while the bag is over. *Done when:* each has a test, and the `saved` line shows when a card rescues the bag.
@@ -110,6 +110,9 @@ Suggested changes to rules, numbers or items, for the owner to accept or reject.
 ## Log
 
 Newest first: date, task, what changed.
+
+- 2026-12-23, 4.1: Bonus meter with the timing bands, streaks from the 3rd quick swipe, rush and streak doubling without stacking, meter full at 80/50, 3/2 card cap, rising streak notes, BONUS bar and card slots on screen; earned cards go into the result code. Unit tests cover every band, both card limits and a streak starting and breaking. Also merged, not yet ticked: weigh-in rules for 3.6/3.7/4.4 and forgive scoring for 4.6.
+- 2026-12-23, 3.8: Pictures for the first 20 core items (sub-agent branch `art/3.8-core-1`, squash-merged); a test confirms all 42 core items have pictures. Weakest: outfits, straightener, heels, adaptor, powerbank, undies_daily. Automated test browsers are now silent.
 
 - 2026-12-23, 3.10: Pictures for the 15 Singapore trip items (sub-agent branch `art/3.10-singapore`, squash-merged); a test confirms every Singapore trip and Moving Day item has one. Weakest: umbrella, golf, noodles, masks.
 - 2026-12-23, 3.9: Pictures for core items 21 to 42 that had none (sub-agent branch `art/3.9-core-2`, squash-merged); a test confirms none show placeholders. Weakest: iron, holeyundies, houseplant, same_shorts, speaker.
