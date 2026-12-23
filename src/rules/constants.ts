@@ -1,5 +1,8 @@
 // Tunable numbers from game_design.md.
 
+/** Goes up by 1 whenever items, values or dealing change after launch. */
+export const CONTENT_VERSION = 1;
+
 export const INPUT_GUARD_MS = 250;
 
 export const ITEM_TIME_MS = { trip: 4000, movingDay: 5000, rush: 2500 } as const;
