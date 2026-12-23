@@ -25,3 +25,17 @@ test("a Moving Day run completes with swipes and time-outs", async ({ page }) =>
   await expect(stage).toHaveAttribute("data-timeouts", "2");
   await stage.screenshot({ path: "playtest/round-results.png" });
 });
+
+test.describe("results at 360 wide", () => {
+  test.use({ viewport: { width: 360, height: 740 }, deviceScaleFactor: 3 });
+  test("results screen fits", async ({ page }) => {
+    await page.goto("/?seed=7");
+    const stage = page.locator("#stage");
+    for (const key of ["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "ArrowLeft"]) {
+      await page.waitForTimeout(280);
+      await page.keyboard.press(key);
+    }
+    await expect(stage).toHaveAttribute("data-scene", "results");
+    await stage.screenshot({ path: "playtest/results-360.png" });
+  });
+});

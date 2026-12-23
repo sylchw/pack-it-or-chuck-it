@@ -161,19 +161,32 @@ export function wrap(text: string, maxWidth: number): string[] {
 }
 
 /** When set, every drawn string is recorded. Used by tests to check what is on screen. */
-export const textLog: { on: boolean; lines: string[] } = { on: false, lines: [] };
+export interface DrawnText {
+  text: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  scale: number;
+}
 
-export function drawText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, colour: string): void {
-  if (textLog.on) textLog.lines.push(text);
+export const textLog: { on: boolean; lines: DrawnText[] } = { on: false, lines: [] };
+
+export function drawText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, colour: string, scale = 1): void {
+  if (textLog.on) textLog.lines.push({ text, x, y, w: textWidth(text) * scale, h: GLYPH_H * scale, scale });
   ctx.fillStyle = colour;
   let cx = x;
   for (const ch of text) {
     const g = glyph(ch);
     for (let r = 0; r < GLYPH_H; r++) {
-      for (let c = 0; c < GLYPH_W; c++) if (g[r][c]) ctx.fillRect(cx + c, y + r, 1, 1);
+      for (let c = 0; c < GLYPH_W; c++) if (g[r][c]) ctx.fillRect(cx + c * scale, y + r * scale, scale, scale);
     }
-    cx += ADVANCE;
+    cx += ADVANCE * scale;
   }
+}
+
+export function drawCentered(ctx: CanvasRenderingContext2D, text: string, y: number, colour: string, scale = 1, width = 180): void {
+  drawText(ctx, text, Math.floor((width - textWidth(text) * scale) / 2), y, colour, scale);
 }
 
 /** Draws wrapped text and returns the number of lines. */
