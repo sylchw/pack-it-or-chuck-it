@@ -55,6 +55,7 @@ export function headToHeadScene(
   let flipped = 0;
   return {
     name: "headToHead",
+    focusables: () => [{ x: 2, y: 120, w: 176, h: 154 }, ...H2H_BUTTONS.filter((b) => b.id !== "back" || showBack).map((b) => b.rect)],
     input(e) {
       if (e.type !== "tap") return;
       const b = H2H_BUTTONS.find((x) => inside(x.rect, e.x, e.y) && (x.id !== "back" || showBack));

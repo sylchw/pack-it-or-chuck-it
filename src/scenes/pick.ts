@@ -13,6 +13,7 @@ export const PICK_BUTTONS: { id: Player; label: string; rect: Rect; fill: string
 export function pickScene(on: (p: Player) => void, notice?: string): Scene {
   return {
     name: "pick",
+    focusables: () => PICK_BUTTONS.map((b) => b.rect),
     input(e) {
       if (e.type !== "tap") return;
       const b = PICK_BUTTONS.find((x) => inside(x.rect, e.x, e.y));

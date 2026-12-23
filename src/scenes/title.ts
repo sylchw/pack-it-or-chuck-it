@@ -2,7 +2,7 @@ import { drawSprite } from "../art/draw";
 import { drawCentered } from "../font";
 import { PALETTE } from "../palette";
 import { PLAYER_LABEL, type Player } from "../player";
-import { drawButton, inside, type Rect } from "../ui";
+import { drawButton, inside, type Rect, reducedMotion } from "../ui";
 import type { Scene } from "./scene";
 
 export type TitleButton = "movingDay" | "dice" | "change" | "code" | "passport" | "today";
@@ -37,6 +37,7 @@ export function titleScene(diceFirst: boolean, player: Player | null, on: (b: Ti
   const buttons = titleButtons(diceFirst, player);
   return {
     name: "title",
+    focusables: () => buttons.map((b) => b.rect),
     input(e) {
       if (e.type !== "tap") return;
       const b = buttons.find((x) => inside(x.rect, e.x, e.y));
@@ -48,7 +49,7 @@ export function titleScene(diceFirst: boolean, player: Player | null, on: (b: Ti
       drawCentered(ctx, "PACK IT", 40, PALETTE[11], 3);
       drawCentered(ctx, "or", 72, PALETTE[7], 2);
       drawCentered(ctx, "CHUCK IT", 92, PALETTE[8], 3);
-      const bob = Math.round(Math.sin(now / 300) * 2);
+      const bob = reducedMotion() ? 0 : Math.round(Math.sin(now / 300) * 2);
       drawSprite(ctx, "judge_him_pleased", 40, 136 + bob);
       drawSprite(ctx, "judge_her_pleased", 108, 136 - bob);
       for (const b of buttons) drawButton(ctx, b.rect, b.label, b.fill);

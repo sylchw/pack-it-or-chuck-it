@@ -29,7 +29,7 @@ export function runControlsDemo(stage: Stage): void {
   };
   attachInput(stage.canvas, stage.layout, (e) => {
     if (e.type === "action") accept(e.action, e.via);
-    else {
+    else if (e.type === "tap") {
       const a = actionButtonAt(e.x, e.y);
       if (a) accept(a, "button");
     }

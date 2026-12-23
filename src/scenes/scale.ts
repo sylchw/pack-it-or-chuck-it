@@ -98,6 +98,7 @@ export function scaleScene(
 
       const over = shown > limit;
       drawCentered(ctx, kg(Math.max(0, shown)), 166, over ? PALETTE[8] : PALETTE[11], 2);
+      if (ph !== "climb") drawCentered(ctx, over ? "OVER" : "UNDER", 190, over ? PALETTE[8] : PALETTE[11]);
       if (played > 0 && w.plays[played - 1]) {
         const p = w.plays[played - 1];
         drawWrapped(ctx, cards[p.card]?.text ?? "Bonus card!", 10, 200, 160, PALETTE[10], "center");

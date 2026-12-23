@@ -4,7 +4,11 @@ import { type Layout, toStage } from "./stage";
 
 export type InputEvent =
   | { type: "action"; action: Action; via: "swipe" | "key" | "button"; drag?: Drag }
-  | { type: "tap"; x: number; y: number };
+  | { type: "tap"; x: number; y: number }
+  | { type: "key"; key: string; shift: boolean };
+
+/** Keys that move focus or press the focused button. */
+export const NAV_KEYS = new Set(["Tab", "Enter", " ", "ArrowUp", "Escape"]);
 
 /** Minimum swipe distance in stage pixels. */
 export const SWIPE_MIN = 14;
@@ -94,6 +98,11 @@ export function attachInput(
     current = null;
   };
   const key = (e: KeyboardEvent) => {
+    if (e.target instanceof HTMLInputElement) return;
+    if (NAV_KEYS.has(e.key)) {
+      e.preventDefault();
+      emit({ type: "key", key: e.key, shift: e.shiftKey });
+    }
     const action = KEY_ACTIONS[e.key];
     if (!action) return;
     e.preventDefault();

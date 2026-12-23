@@ -4,7 +4,7 @@ import type { MovingDayItem, Pack, PackId } from "./content/types";
 import { textLog } from "./font";
 import { saveShareCard, type ShareCardView } from "./shareCard";
 import { linkUrl, shareLink } from "./share";
-import { drawToast } from "./ui";
+import { drawFocus, drawToast } from "./ui";
 import { attachInput, type InputEvent } from "./input";
 import { linkHash, parseLink } from "./link";
 import { markMovingDayDone, movingDayDone, type Player, savedPlayer, savePlayer } from "./player";
@@ -78,9 +78,22 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
   let scene: Scene;
   let toast: { text: string; until: number } | null = null;
   let player: Player | null = savedPlayer();
+  let focus = -1;
   const input = attachInput(stage.canvas, stage.layout, (e: InputEvent) => {
     unlockAudio();
     if (e.type === "action") saveSetting("swiped", "1");
+    if (e.type === "key") {
+      const areas = scene.focusables?.() ?? [];
+      if (e.key === "Tab" || e.key === "ArrowUp") {
+        const back = e.shift || e.key === "ArrowUp";
+        if (areas.length) focus = focus < 0 ? (back ? areas.length - 1 : 0) : (focus + (back ? areas.length - 1 : 1)) % areas.length;
+      } else if ((e.key === "Enter" || e.key === " ") && areas.length) {
+        const r = areas[Math.max(0, focus) % areas.length];
+        scene.input?.({ type: "tap", x: r.x + Math.floor(r.w / 2), y: r.y + Math.floor(r.h / 2) }, performance.now());
+      } else if (e.key === "Enter" || e.key === " ") scene.input?.({ type: "tap", x: 90, y: 160 }, performance.now());
+      stage.canvas.dataset.focus = String(focus);
+      return;
+    }
     scene.input?.(e, performance.now());
     stage.canvas.dataset.sounds = String(soundsPlayed());
     stage.canvas.dataset.lastSound = lastSound();
@@ -89,6 +102,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
     go(s) {
       scene?.leave?.();
       scene = s;
+      focus = -1;
       stage.canvas.dataset.scene = s.name;
     },
     drag: () => input.drag(),
@@ -389,6 +403,8 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
     scene.update?.(now);
     scene.draw(stage.ctx, now);
     if (toast && now < toast.until) drawToast(stage.ctx, toast.text);
+    const areas = scene.focusables?.() ?? [];
+    if (focus >= 0 && areas.length) drawFocus(stage.ctx, areas[focus % areas.length], now);
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);

@@ -136,6 +136,7 @@ export function playScene(
 
   const scene: Scene = {
     name: "play",
+    focusables: () => (opts.onSkip ? [SKIP, MUTE] : [MUTE]),
     update(now) {
       if (!started) {
         started = true;
@@ -166,7 +167,7 @@ export function playScene(
         return;
       }
       if (round.done) return;
-      const action = e.type === "action" ? e.action : actionButtonAt(e.x, e.y);
+      const action = e.type === "action" ? e.action : e.type === "tap" ? actionButtonAt(e.x, e.y) : null;
       if (!action || !gate.accepts(now)) return;
       const item = items[round.index];
       const d = e.type === "action" && e.via === "swipe" ? e.drag : undefined;

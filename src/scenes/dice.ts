@@ -1,6 +1,7 @@
 import { drawCentered, drawText, drawWrapped, textWidth, wrap } from "../font";
 import { PALETTE } from "../palette";
 import type { Trip } from "../rules/trip";
+import { reducedMotion } from "../ui";
 import type { Scene } from "./scene";
 
 export const DICE_MS = 1800;
@@ -15,6 +16,7 @@ export function tripSentence(t: Trip): string {
 /** Three dice tumble and land on the shared roll. There is no way to choose or reroll. */
 export function diceScene(trip: Trip, faces: { where: string[]; length: [string, string] }, goldenLine: string | undefined, next: () => void): Scene {
   let startedAt: number | null = null;
+  const calm = reducedMotion();
   let landed = false;
   let left = false;
   const go = () => {
@@ -45,7 +47,7 @@ export function diceScene(trip: Trip, faces: { where: string[]; length: [string,
       for (let i = 0; i < 3; i++) {
         const y = 60 + i * 56;
         const done = t >= LAND_AT[i];
-        const wobble = done ? 0 : Math.round(Math.sin(t / 40 + i) * 3);
+        const wobble = done || calm ? 0 : Math.round(Math.sin(t / 40 + i) * 3);
         const gold = done && trip.golden;
         ctx.fillStyle = PALETTE[0];
         ctx.fillRect(18 + wobble, y + 2, 144, 44);
