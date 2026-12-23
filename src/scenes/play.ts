@@ -31,6 +31,8 @@ export interface RunResult {
   bonuses: Bonus[];
   /** Bonus cards earned by filling the meter. */
   cards: number;
+  /** Longest run of quick swipes. */
+  bestQuick: number;
 }
 
 const ITEM_X = 58;
@@ -88,6 +90,7 @@ export function playScene(
   let feedbackCount = 0;
   let finishAt: number | null = null;
   let streakUntil = 0;
+  let bestQuick = 0;
   let rushUntil = 0;
   let cardUntil = 0;
 
@@ -100,6 +103,7 @@ export function playScene(
       timedOut: round.played.map((p) => p.timedOut),
       bonuses,
       cards: meter.cards,
+      bestQuick,
     });
   };
 
@@ -111,6 +115,7 @@ export function playScene(
     }
     const p = round.played[round.played.length - 1];
     const step = meter.swipe(round.played.length - 1, p.ms, p.timedOut);
+    bestQuick = Math.max(bestQuick, step.quickRun);
     if (step.quickRun >= 2) playStreakNote(step.quickRun);
     if (step.streak && step.quickRun === STREAK_FROM) streakUntil = now + 1000;
     if (step.card) {

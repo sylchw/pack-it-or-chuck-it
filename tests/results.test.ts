@@ -29,7 +29,7 @@ function worstItems(): RunItem[] {
 }
 
 function render(actions: Action[], items = worstItems(), pack = content.packs.singapore) {
-  const view = resultsView({ level: "movingDay", items, actions, timedOut: actions.map(() => false), bonuses: [], cards: 0 }, pack);
+  const view = resultsView({ level: "movingDay", items, actions, timedOut: actions.map(() => false), bonuses: [], cards: 0, bestQuick: 0 }, pack);
   const { ctx, rects } = fakeCtx();
   textLog.lines = [];
   textLog.on = true;
@@ -88,7 +88,7 @@ describe("results screen", () => {
 describe("score reveal", () => {
   const items = worstItems();
   const actions: Action[] = ["PACK", "THROW", "KEEP", "PACK", "THROW", "KEEP", "PACK", "THROW", "KEEP", "PACK", "THROW", "KEEP"];
-  const base = { level: "movingDay" as const, items, actions, timedOut: actions.map(() => false) };
+  const base = { level: "movingDay" as const, items, actions, timedOut: actions.map(() => false), bestQuick: 0 };
   const forgive = content.packs.singapore.bonuses.filter((b) => b.effect.kind === "forgive");
 
   it("takes 6 seconds or less, even with forgive cards", async () => {
