@@ -70,7 +70,7 @@ describe("cards at the scale", () => {
   it("a saved bag can also be a perfect pack", () => {
     expect(weighIn(7, [item(0, 6.1)], [{ kind: "allowance", kg: 5 }])).toMatchObject({ outcome: "saved", perfect: false });
     expect(weighIn(7, [item(0, 6.1)], [{ kind: "allowance", kg: 1 }])).toMatchObject({ outcome: "saved", perfect: true });
-    expect(weighIn(7, [item(0, 6.1), item(1, 0.8)], [{ kind: "pocket" }])).toMatchObject({ outcome: "saved", perfect: true });
+    expect(weighIn(7, [item(0, 6), item(1, 0.5)], [{ kind: "pocket" }])).toMatchObject({ outcome: "saved", perfect: true, tenths: 70 });
   });
 });
 
