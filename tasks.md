@@ -70,7 +70,7 @@ Set this to `singapore`, `aussie` or `aussie_asian`. Everything before task 1.13
 - [x] **4.7 Instant next round.** *Done when:* an automated test measures 5 seconds or less from Roll again to the first item.
 - [x] **4.8 Passport stamps.** The 18 stamps, a page to view them, and the results screen notice. *Done when:* they survive a reload, and the game still works with browser storage turned off.
 - [x] **4.9 Balance test, cards.** The rest of `game_design.md` section 12. *Done when:* every row passes for all three packs.
-- [ ] **4.10 Phase 4 playthrough.** *Done when:* a fast run and a slow run both pass, and the Phase 4 exit checks are ticked.
+- [x] **4.10 Phase 4 playthrough.** *Done when:* a fast run and a slow run both pass, and the Phase 4 exit checks are ticked.
 
 ## Phase 5: Ready for creators
 
@@ -112,6 +112,8 @@ Suggested changes to rules, numbers or items, for the owner to accept or reject.
 ## Log
 
 Newest first: date, task, what changed.
+
+- 2026-12-23, 4.10: Phase 4 playthrough: a fast run (0.3 s swipes) earns 2 or more cards, is saved at the scale, reveals in under 6.5 s and rolls again in under 5 s; a slow run (3.7 s swipes) times out, earns no cards and still finishes. No page errors. Phase 4 exit checks ticked.
 
 - 2026-12-23, 4.9: Balance test with cards: players take the speed mix in section 12 (2.3/1.5/1.0 s, 25/50/25%), run the real meter, cards, scale and floor. All three packs pass every row: 20/30 kg clear 30 to 40%, saved 34 to 37%, floor 24 to 32%; 7 kg floor 41 to 50%; perfect 17 to 18%; cards by speed 0.9/1.9/2.6; pack/keep/throw everything 15/24 at most. One proposal filed on how the "pack everything" row treats the floor.
 

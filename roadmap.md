@@ -49,13 +49,13 @@ The full game loop works for every destination in the chosen pack.
 
 Quick decisions pay off, and one round makes you want another.
 
-- [ ] Streaks and the taxi rush double the meter
-- [ ] Bonus cards wait in the player's hand and can save a bag at the scale
-- [ ] Gold items and golden rolls work and survive the share code
-- [ ] The score reveal ends on the gap, takes 6 seconds or less and can be skipped
-- [ ] The next round starts within 5 seconds of tapping Roll again
-- [ ] Passport stamps are saved on the phone
-- [ ] The whole balance test passes, including clear, saved and floor
+- [x] Streaks and the taxi rush double the meter
+- [x] Bonus cards wait in the player's hand and can save a bag at the scale
+- [x] Gold items and golden rolls work and survive the share code
+- [x] The score reveal ends on the gap, takes 6 seconds or less and can be skipped
+- [x] The next round starts within 5 seconds of tapping Roll again
+- [x] Passport stamps are saved on the phone
+- [x] The whole balance test passes, including clear, saved and floor
 
 **Owner looks at:** does the time pressure feel fun or stressful? Did anyone roll again without being asked? Adjust the timers here.
 
