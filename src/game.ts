@@ -14,6 +14,7 @@ import { drawMovingDay } from "./rules/movingDay";
 import { dealTrip, type Deal } from "./rules/deal";
 import { weighIn } from "./rules/scale";
 import { replay } from "./rules/replay";
+import { todaySeed } from "./rules/today";
 import { score, verdict } from "./rules/scoring";
 import { earnStamps, ownedStamps, roundStamps, stampList } from "./stamps";
 import { passportScene } from "./scenes/passport";
@@ -105,9 +106,16 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
     });
   };
 
-  const freshRun = (level: Scenario["level"]): Run => {
-    const scenario: Scenario = { version: CONTENT_VERSION, pack: opts.pack?.id ?? "none", level, seed: newSeed() };
+  const freshRun = (level: Scenario["level"], seed = newSeed()): Run => {
+    const scenario: Scenario = { version: CONTENT_VERSION, pack: opts.pack?.id ?? "none", level, seed };
     return { scenario, scenarioCode: encodeScenario(scenario), pack: opts.pack, earlier: [] };
+  };
+
+  const today = () => {
+    markMovingDayDone();
+    if (!opts.pack) return director.go(notYetScene("No pack is chosen yet. Set ACTIVE_PACK in tasks.md.", title, true));
+    const run = freshRun("dice", todaySeed(Date.now()));
+    withPlayer(() => (loadSetting("swiped") === "1" ? roll(run) : director.go(hintScene(false, () => roll(run)))));
   };
 
   const title = () =>
@@ -116,6 +124,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
         if (b === "movingDay") withPlayer(() => start(freshRun("movingDay")));
         else if (b === "dice") dice();
         else if (b === "code") enterCode();
+        else if (b === "today") today();
         else if (b === "passport") {
           if (opts.pack) director.go(passportScene(stampList(content.core, opts.pack), stampMemory(opts.pack.id), title));
         } else pick(title);

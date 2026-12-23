@@ -24,7 +24,7 @@ async function screenText(page: Page): Promise<string> {
 
 async function openEntry(page: Page) {
   await page.goto("/");
-  await tap(page, 90, 258);
+  await tap(page, 132, 258);
   await expect(page.locator("#stage")).toHaveAttribute("data-scene", "code");
 }
 
