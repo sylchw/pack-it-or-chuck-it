@@ -37,3 +37,11 @@ export function drawActionButtons(ctx: CanvasRenderingContext2D): void {
 export function actionButtonAt(x: number, y: number): Action | null {
   return ACTION_BUTTONS.find((b) => inside(b.rect, x, y))?.action ?? null;
 }
+
+export function drawToast(ctx: CanvasRenderingContext2D, text: string): void {
+  const w = Math.min(176, textWidth(text) + 12);
+  const r: Rect = { x: Math.floor((180 - w) / 2), y: 250, w, h: 18 };
+  ctx.fillStyle = PALETTE[0];
+  ctx.fillRect(r.x, r.y, r.w, r.h);
+  drawText(ctx, text, r.x + 6, r.y + 5, PALETTE[10]);
+}

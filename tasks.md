@@ -40,7 +40,7 @@ Set this to `singapore`, `aussie` or `aussie_asian`. Everything before task 1.13
 - [x] **2.1 Codes.** Write and read scenario and result codes. *Done when:* 1,000 random runs survive a round trip with the same scores, and at least 90% of single-character mistakes in scenario codes are caught.
 - [x] **2.2 Opening a link.** Player pick, hint, then the shared scenario, with a "locked until you finish" notice. *Done when:* the partner's result appears nowhere on screen before the end.
 - [x] **2.3 Head-to-head.** Everything in `game_design.md` section 10, with arguments flipping over one at a time. *Done when:* it reads correctly for him and her, two hims, two hers and just judge me.
-- [ ] **2.4 Send to partner.** The phone's share menu where it exists, otherwise copy the link, with the 7-character code always visible. *Done when:* both routes work.
+- [x] **2.4 Send to partner.** The phone's share menu where it exists, otherwise copy the link, with the 7-character code always visible. *Done when:* both routes work.
 - [ ] **2.5 Send it back.** The link holding both results. *Done when:* the first player sees the same head-to-head without replaying.
 - [ ] **2.6 Enter a code.** A title screen button and input, with both error messages. *Done when:* lower case and O/0 or I/1 mix-ups still work.
 - [ ] **2.7 Two-player playthrough.** An automated run with two separate browser sessions. *Done when:* it goes from link to head-to-head and back, and the Phase 2 exit checks are ticked.
@@ -110,6 +110,8 @@ Suggested changes to rules, numbers or items, for the owner to accept or reject.
 ## Log
 
 Newest first: date, task, what changed.
+
+- 2026-12-23, 2.4: Send to partner opens the share menu where `navigator.share` exists, otherwise copies the link and says so; the 7-character code is always shown in the Send button. Playwright covers both routes. Send it back on the head-to-head uses the same path.
 
 - 2026-12-23, 2.3: Head-to-head: couple gap from pre-bonus scores with its label, both players' HIM and HER scores, and up to five arguments flipped one tap at a time, worst last. Labels are HIM/HER only for a him and her pairing, otherwise PLAYER 1/2; tests cover him and her, two hims, two hers and just judge me, and the layout fits the stage.
 
