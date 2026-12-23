@@ -115,3 +115,27 @@ describe("most argued", () => {
     ).toEqual([3, 2, 1]);
   });
 });
+
+describe("forgive cards", () => {
+  const passport = { him: 10, her: 10, home: false };
+  const swipes = [
+    { item: passport, action: "THROW" as Action },
+    { item: straightener, action: "PACK" as Action },
+    { item: teddy, action: "KEEP" as Action },
+  ];
+
+  it("cancel each judge's most costly swipe", () => {
+    // HIM: -10, -8, -2 of 22. HER: -10, +8, +10 of 28.
+    expect(score(swipes)).toMatchObject({ him: -91, her: 29 });
+    expect(score(swipes, { cards: 1, perfect: false, forgive: 1 })).toMatchObject({ him: -45 + 5, her: 64 + 5 });
+  });
+
+  it("two cancel the two worst swipes", () => {
+    expect(score(swipes, { cards: 2, perfect: false, forgive: 2 })).toMatchObject({ him: -9 + 10, her: 64 + 10 });
+  });
+
+  it("never turn a gain into nothing", () => {
+    const good = [{ item: passport, action: "PACK" as Action }];
+    expect(score(good, { cards: 1, perfect: false, forgive: 1 }).baseHim).toBe(100);
+  });
+});
