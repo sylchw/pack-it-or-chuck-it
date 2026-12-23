@@ -20,3 +20,7 @@ export const METER_FULL = { trip: 80, movingDay: 50 } as const;
 export const MAX_CARDS = { trip: 3, movingDay: 2 } as const;
 
 export const REACTION_MS = 400;
+
+/** Weight already in each bag, in tenths of a kilogram ("the boring basics"). */
+export const BAG_BASICS_TENTHS: Record<7 | 20 | 30, number> = { 7: 10, 20: 120, 30: 220 };
+export const FLOOR_MS = 10000;
