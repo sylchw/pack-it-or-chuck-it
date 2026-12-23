@@ -13,4 +13,6 @@ export interface Director {
   drag(): { dx: number; dy: number } | null;
   /** Exposes state on the canvas for automated tests. */
   report(key: string, value: string): void;
+  /** Shows a short notice over the current screen. */
+  toast(text: string): void;
 }

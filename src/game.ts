@@ -2,6 +2,8 @@ import content from "virtual:content";
 import { lastSound, soundsPlayed, unlockAudio } from "./audio";
 import type { MovingDayItem, Pack, PackId } from "./content/types";
 import { textLog } from "./font";
+import { linkUrl, shareLink } from "./share";
+import { drawToast } from "./ui";
 import { attachInput, type InputEvent } from "./input";
 import { linkHash, parseLink } from "./link";
 import { markMovingDayDone, movingDayDone, type Player, savedPlayer, savePlayer } from "./player";
@@ -56,6 +58,7 @@ function packFor(s: Scenario): Pack | undefined {
 
 export function startGame(stage: Stage, opts: GameOptions = {}): void {
   let scene: Scene;
+  let toast: { text: string; until: number } | null = null;
   let player: Player | null = savedPlayer();
   const input = attachInput(stage.canvas, stage.layout, (e: InputEvent) => {
     unlockAudio();
@@ -71,6 +74,18 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
     },
     drag: () => input.drag(),
     report: (k, v) => (stage.canvas.dataset[k] = v),
+    toast(text) {
+      toast = { text, until: performance.now() + 1800 };
+      stage.canvas.dataset.toast = text;
+    },
+  };
+
+  const send = (hash: string, code: string) => {
+    void shareLink(linkUrl(hash), `Can you pack like me? Code ${code}`).then((o) => {
+      director.report("shareOutcome", o);
+      if (o === "copied") director.toast("Link copied. Send it!");
+      else if (o === "failed") director.toast(`Code: ${code}`);
+    });
   };
 
   const freshRun = (level: Scenario["level"]): Run => {
@@ -141,8 +156,9 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
       return compare(run, first, mine, true);
     }
     director.go(
-      resultsScene(r, run.pack, (b) => {
+      resultsScene(r, run.pack, run.scenarioCode, (b) => {
         if (b === "again") dice();
+        else if (b === "send") send(linkHash(run.scenarioCode, resultCode), run.scenarioCode);
       }),
     );
   };
@@ -150,6 +166,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
   const compare = (run: Run, a: Result, b: Result, showBack: boolean) => {
     const items = drawMovingDay(run.scenario.seed, content.core, run.pack).deck.map(runItem);
     const view = headToHead(items, a, b);
+    const both = linkHash(run.scenarioCode, encodeResult(run.scenarioCode, a), encodeResult(run.scenarioCode, b));
     director.report("coupleGap", String(view.coupleGap));
     director.report("labels", view.labels.join(","));
     director.report("arguments", String(view.arguments.length));
@@ -159,6 +176,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
         showBack,
         (btn) => {
           if (btn === "again") dice();
+          else send(both, run.scenarioCode);
         },
         (n) => director.report("flipped", String(n)),
       ),
@@ -179,6 +197,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
   const frame = (now: number) => {
     scene.update?.(now);
     scene.draw(stage.ctx, now);
+    if (toast && now < toast.until) drawToast(stage.ctx, toast.text);
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);

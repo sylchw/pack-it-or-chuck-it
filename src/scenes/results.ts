@@ -45,7 +45,7 @@ export function resultsView(r: RunResult, pack?: Pack): ResultsView {
   };
 }
 
-export function drawResults(ctx: CanvasRenderingContext2D, v: ResultsView): void {
+export function drawResults(ctx: CanvasRenderingContext2D, v: ResultsView, code?: string): void {
   ctx.fillStyle = PALETTE[1];
   ctx.fillRect(0, 0, 180, 320);
 
@@ -76,10 +76,15 @@ export function drawResults(ctx: CanvasRenderingContext2D, v: ResultsView): void
     drawWrapped(ctx, a.line, 40, y + LINE_H, 136, JUDGE_INK[a.judge]);
   });
 
-  for (const b of RESULTS_BUTTONS) drawButton(ctx, b.rect, b.label, b.fill);
+  for (const b of RESULTS_BUTTONS) drawButton(ctx, b.rect, b.id === "send" && code ? "" : b.label, b.fill);
+  if (code) {
+    const send = RESULTS_BUTTONS[0].rect;
+    drawText(ctx, "Send to partner", send.x + 6, send.y + 5, PALETTE[7]);
+    drawText(ctx, code, send.x + send.w - 6 - textWidth(code), send.y + 5, PALETTE[10]);
+  }
 }
 
-export function resultsScene(r: RunResult, pack: Pack | undefined, on: (b: ResultsButton) => void): Scene {
+export function resultsScene(r: RunResult, pack: Pack | undefined, code: string, on: (b: ResultsButton) => void): Scene {
   const view = resultsView(r, pack);
   return {
     name: "results",
@@ -88,6 +93,6 @@ export function resultsScene(r: RunResult, pack: Pack | undefined, on: (b: Resul
       const b = RESULTS_BUTTONS.find((x) => inside(x.rect, e.x, e.y));
       if (b) on(b.id);
     },
-    draw: (ctx) => drawResults(ctx, view),
+    draw: (ctx) => drawResults(ctx, view, code),
   };
 }

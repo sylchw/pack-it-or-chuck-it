@@ -27,7 +27,7 @@ function render(actions: Action[], items = worstItems(), pack = content.packs.si
   const { ctx, rects } = fakeCtx();
   textLog.lines = [];
   textLog.on = true;
-  drawResults(ctx, view);
+  drawResults(ctx, view, "K7P2M4Q");
   textLog.on = false;
   return { view, rects, lines: [...textLog.lines] };
 }
