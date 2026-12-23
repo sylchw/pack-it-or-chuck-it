@@ -1,4 +1,4 @@
-import { playAction } from "../audio";
+import { playAction, playFloor } from "../audio";
 import { drawSprite } from "../art/draw";
 import { drawCentered, drawText, drawWrapped, textWidth } from "../font";
 import { PALETTE } from "../palette";
@@ -58,7 +58,10 @@ export function floorScene(
     name: "floor",
     focusables: () => items.flatMap((it, slot) => (dumped.includes(it.index) ? [] : [floorCell(slot)])),
     update(now) {
-      if (at === null) at = now;
+      if (at === null) {
+        at = now;
+        playFloor();
+      }
       if (endAt === null && now - at >= FLOOR_MS) {
         staff = staffRemove(bag, items, [...free, ...dumped], limit);
         report("floorStaff", staff.join(","));

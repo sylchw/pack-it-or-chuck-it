@@ -75,7 +75,7 @@ Set this to `singapore`, `aussie` or `aussie_asian`. Everything before task 1.13
 ## Phase 5: Ready for creators
 
 - [x] **5.1 Share card.** A 1080×1920 picture of the result or head-to-head, saved or shared. *Done when:* the gap, both scores, one argument and the game's address are readable at thumbnail size.
-- [ ] **5.2 Sound pass.** Simple music that speeds up in the rush, plus any moment in `game_design.md` section 1 still without a sound. *Done when:* every moment has one, and the mute setting survives a reload.
+- [x] **5.2 Sound pass.** Simple music that speeds up in the rush, plus any moment in `game_design.md` section 1 still without a sound. *Done when:* every moment has one, and the mute setting survives a reload.
 - [x] **5.3 Today's trip.** The title button and daily seed in `game_design.md` section 13. *Done when:* tests in two time zones give the same trip, and it changes at midnight in Singapore.
 - [x] **5.4 Link preview.** Title, description and the build-generated picture. *Done when:* the built page has all three and the repo still has no image files.
 - [x] **5.5 Comfort pass.** Reduced motion, no colour-only meaning, full keyboard play. *Done when:* an automated keyboard-only run passes.
@@ -112,6 +112,8 @@ Suggested changes to rules, numbers or items, for the owner to accept or reject.
 ## Log
 
 Newest first: date, task, what changed.
+
+- 2026-12-23, 5.2: Sound pass: a simple looping bass-and-lead tune during runs that plays half again as fast in the rush, plus new sounds for a gold item appearing, the airport floor and a new stamp; every moment in section 1 now has a sound. Playwright plays a full trip and confirms each moment's sound was triggered, and the mute setting survives a reload (since 1.10). Test browsers are kept silent, so the music has not been heard by ear yet.
 
 - 2026-12-23, 5.5: Comfort pass. Keyboard: Tab, Shift+Tab or Up move a blinking outline with an arrow between each screen's buttons (title, pick, results, head-to-head including the flip area, floor items, passport, Skip and Mute in play), and Enter or Space presses it; other screens take Enter as a tap. Reduced motion turns off the gap's screen shake, the dice wobble and the title bob. The scale says OVER or UNDER in words, not only red or green. Playwright plays Moving Day, a trip, the scale and the floor with the keyboard only and reduced motion on.
 

@@ -1,4 +1,4 @@
-import { buzz, isMuted, playAction, playCard, playRush, playStreakNote, setMuted } from "../audio";
+import { buzz, isMuted, playAction, playCard, playGold, playRush, playStreakNote, setMuted, setMusicFast, startMusic, stopMusic } from "../audio";
 import { drawSprite } from "../art/draw";
 import type { Bonus, MovingDayItem } from "../content/types";
 import { drawCentered, drawText, drawWrapped, LINE_H, textWidth, wrap } from "../font";
@@ -96,6 +96,7 @@ export function playScene(
 
   const finish = () => {
     gate.close();
+    stopMusic();
     onDone({
       level,
       items,
@@ -105,6 +106,13 @@ export function playScene(
       cards: meter.cards,
       bestQuick,
     });
+  };
+
+  /** Sounds for the item now showing: a shimmer for gold, faster music in the rush. */
+  const announce = () => {
+    if (round.done) return;
+    setMusicFast(isRush(level, round.index, items.length));
+    if (items[round.index].gold) playGold();
   };
 
   const scoreMeter = (now: number) => {
@@ -142,12 +150,15 @@ export function playScene(
         started = true;
         round.start(now);
         gate.open(now);
+        startMusic();
+        announce();
       }
       const item = items[round.index];
       const p = round.tick(now);
       if (p) {
         react(item, "KEEP", now, ITEM_X, ITEM_Y);
         scoreMeter(now);
+        announce();
         if (round.done) finishAt = now + REACTION_MS;
         else gate.open(now);
       }
@@ -163,6 +174,7 @@ export function playScene(
       }
       if (e.type === "tap" && opts.onSkip && inside(SKIP, e.x, e.y)) {
         gate.close();
+        stopMusic();
         opts.onSkip();
         return;
       }
@@ -174,6 +186,7 @@ export function playScene(
       round.act(action, now);
       react(item, action, now, ITEM_X + (d?.dx ?? 0), ITEM_Y + Math.max(0, d?.dy ?? 0));
       scoreMeter(now);
+      announce();
       if (round.done) {
         gate.close();
         finishAt = now + REACTION_MS;

@@ -21,7 +21,7 @@ import { earnStamps, ownedStamps, roundStamps, stampList } from "./stamps";
 import { passportScene } from "./scenes/passport";
 import { scaleScene } from "./scenes/scale";
 import { floorScene } from "./scenes/floor";
-import { playReveal, playScale } from "./audio";
+import { momentsHeard, playReveal, playScale, playStamp } from "./audio";
 import { diceScene } from "./scenes/dice";
 import type { Action } from "./rules/scoring";
 import { codeScene } from "./scenes/code";
@@ -311,7 +311,10 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
       const first = run.earlier[0];
       stage.canvas.dataset.link = linkHash(run.scenarioCode, encodeResult(run.scenarioCode, first), resultCode);
       compare(run, first, mine, true);
-      if (stampNotice) director.toast(stampNotice);
+      if (stampNotice) {
+        director.toast(stampNotice);
+        playStamp();
+      }
       return;
     }
     director.go(
@@ -341,7 +344,10 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
         (st) => {
           director.report("reveal", st);
           playReveal(st);
-          if (st === "done" && stampNotice) director.toast(stampNotice);
+          if (st === "done" && stampNotice) {
+            director.toast(stampNotice);
+            playStamp();
+          }
         },
       ),
     );
@@ -387,6 +393,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
   };
 
   (window as unknown as { __textLog: typeof textLog }).__textLog = textLog;
+  (window as unknown as { __moments: Set<string> }).__moments = momentsHeard;
   const link = parseLink(opts.hash ?? "");
   if (link && link.ok) {
     const run: Run = { scenario: link.link.scenario, scenarioCode: link.link.scenarioCode, pack: packFor(link.link.scenario), earlier: link.link.results };
