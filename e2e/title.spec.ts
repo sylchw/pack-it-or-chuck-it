@@ -42,8 +42,8 @@ test("the player is remembered, and Moving Day can be skipped to the dice", asyn
   await tap(page, 90, 206);
   await expect(stage).toHaveAttribute("data-scene", "play");
   await tap(page, 160, 44);
-  await expect(stage).toHaveAttribute("data-scene", "notYet");
-  await tap(page, 90, 160);
+  await expect(stage).toHaveAttribute("data-scene", "hint");
+  await page.goto("/");
   await expect(stage).toHaveAttribute("data-scene", "title");
   await tap(page, 90, 236);
   await expect(stage).toHaveAttribute("data-scene", "play");

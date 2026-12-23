@@ -11,6 +11,8 @@ import { type CodedAction, encodeResult, encodeScenario, ERROR_TEXT, type Result
 import { coachLine } from "./rules/coaching";
 import { CONTENT_VERSION } from "./rules/constants";
 import { drawMovingDay } from "./rules/movingDay";
+import { dealTrip } from "./rules/deal";
+import { diceScene } from "./scenes/dice";
 import type { Action } from "./rules/scoring";
 import { codeScene } from "./scenes/code";
 import { hintScene, LOCKED_TEXT } from "./scenes/hint";
@@ -137,11 +139,33 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
 
   const dice = () => {
     markMovingDayDone();
-    director.go(notYetScene("The dice", title));
+    if (!opts.pack) return director.go(notYetScene("No pack is chosen yet. Set ACTIVE_PACK in tasks.md.", title, true));
+    withPlayer(() => (loadSetting("swiped") === "1" ? roll(freshRun("dice")) : director.go(hintScene(false, () => roll(freshRun("dice"))))));
+  };
+
+  const roll = (run: Run) => {
+    if (!run.pack) return director.go(notYetScene("This code needs a pack this version does not have.", title, true));
+    const pack = run.pack;
+    const deal = dealTrip(run.scenario.seed, content.core, pack);
+    stage.canvas.dataset.scenarioCode = run.scenarioCode;
+    stage.canvas.dataset.trip = `${deal.trip.destination.id},${deal.trip.days},${deal.trip.bag},${deal.trip.golden ? 1 : 0}`;
+    stage.canvas.dataset.deck = deal.items.map((i) => i.id).join(",");
+    const faces = { where: pack.destinations.map((d) => d.face), length: deal.trip.destination.labels };
+    director.go(
+      diceScene(deal.trip, faces, pack.moments.golden, () =>
+        director.go(
+          playScene(director, "trip", deal.items, deal.bonuses, (r) => done(run, r), {
+            streakLine: pack.moments.streak,
+            rushLine: pack.moments.rush_trip,
+            bag: deal.trip.bag,
+          }),
+        ),
+      ),
+    );
   };
 
   const start = (run: Run) => {
-    if (run.scenario.level === "dice") return dice();
+    if (run.scenario.level === "dice") return roll(run);
     const draw = drawMovingDay(run.scenario.seed, content.core, run.pack);
     const rush = run.pack?.moments.rush_home ?? "Faster!";
     stage.canvas.dataset.seed = String(run.scenario.seed);
@@ -187,7 +211,10 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
   };
 
   const compare = (run: Run, a: Result, b: Result, showBack: boolean) => {
-    const items = drawMovingDay(run.scenario.seed, content.core, run.pack).deck.map(runItem);
+    const items: RunItem[] =
+      run.scenario.level === "dice" && run.pack
+        ? dealTrip(run.scenario.seed, content.core, run.pack).items
+        : drawMovingDay(run.scenario.seed, content.core, run.pack).deck.map(runItem);
     const view = headToHead(items, a, b);
     const both = linkHash(run.scenarioCode, encodeResult(run.scenarioCode, a), encodeResult(run.scenarioCode, b));
     director.report("coupleGap", String(view.coupleGap));

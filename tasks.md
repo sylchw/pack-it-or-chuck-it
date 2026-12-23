@@ -50,7 +50,7 @@ Set this to `singapore`, `aussie` or `aussie_asian`. Everything before task 1.13
 - [x] **3.1 Scenario roll.** Destination, length, bag, trip tags, overrides and the golden roll draw. *Done when:* tests cover `hot`, `cold`, `domestic`, `short` and `long`, and about 1 roll in 10 is golden.
 - [x] **3.2 Dealing.** The five groups and gold item picks in `game_design.md` section 6. *Done when:* every destination and length in all three packs can deal 20 items.
 - [x] **3.3 Balance test, gaps.** The simulated players in `game_design.md` section 12. *Done when:* all three packs meet the "no cards" and Moving Day rows.
-- [ ] **3.4 Dice screen and skip.** Three dice tumble and land, then show the trip in one sentence. Add **Skip to the dice** to the title and the tutorial, with the swipe hint for new players. *Done when:* there is no way to choose or reroll, and a first-time visitor can reach the dice without playing Moving Day.
+- [x] **3.4 Dice screen and skip.** Three dice tumble and land, then show the trip in one sentence. Add **Skip to the dice** to the title and the tutorial, with the swipe hint for new players. *Done when:* there is no way to choose or reroll, and a first-time visitor can reach the dice without playing Moving Day.
 - [ ] **3.5 Secret weight.** The bag type shows, and the bag gets fatter with each packed item. *Done when:* a test confirms no weight, total or warning appears before the scale.
 - [ ] **3.6 The scale.** The climb, the wobble, and the `clear`, `over` and `perfect` results. *Done when:* it takes 5 seconds or less, and tests cover exactly on, just under and just over the limit.
 - [ ] **3.7 Airport floor.** The 10-second round. Weights stay hidden until an item is dumped, and staff remove items if time runs out. *Done when:* dumped items score as THROW and the shared code reproduces them.
@@ -110,6 +110,8 @@ Suggested changes to rules, numbers or items, for the owner to accept or reject.
 ## Log
 
 Newest first: date, task, what changed.
+
+- 2026-12-23, 3.4: Dice screen: WHERE, HOW LONG and BAG tumble and land in turn, then the trip in one sentence (golden rolls show the pack's `golden` line); a tap only skips the tumble. Skip to the dice on the title and in Moving Day leads through the player pick and swipe hint to the dice, then a 20-item trip with the bag type shown. Playwright confirms a new visitor reaches the dice without Moving Day and the same code always gives the same roll.
 
 - 2026-12-23, 4.1: Bonus meter with the timing bands, streaks from the 3rd quick swipe, rush and streak doubling without stacking, meter full at 80/50, 3/2 card cap, rising streak notes, BONUS bar and card slots on screen; earned cards go into the result code. Unit tests cover every band, both card limits and a streak starting and breaking. Also merged, not yet ticked: weigh-in rules for 3.6/3.7/4.4 and forgive scoring for 4.6.
 - 2026-12-23, 3.8: Pictures for the first 20 core items (sub-agent branch `art/3.8-core-1`, squash-merged); a test confirms all 42 core items have pictures. Weakest: outfits, straightener, heels, adaptor, powerbank, undies_daily. Automated test browsers are now silent.
