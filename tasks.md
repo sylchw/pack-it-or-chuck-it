@@ -1,0 +1,114 @@
+# Tasks
+
+## Owner settings
+
+```
+ACTIVE_PACK: singapore
+```
+
+Set this to `singapore`, `aussie` or `aussie_asian`. Everything before task 1.13 can be built without it.
+
+## Loop rules
+
+1. Read `north_star.md`, then this file. Read the parts of `game_design.md` and `packs/` that the step needs.
+2. Pick **one** step using "Choosing the highest-leverage next step" in `north_star.md`. If a task is too big for one loop, split it here and do the first part.
+3. A task is done only when its "Done when" is true and `npm run check` passes. Then tick it and add one line to the log.
+4. Commit locally after each finished step. Never push, publish, create accounts or spend money.
+5. Do not change a rule or number in `game_design.md` or an item in `packs/`. Write the suggestion under "Proposals" and carry on.
+6. **Blockers:** if stuck, check the Blockers list first. If it is already there, do not post it again. If it is new, add it once, then do a different unblocked task.
+7. **Stopping:** create the stop file named in your prompt when Phase 5 has only owner tasks left, or when every open task is blocked. Say which one in the log.
+
+## Phase 1: Moving Day is playable
+
+- [x] **1.1 Project setup.** TypeScript, Vite, Vitest and Playwright in a local git repo. *Done when:* `npm run dev` shows a page, and `npm run check` runs type checks, tests and the build.
+- [ ] **1.2 Pixel stage.** The 180×320 canvas, scaled by whole device pixels and centred, with touch and mouse positions converted to stage positions. *Done when:* a test pattern is sharp at 360, 390 and 1440 wide.
+- [ ] **1.3 Pixel font.** 5×7 letters, digits and punctuation, with wrapping. *Done when:* the longest name and line in `packs/` fit on the stage.
+- [ ] **1.4 Content loader.** Read the tables in `packs/*.md` during the build and check them against `game_design.md` section 11. *Done when:* all four files load, and a deliberately broken copy fails with a message naming the item.
+- [ ] **1.5 Scoring.** Both judges, all four rows of the scoring table, the gap, "pack like" percentage and verdict rules. *Done when:* tests cover both worked examples and every verdict rule.
+- [ ] **1.6 Seeded shuffle.** mulberry32 and the Moving Day draw order. *Done when:* a test shows the same seed gives the same order, and different seeds do not.
+- [ ] **1.7 Swipe controls.** Swipe, mouse drag, arrow keys and three buttons, with the 250 ms guard. *Done when:* each method can perform PACK, KEEP and THROW.
+- [ ] **1.8 First pictures.** The 8 shared Moving Day items, both judges with three faces, and a sprite sheet page at `/?sheet`. *Done when:* the sheet shows every picture with its id, and missing ones show a clear placeholder.
+- [ ] **1.9 Round loop.** One item at a time, countdown, time-out counts as KEEP, then on to results. *Done when:* a run completes with a mix of swipes and time-outs.
+- [ ] **1.10 Swipe feedback.** The item flies off, a different sound for each action, judges' faces react, and a short buzz where phones allow it. Includes a mute button. *Done when:* it all starts within 100 ms of a swipe, and no numbers show during a run.
+- [ ] **1.11 Results screen.** The full screen in `game_design.md` section 8, without the animated reveal or stamps. *Done when:* the gap is the biggest text, and nothing is cut off at 360px wide.
+- [ ] **1.12 Title, player pick and tutorial.** The name, player buttons, and the coaching in `game_design.md` section 1, with no timer on the first 3 items. *Done when:* a new player reaches the first item in three taps or fewer, and any swipe is accepted during coaching.
+- [ ] **1.13 Chosen pack's Moving Day.** The 4 pack items with pictures, plus its setup line, action labels, moments and verdict titles. *Needs:* `ACTIVE_PACK`. *Done when:* the deck has 12 items.
+- [ ] **1.14 Phase 1 playthrough.** An automated run at 390×844 and 1440×900 that saves screenshots to `playtest/`, which git ignores. *Done when:* it passes, and the Phase 1 exit checks are ticked.
+
+## Phase 2: Couples can compare
+
+- [ ] **2.1 Codes.** Write and read scenario and result codes. *Done when:* 1,000 random runs survive a round trip with the same scores, and at least 90% of single-character mistakes in scenario codes are caught.
+- [ ] **2.2 Opening a link.** Player pick, hint, then the shared scenario, with a "locked until you finish" notice. *Done when:* the partner's result appears nowhere on screen before the end.
+- [ ] **2.3 Head-to-head.** Everything in `game_design.md` section 10, with arguments flipping over one at a time. *Done when:* it reads correctly for him and her, two hims, two hers and just judge me.
+- [ ] **2.4 Send to partner.** The phone's share menu where it exists, otherwise copy the link, with the 7-character code always visible. *Done when:* both routes work.
+- [ ] **2.5 Send it back.** The link holding both results. *Done when:* the first player sees the same head-to-head without replaying.
+- [ ] **2.6 Enter a code.** A title screen button and input, with both error messages. *Done when:* lower case and O/0 or I/1 mix-ups still work.
+- [ ] **2.7 Two-player playthrough.** An automated run with two separate browser sessions. *Done when:* it goes from link to head-to-head and back, and the Phase 2 exit checks are ticked.
+
+## Phase 3: Dice, the scale and the airport floor
+
+- [ ] **3.1 Scenario roll.** Destination, length, bag, trip tags, overrides and the golden roll draw. *Done when:* tests cover `hot`, `cold`, `domestic`, `short` and `long`, and about 1 roll in 10 is golden.
+- [ ] **3.2 Dealing.** The five groups and gold item picks in `game_design.md` section 6. *Done when:* every destination and length in all three packs can deal 20 items.
+- [ ] **3.3 Balance test, gaps.** The simulated players in `game_design.md` section 12. *Done when:* all three packs meet the "no cards" and Moving Day rows.
+- [ ] **3.4 Dice screen and skip.** Three dice tumble and land, then show the trip in one sentence. Add **Skip to the dice** to the title and the tutorial, with the swipe hint for new players. *Done when:* there is no way to choose or reroll, and a first-time visitor can reach the dice without playing Moving Day.
+- [ ] **3.5 Secret weight.** The bag type shows, and the bag gets fatter with each packed item. *Done when:* a test confirms no weight, total or warning appears before the scale.
+- [ ] **3.6 The scale.** The climb, the wobble, and the `clear`, `over` and `perfect` results. *Done when:* it takes 5 seconds or less, and tests cover exactly on, just under and just over the limit.
+- [ ] **3.7 Airport floor.** The 10-second round. Weights stay hidden until an item is dumped, and staff remove items if time runs out. *Done when:* dumped items score as THROW and the shared code reproduces them.
+- [ ] **3.8 Core pictures, part 1.** The first 20 items in `packs/core_items.md`. *Done when:* none show placeholders.
+- [ ] **3.9 Core pictures, part 2.** The rest of the core items. *Done when:* none show placeholders.
+- [ ] **3.10 Chosen pack's pictures.** *Needs:* `ACTIVE_PACK`. *Done when:* the pack has no placeholders.
+- [ ] **3.11 Dice playthrough.** An automated run through roll, scale, floor, results and head-to-head. *Done when:* it passes in Chromium and WebKit with identical deals, and the Phase 3 exit checks are ticked.
+
+## Phase 4: Rushes and rewards
+
+- [ ] **4.1 Meter and streaks.** The timing table, streak doubling and rising notes. *Done when:* tests cover each time band, the card limits, and a streak starting and breaking.
+- [ ] **4.2 Taxi rush.** The last 5 trip items and last 3 Moving Day items. *Done when:* the timer drops to 2.5 s, points double, and a streak during the rush does not double them again.
+- [ ] **4.3 Bonus cards.** The seeded draw, the card pop-up and cards held in hand. *Done when:* two players with the same code are offered the same cards, and the pop-up takes 0.8 s or less.
+- [ ] **4.4 Cards at the scale.** `pocket`, `wear` and `allowance` played one at a time, only while the bag is over. *Done when:* each has a test, and the `saved` line shows when a card rescues the bag.
+- [ ] **4.5 Gold items.** Shimmer, "COUNTS DOUBLE", double scoring and the golden dice. *Done when:* a golden code gives the same 4 gold items on another device.
+- [ ] **4.6 Score reveal.** The five steps in `game_design.md` section 8, including `forgive` cards. *Done when:* it takes 6 seconds or less, and a tap jumps to the end.
+- [ ] **4.7 Instant next round.** *Done when:* an automated test measures 5 seconds or less from Roll again to the first item.
+- [ ] **4.8 Passport stamps.** The 18 stamps, a page to view them, and the results screen notice. *Done when:* they survive a reload, and the game still works with browser storage turned off.
+- [ ] **4.9 Balance test, cards.** The rest of `game_design.md` section 12. *Done when:* every row passes for all three packs.
+- [ ] **4.10 Phase 4 playthrough.** *Done when:* a fast run and a slow run both pass, and the Phase 4 exit checks are ticked.
+
+## Phase 5: Ready for creators
+
+- [ ] **5.1 Share card.** A 1080×1920 picture of the result or head-to-head, saved or shared. *Done when:* the gap, both scores, one argument and the game's address are readable at thumbnail size.
+- [ ] **5.2 Sound pass.** Simple music that speeds up in the rush, plus any moment in `game_design.md` section 1 still without a sound. *Done when:* every moment has one, and the mute setting survives a reload.
+- [ ] **5.3 Today's trip.** The title button and daily seed in `game_design.md` section 13. *Done when:* tests in two time zones give the same trip, and it changes at midnight in Singapore.
+- [ ] **5.4 Link preview.** Title, description and the build-generated picture. *Done when:* the built page has all three and the repo still has no image files.
+- [ ] **5.5 Comfort pass.** Reduced motion, no colour-only meaning, full keyboard play. *Done when:* an automated keyboard-only run passes.
+- [ ] **5.6 Launch rules check.** Tests for no image, audio or font files in the repo, and no outside network requests. *Done when:* both are part of `npm run check`.
+- [ ] **5.7 Publishing guide.** A short `README.md`: run it, change a joke, publish the static folder. *Done when:* every command in it has been run.
+
+### Owner tasks
+
+- [ ] **5.8** Choose a web host and publish the site.
+- [ ] **5.9** Open a link inside the Instagram and TikTok apps on a real phone.
+- [ ] **5.10** Have locals read the jokes in the chosen pack.
+- [ ] **5.11** Watch three couples play. Under "Playtest notes", write what they argued about and whether they rolled again without being asked.
+
+## Phase 6: The other two packs
+
+Do not start until the owner names a pack here.
+
+- [ ] **6.1 Second pack.** Moving Day, items, pictures, bonuses and verdicts. *Done when:* the Phase 6 exit checks are met.
+- [ ] **6.2 Third pack.** Same again.
+
+## Blockers
+
+| Id | Date | What is needed | From whom | Resolved |
+|---|---|---|---|---|
+
+## Proposals
+
+Suggested changes to rules, numbers or items, for the owner to accept or reject.
+
+## Playtest notes
+
+## Log
+
+Newest first: date, task, what changed.
+
+- 2026-12-23, 1.1: TypeScript, Vite, Vitest and Playwright set up; `npm run check` runs tsc, vitest and vite build; Playwright smoke test (`npm run e2e`) sees the dev page.

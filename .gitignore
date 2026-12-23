@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Node / game
+node_modules/
+playtest/
+test-results/
+playwright-report/
+.DS_Store
+.kiro/settings/
