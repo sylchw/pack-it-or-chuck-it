@@ -324,6 +324,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
         run.scenarioCode,
         (b) => {
           if (b === "again") dice();
+          else if (b === "home") title();
           else if (b === "send") send(linkHash(run.scenarioCode, resultCode), run.scenarioCode);
           else {
             const top = view.argued[0];
@@ -372,6 +373,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
         showBack,
         (btn) => {
           if (btn === "again") dice();
+          else if (btn === "home") title();
           else if (btn === "save") {
             const worst = view.arguments[view.arguments.length - 1];
             saveCard(

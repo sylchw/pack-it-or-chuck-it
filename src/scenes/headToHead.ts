@@ -4,12 +4,13 @@ import type { HeadToHead } from "../rules/headToHead";
 import { drawButton, inside, type Rect } from "../ui";
 import type { Scene } from "./scene";
 
-export type HeadToHeadButton = "back" | "again" | "save";
+export type HeadToHeadButton = "back" | "again" | "save" | "home";
 
 export const H2H_BUTTONS: { id: HeadToHeadButton; label: string; rect: Rect; fill: string }[] = [
   { id: "back", label: "Send it back", rect: { x: 4, y: 278, w: 172, h: 18 }, fill: PALETTE[3] },
-  { id: "again", label: "Roll again", rect: { x: 4, y: 299, w: 84, h: 18 }, fill: PALETTE[12] },
-  { id: "save", label: "Save card", rect: { x: 92, y: 299, w: 84, h: 18 }, fill: PALETTE[13] },
+  { id: "again", label: "Roll again", rect: { x: 4, y: 299, w: 76, h: 18 }, fill: PALETTE[12] },
+  { id: "save", label: "Save card", rect: { x: 84, y: 299, w: 60, h: 18 }, fill: PALETTE[13] },
+  { id: "home", label: "Home", rect: { x: 148, y: 299, w: 28, h: 18 }, fill: PALETTE[5] },
 ];
 
 const CARD_Y = 120;
