@@ -11,4 +11,6 @@ export interface Director {
   go(scene: Scene): void;
   /** Current drag offset in stage pixels, for items that follow the finger. */
   drag(): { dx: number; dy: number } | null;
+  /** Exposes state on the canvas for automated tests. */
+  report(key: string, value: string): void;
 }

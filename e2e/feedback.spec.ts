@@ -1,0 +1,80 @@
+import { expect, test } from "@playwright/test";
+import { loadContent } from "../src/content/load";
+import { computeLayout } from "../src/stage";
+
+const W = 390;
+const H = 844;
+test.use({ viewport: { width: W, height: H } });
+const l = computeLayout(W, H, 1);
+const at = (sx: number, sy: number) => ({ x: l.left + sx * l.scale, y: l.top + sy * l.scale });
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __buzz: number[] };
+    w.__buzz = [];
+    Object.defineProperty(navigator, "vibrate", { value: (ms: number) => (w.__buzz.push(ms), true), configurable: true });
+  });
+  await page.goto("/?seed=1");
+  await page.waitForTimeout(300);
+});
+
+test("every swipe reacts within 100 ms with its own sound, faces and a buzz", async ({ page }) => {
+  const stage = page.locator("#stage");
+  const seen = new Set<string>();
+  for (const [i, [key, action]] of [["ArrowRight", "PACK"], ["ArrowDown", "KEEP"], ["ArrowLeft", "THROW"]].entries()) {
+    await page.keyboard.press(key);
+    await expect(stage).toHaveAttribute("data-feedback-count", String(i + 1));
+    const ms = Number(await stage.getAttribute("data-feedback-ms"));
+    expect(ms).toBeLessThan(100);
+    await expect(stage).toHaveAttribute("data-last-sound", action);
+    expect(await stage.getAttribute("data-faces")).toMatch(/^(pleased|shocked|disgusted),(pleased|shocked|disgusted)$/);
+    seen.add(action);
+    await page.waitForTimeout(300);
+  }
+  expect(seen.size).toBe(3);
+  expect(await page.evaluate(() => (window as unknown as { __buzz: number[] }).__buzz.length)).toBe(3);
+});
+
+test("no numbers show during a run apart from item names", async ({ page }) => {
+  const allowed = new Set(["← THROW", "KEEP ↓", "PACK →", "SOUND", "MUTED"]);
+  for (const key of ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowRight"]) {
+    await page.evaluate(() => {
+      const t = (window as unknown as { __textLog: { on: boolean; lines: string[] } }).__textLog;
+      t.lines = [];
+      t.on = true;
+    });
+    await page.waitForTimeout(150);
+    await page.keyboard.press(key);
+    await page.waitForTimeout(150);
+    const lines = await page.evaluate(() => {
+      const t = (window as unknown as { __textLog: { on: boolean; lines: string[] } }).__textLog;
+      t.on = false;
+      return t.lines;
+    });
+    const names = new Set(loadContent(`${process.cwd()}/packs`).core.movingDay.map((i) => i.name));
+    for (const line of new Set(lines)) {
+      if (allowed.has(line)) continue;
+      const isName = [...names].some((n) => n === line || n.includes(line));
+      expect(isName, `unexpected text on screen: "${line}"`).toBe(true);
+    }
+  }
+});
+
+test("mute button toggles and remembers its setting", async ({ page }) => {
+  const p = at(90, 31);
+  const label = () =>
+    page.evaluate(() => {
+      const t = (window as unknown as { __textLog: { on: boolean; lines: string[] } }).__textLog;
+      t.lines = [];
+      t.on = true;
+      return new Promise<string[]>((r) => requestAnimationFrame(() => requestAnimationFrame(() => ((t.on = false), r(t.lines)))));
+    });
+  expect(await label()).toContain("SOUND");
+  await page.mouse.click(p.x, p.y);
+  expect(await label()).toContain("MUTED");
+  await page.reload();
+  await page.waitForTimeout(200);
+  expect(await label()).toContain("MUTED");
+  await page.mouse.click(p.x, p.y);
+  expect(await label()).toContain("SOUND");
+});
