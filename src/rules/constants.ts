@@ -1,0 +1,19 @@
+// Tunable numbers from game_design.md.
+
+export const INPUT_GUARD_MS = 250;
+
+export const ITEM_TIME_MS = { trip: 4000, movingDay: 5000, rush: 2500 } as const;
+export const UNTIMED_MOVING_DAY_ITEMS = 3;
+export const RUSH_ITEMS = { trip: 5, movingDay: 3 } as const;
+
+export const METER_BANDS: readonly { withinMs: number; points: number }[] = [
+  { withinMs: 1200, points: 10 },
+  { withinMs: 2200, points: 6 },
+  { withinMs: 3500, points: 3 },
+];
+export const STREAK_FROM = 3;
+export const STREAK_MS = 1200;
+export const METER_FULL = { trip: 80, movingDay: 50 } as const;
+export const MAX_CARDS = { trip: 3, movingDay: 2 } as const;
+
+export const REACTION_MS = 400;
