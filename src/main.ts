@@ -1,6 +1,7 @@
 import { GAME_NAME } from "./game";
 import { PALETTE } from "./palette";
 import { createStage, toStage } from "./stage";
+import { drawFontSheet } from "./fontSheet";
 import { drawTestPattern } from "./testPattern";
 
 document.title = GAME_NAME;
@@ -13,6 +14,8 @@ const params = new URLSearchParams(location.search);
 
 if (params.has("pattern")) {
   drawTestPattern(stage.ctx);
+} else if (params.has("font")) {
+  drawFontSheet(stage.ctx);
 } else {
   stage.ctx.fillStyle = PALETTE[1];
   stage.ctx.fillRect(0, 0, 180, 320);
