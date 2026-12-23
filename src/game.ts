@@ -11,6 +11,8 @@ import { CONTENT_VERSION } from "./rules/constants";
 import { drawMovingDay } from "./rules/movingDay";
 import type { Action } from "./rules/scoring";
 import { hintScene, LOCKED_TEXT } from "./scenes/hint";
+import { headToHeadScene } from "./scenes/headToHead";
+import { headToHead } from "./rules/headToHead";
 import { notYetScene } from "./scenes/notYet";
 import { pickScene } from "./scenes/pick";
 import { playScene, type RunItem, type RunResult } from "./scenes/play";
@@ -133,10 +135,33 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
     stage.canvas.dataset.resultCode = resultCode;
     stage.canvas.dataset.link = linkHash(run.scenarioCode, resultCode);
     director.report("gap", String(resultsView(r, run.pack).gap));
+    if (run.earlier.length > 0) {
+      const first = run.earlier[0];
+      stage.canvas.dataset.link = linkHash(run.scenarioCode, encodeResult(run.scenarioCode, first), resultCode);
+      return compare(run, first, mine, true);
+    }
     director.go(
       resultsScene(r, run.pack, (b) => {
         if (b === "again") dice();
       }),
+    );
+  };
+
+  const compare = (run: Run, a: Result, b: Result, showBack: boolean) => {
+    const items = drawMovingDay(run.scenario.seed, content.core, run.pack).deck.map(runItem);
+    const view = headToHead(items, a, b);
+    director.report("coupleGap", String(view.coupleGap));
+    director.report("labels", view.labels.join(","));
+    director.report("arguments", String(view.arguments.length));
+    director.go(
+      headToHeadScene(
+        view,
+        showBack,
+        (btn) => {
+          if (btn === "again") dice();
+        },
+        (n) => director.report("flipped", String(n)),
+      ),
     );
   };
 
