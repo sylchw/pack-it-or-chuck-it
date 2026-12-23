@@ -106,3 +106,22 @@ export function playCard(): void {
   tone(660, 990, 120, "square", 0.12);
   tone(990, 1320, 160, "triangle", 0.1);
 }
+
+/** Scale sounds: the thump, a ticking climb, a card chime, then the result. */
+export function playScale(phase: string, outcome: "clear" | "saved" | "over"): void {
+  played++;
+  last = `SCALE:${phase}`;
+  if (muted || !ctx) return;
+  if (phase === "climb") {
+    tone(90, 40, 220, "sine", 0.5);
+    noise(80, 300, 150, 0.25);
+  } else if (phase === "wobble") tone(300, 320, 300, "triangle", 0.08);
+  else if (phase.startsWith("card")) tone(880, 1320, 160, "square", 0.1);
+  else if (phase === "verdict") {
+    if (outcome === "over") tone(200, 80, 500, "sawtooth", 0.15);
+    else {
+      tone(523, 784, 180, "square", 0.12);
+      tone(784, 1046, 260, "triangle", 0.1);
+    }
+  }
+}

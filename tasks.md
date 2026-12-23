@@ -52,7 +52,7 @@ Set this to `singapore`, `aussie` or `aussie_asian`. Everything before task 1.13
 - [x] **3.3 Balance test, gaps.** The simulated players in `game_design.md` section 12. *Done when:* all three packs meet the "no cards" and Moving Day rows.
 - [x] **3.4 Dice screen and skip.** Three dice tumble and land, then show the trip in one sentence. Add **Skip to the dice** to the title and the tutorial, with the swipe hint for new players. *Done when:* there is no way to choose or reroll, and a first-time visitor can reach the dice without playing Moving Day.
 - [x] **3.5 Secret weight.** The bag type shows, and the bag gets fatter with each packed item. *Done when:* a test confirms no weight, total or warning appears before the scale.
-- [ ] **3.6 The scale.** The climb, the wobble, and the `clear`, `over` and `perfect` results. *Done when:* it takes 5 seconds or less, and tests cover exactly on, just under and just over the limit.
+- [x] **3.6 The scale.** The climb, the wobble, and the `clear`, `over` and `perfect` results. *Done when:* it takes 5 seconds or less, and tests cover exactly on, just under and just over the limit.
 - [ ] **3.7 Airport floor.** The 10-second round. Weights stay hidden until an item is dumped, and staff remove items if time runs out. *Done when:* dumped items score as THROW and the shared code reproduces them.
 - [x] **3.8 Core pictures, part 1.** The first 20 items in `packs/core_items.md`. *Done when:* none show placeholders.
 - [x] **3.9 Core pictures, part 2.** The rest of the core items. *Done when:* none show placeholders.
@@ -110,6 +110,8 @@ Suggested changes to rules, numbers or items, for the owner to accept or reject.
 ## Log
 
 Newest first: date, task, what changed.
+
+- 2026-12-23, 3.6: The scale: the bag thumps down, the number climbs and slows, wobbles, then weight cards play one at a time in the order earned (the item or allowance shown) until it passes, ending on the pack's `clear`, `saved`, `over` (with kg over) or `perfect` line; perfect adds 10 to both scores. Worst case with three cards is 4.75 s; a tap jumps to the end. Tests cover exactly on, just under and just over the limit, and Playwright measures under 5 s.
 
 - 2026-12-23, 3.5: During a trip the bag shows only its type ("20 kg") and gets fatter with every packed item regardless of weight. Playwright plays 19 trip items and finds no kg value, decimal, total, limit or warning text on screen; a unit test checks the bag grows with each packed item.
 

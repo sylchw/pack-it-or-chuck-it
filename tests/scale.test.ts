@@ -86,3 +86,12 @@ describe("staff on the airport floor", () => {
     expect(staffRemove(7, packed, [0], 70)).toEqual([]);
   });
 });
+
+describe("scale timing", () => {
+  it("takes 5 seconds or less, even with three cards played", async () => {
+    const { scaleDuration } = await import("../src/scenes/scale");
+    const w = weighIn(7, [item(0, 9), item(1, 1), item(2, 1, true)], [{ kind: "pocket" }, { kind: "wear" }, { kind: "allowance", kg: 1 }]);
+    expect(w.plays).toHaveLength(3);
+    expect(scaleDuration(w)).toBeLessThanOrEqual(5000);
+  });
+});
