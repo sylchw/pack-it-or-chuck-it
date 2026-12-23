@@ -88,3 +88,19 @@ export function playAction(action: Action): void {
 export function buzz(ms = 15): void {
   if (!muted && typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate?.(ms);
 }
+
+/** A short note that rises with each quick swipe in a row. */
+export function playStreakNote(run: number): void {
+  if (muted || !ctx) return;
+  const f = 440 * Math.pow(2, Math.min(run, 12) / 12);
+  tone(f, f * 1.01, 90, "square", 0.08);
+}
+
+/** Bonus card earned. */
+export function playCard(): void {
+  played++;
+  last = "CARD";
+  if (muted || !ctx) return;
+  tone(660, 990, 120, "square", 0.12);
+  tone(990, 1320, 160, "triangle", 0.1);
+}
