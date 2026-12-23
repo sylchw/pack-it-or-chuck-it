@@ -18,6 +18,8 @@ export function setMuted(m: boolean): void {
 /** Call from a user gesture. Browsers only allow sound after the first tap. */
 export function unlockAudio(): void {
   if (ctx || typeof AudioContext === "undefined") return;
+  // Automated test browsers stay silent; which sound would play is still recorded.
+  if (navigator.webdriver) return;
   ctx = new AudioContext();
 }
 
