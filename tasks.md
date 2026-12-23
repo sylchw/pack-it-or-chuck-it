@@ -77,7 +77,7 @@ Set this to `singapore`, `aussie` or `aussie_asian`. Everything before task 1.13
 - [x] **5.1 Share card.** A 1080×1920 picture of the result or head-to-head, saved or shared. *Done when:* the gap, both scores, one argument and the game's address are readable at thumbnail size.
 - [ ] **5.2 Sound pass.** Simple music that speeds up in the rush, plus any moment in `game_design.md` section 1 still without a sound. *Done when:* every moment has one, and the mute setting survives a reload.
 - [x] **5.3 Today's trip.** The title button and daily seed in `game_design.md` section 13. *Done when:* tests in two time zones give the same trip, and it changes at midnight in Singapore.
-- [ ] **5.4 Link preview.** Title, description and the build-generated picture. *Done when:* the built page has all three and the repo still has no image files.
+- [x] **5.4 Link preview.** Title, description and the build-generated picture. *Done when:* the built page has all three and the repo still has no image files.
 - [ ] **5.5 Comfort pass.** Reduced motion, no colour-only meaning, full keyboard play. *Done when:* an automated keyboard-only run passes.
 - [x] **5.6 Launch rules check.** Tests for no image, audio or font files in the repo, and no outside network requests. *Done when:* both are part of `npm run check`.
 - [ ] **5.7 Publishing guide.** A short `README.md`: run it, change a joke, publish the static folder. *Done when:* every command in it has been run.
@@ -112,6 +112,8 @@ Suggested changes to rules, numbers or items, for the owner to accept or reject.
 ## Log
 
 Newest first: date, task, what changed.
+
+- 2026-12-23, 5.4: Link preview: the build adds a description, Open Graph title/description/image and a large-image card tag, and draws `preview.png` (1200×630) in Node from the game's own sprites and font, encoded by a small PNG writer; the dev server serves it too. Set `SITE_URL` at build time for an absolute image URL (some chat apps need one). A test builds the site and checks all three; the repo still has no image files.
 
 - 2026-12-23, 5.1: Share card: Save card on the results and head-to-head screens draws a 1080×1920 PNG (the 180×320 grid at 6×) with the game name, the gap at 6× size, the verdict or couple label, both judges' scores, one argument and the game's address; it uses the share sheet for files where supported, otherwise downloads. A unit test checks every element is present and on the card; Playwright saves a real 1080×1920 PNG, and a 270×480 thumbnail of it was checked by eye.
 

@@ -1,8 +1,8 @@
-import { PALETTE } from "../palette";
-import { CORE_SPRITES_1 } from "./core1";
-import { CORE_SPRITES_2 } from "./core2";
-import { SINGAPORE_SPRITES } from "./singapore";
-import { SPRITES as BASE_SPRITES } from "./sprites";
+import { PALETTE } from "../palette.ts";
+import { CORE_SPRITES_1 } from "./core1.ts";
+import { CORE_SPRITES_2 } from "./core2.ts";
+import { SINGAPORE_SPRITES } from "./singapore.ts";
+import { SPRITES as BASE_SPRITES } from "./sprites.ts";
 
 export const SPRITES: Record<string, readonly string[]> = { ...BASE_SPRITES, ...CORE_SPRITES_1, ...CORE_SPRITES_2, ...SINGAPORE_SPRITES };
 
