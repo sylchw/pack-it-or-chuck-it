@@ -23,7 +23,7 @@ function worstItems(): RunItem[] {
 }
 
 function render(actions: Action[], items = worstItems(), pack = content.packs.singapore) {
-  const view = resultsView({ level: "movingDay", items, actions, timedOut: actions.map(() => false), bonuses: [] }, pack);
+  const view = resultsView({ level: "movingDay", items, actions, timedOut: actions.map(() => false), bonuses: [], cards: 0 }, pack);
   const { ctx, rects } = fakeCtx();
   textLog.lines = [];
   textLog.on = true;

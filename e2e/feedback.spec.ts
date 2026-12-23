@@ -36,7 +36,7 @@ test("every swipe reacts within 100 ms with its own sound, faces and a buzz", as
 });
 
 test("no numbers show during a run apart from item names", async ({ page }) => {
-  const allowed = new Set(["← THROW", "KEEP ↓", "PACK →", "SOUND", "MUTED", "Skip"]);
+  const allowed = new Set(["← THROW", "KEEP ↓", "PACK →", "SOUND", "MUTED", "Skip", "BONUS", "Bonus card!", "On fire!"]);
   const coaching = ["Swipe right to pack", "down to leave at mum's", "left to chuck", "Be quick. Quick swipes fill the meter.", "Faster!"];
   for (const key of ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowRight"]) {
     await page.evaluate(() => {
@@ -55,7 +55,7 @@ test("no numbers show during a run apart from item names", async ({ page }) => {
     const content = loadContent(`${process.cwd()}/packs`);
     const sg = content.packs.singapore;
     const names = new Set([...content.core.movingDay, ...sg.movingDay].map((i) => i.name));
-    const packText = [sg.setupLine, sg.actions.pack, sg.actions.keep, sg.actions.throw, sg.moments.rush_home];
+    const packText = [sg.setupLine, sg.actions.pack, sg.actions.keep, sg.actions.throw, sg.moments.rush_home, sg.moments.streak];
     for (const line of new Set(lines)) {
       if (allowed.has(line) || [...coaching, ...packText].some((c) => c.includes(line))) continue;
       const isName = [...names].some((n) => n === line || n.includes(line));

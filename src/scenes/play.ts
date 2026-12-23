@@ -1,10 +1,11 @@
-import { buzz, isMuted, playAction, setMuted } from "../audio";
+import { buzz, isMuted, playAction, playCard, playStreakNote, setMuted } from "../audio";
 import { drawSprite } from "../art/draw";
 import type { Bonus, MovingDayItem } from "../content/types";
-import { drawText, drawWrapped, LINE_H, textWidth, wrap } from "../font";
+import { drawCentered, drawText, drawWrapped, LINE_H, textWidth, wrap } from "../font";
 import { ActionGate } from "../input";
 import { PALETTE } from "../palette";
-import { REACTION_MS } from "../rules/constants";
+import { REACTION_MS, STREAK_FROM } from "../rules/constants";
+import { Meter } from "../rules/meter";
 import { type Face, faceFor } from "../rules/reaction";
 import { isRush, type Level, Round } from "../rules/round";
 import type { Action } from "../rules/scoring";
@@ -28,6 +29,8 @@ export interface RunResult {
   actions: Action[];
   timedOut: boolean[];
   bonuses: Bonus[];
+  /** Bonus cards earned by filling the meter. */
+  cards: number;
 }
 
 const ITEM_X = 58;
@@ -57,6 +60,8 @@ export interface PlayOptions {
   setupLine?: string;
   /** What each action means in this pack, shown above the buttons. */
   labels?: { pack: string; keep: string; throw: string };
+  /** The pack's `streak` moment line. */
+  streakLine?: string;
 }
 
 export const SKIP: Rect = { x: 144, y: 38, w: 34, h: 13 };
@@ -70,6 +75,7 @@ export function playScene(
   opts: PlayOptions = {},
 ): Scene {
   const round = new Round(level, items.length);
+  const meter = new Meter(level, items.length);
   const gate = new ActionGate();
   let started = false;
   let flying: Flying | null = null;
@@ -77,6 +83,8 @@ export function playScene(
   let feedbackFrom: number | null = null;
   let feedbackCount = 0;
   let finishAt: number | null = null;
+  let streakUntil = 0;
+  let cardUntil = 0;
 
   const finish = () => {
     gate.close();
@@ -86,7 +94,20 @@ export function playScene(
       actions: round.played.map((p) => p.action),
       timedOut: round.played.map((p) => p.timedOut),
       bonuses,
+      cards: meter.cards,
     });
+  };
+
+  const scoreMeter = (now: number) => {
+    const p = round.played[round.played.length - 1];
+    const step = meter.swipe(round.played.length - 1, p.ms, p.timedOut);
+    if (step.quickRun >= 2) playStreakNote(step.quickRun);
+    if (step.streak && step.quickRun === STREAK_FROM) streakUntil = now + 1000;
+    if (step.card) {
+      playCard();
+      cardUntil = now + 800;
+    }
+    director.report("meter", `${meter.value},${meter.cards},${step.streak ? 1 : 0}`);
   };
 
   const react = (item: RunItem, action: Action, now: number, x: number, y: number) => {
@@ -109,6 +130,7 @@ export function playScene(
       const p = round.tick(now);
       if (p) {
         react(item, "KEEP", now, ITEM_X, ITEM_Y);
+        scoreMeter(now);
         if (round.done) finishAt = now + REACTION_MS;
         else gate.open(now);
       }
@@ -134,6 +156,7 @@ export function playScene(
       const d = e.type === "action" && e.via === "swipe" ? e.drag : undefined;
       round.act(action, now);
       react(item, action, now, ITEM_X + (d?.dx ?? 0), ITEM_Y + Math.max(0, d?.dy ?? 0));
+      scoreMeter(now);
       if (round.done) {
         gate.close();
         finishAt = now + REACTION_MS;
@@ -169,7 +192,18 @@ export function playScene(
           ctx.fillStyle = rush ? PALETTE[8] : PALETTE[10];
           ctx.fillRect(10, 178 + LINE_H, Math.round(160 * round.timeLeft(now)), 4);
         }
-        if (opts.coach) drawWrapped(ctx, opts.coach(round.index), 10, 200, 160, PALETTE[10], "center");
+        if (opts.coach) drawWrapped(ctx, opts.coach(round.index), 10, 206, 160, PALETTE[10], "center");
+        ctx.fillStyle = PALETTE[5];
+        ctx.fillRect(40, 196, 130, 3);
+        ctx.fillStyle = meter.streak ? PALETTE[9] : PALETTE[11];
+        ctx.fillRect(40, 196, Math.round((130 * meter.value) / meter.full), 3);
+        drawText(ctx, "BONUS", 6, 194, PALETTE[6]);
+        for (let c = 0; c < meter.maxCards; c++) {
+          ctx.fillStyle = c < meter.cards ? PALETTE[10] : PALETTE[5];
+          ctx.fillRect(4 + c * 9, 38, 7, 9);
+        }
+        if (now < streakUntil) drawWrapped(ctx, opts.streakLine ?? "On fire!", 6, 62, 168, PALETTE[9], "center");
+        if (now < cardUntil) drawCentered(ctx, "Bonus card!", 62, PALETTE[10], 2);
       }
       if (flying) {
         const t = (now - flying.at) / FLY_MS;

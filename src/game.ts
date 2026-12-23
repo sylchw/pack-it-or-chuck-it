@@ -153,6 +153,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
         onSkip: dice,
         setupLine: run.pack?.setupLine,
         labels: run.pack?.actions,
+        streakLine: run.pack?.moments.streak,
       }),
     );
   };
@@ -165,7 +166,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
 
   const done = (run: Run, r: RunResult) => {
     markMovingDayDone();
-    const mine: Result = { player: player ?? "judge", actions: r.actions.map((a) => CODED[a]), bonuses: 0 };
+    const mine: Result = { player: player ?? "judge", actions: r.actions.map((a) => CODED[a]), bonuses: r.cards };
     const resultCode = encodeResult(run.scenarioCode, mine);
     stage.canvas.dataset.actions = r.actions.join(",");
     stage.canvas.dataset.timeouts = String(r.timedOut.filter(Boolean).length);
