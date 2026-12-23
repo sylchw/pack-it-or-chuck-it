@@ -155,6 +155,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
     stage.canvas.dataset.trip = `${deal.trip.destination.id},${deal.trip.days},${deal.trip.bag},${deal.trip.golden ? 1 : 0}`;
     stage.canvas.dataset.deck = deal.items.map((i) => i.id).join(",");
     stage.canvas.dataset.offered = deal.bonuses.map((b) => b.id).join(",");
+    stage.canvas.dataset.gold = deal.items.filter((i) => i.gold).map((i) => i.id).join(",");
     const faces = { where: pack.destinations.map((d) => d.face), length: deal.trip.destination.labels };
     director.go(
       diceScene(deal.trip, faces, pack.moments.golden, () =>

@@ -201,6 +201,20 @@ export function playScene(
         if (pop >= 1) drawSprite(ctx, item.id, ITEM_X + Math.round(d?.dx ?? 0), ITEM_Y + Math.max(0, Math.round(d?.dy ?? 0)), 4);
         else drawSprite(ctx, item.id, ITEM_X + off, ITEM_Y + off, 3);
         drawWrapped(ctx, item.name, 6, 156, STAGE_W - 12, PALETTE[7], "center");
+        if (item.gold) {
+          const sweep = Math.floor(now / 60) % 90;
+          ctx.fillStyle = PALETTE[10];
+          for (let k = 0; k < 6; k++) {
+            const sx = ITEM_X - 10 + ((sweep + k * 15) % 84);
+            const sy = ITEM_Y - 4 + ((k * 23 + Math.floor(now / 90)) % 72);
+            ctx.fillRect(sx, sy, 2, 2);
+          }
+          ctx.fillRect(ITEM_X - 4, ITEM_Y - 4, 72, 1);
+          ctx.fillRect(ITEM_X - 4, ITEM_Y + 67, 72, 1);
+          ctx.fillRect(ITEM_X - 4, ITEM_Y - 4, 1, 72);
+          ctx.fillRect(ITEM_X + 67, ITEM_Y - 4, 1, 72);
+          drawCentered(ctx, "COUNTS DOUBLE", 167, PALETTE[10]);
+        }
         if (round.limit() !== null) {
           const rush = isRush(level, round.index, items.length);
           if (rush && opts.rushLine && now >= rushUntil) drawWrapped(ctx, opts.rushLine, 10, 206, 160, PALETTE[8], "center");
