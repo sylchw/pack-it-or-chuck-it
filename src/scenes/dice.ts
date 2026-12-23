@@ -1,0 +1,58 @@
+import { drawCentered, drawText, drawWrapped, textWidth, wrap } from "../font";
+import { PALETTE } from "../palette";
+import type { Trip } from "../rules/trip";
+import type { Scene } from "./scene";
+
+export const DICE_MS = 1800;
+const LAND_AT = [900, 1300, 1700];
+
+export function tripSentence(t: Trip): string {
+  return `${t.destination.face} for ${t.lengthLabel} with a ${t.bag} kg bag.`;
+}
+
+/** Three dice tumble and land on the shared roll. There is no way to choose or reroll. */
+export function diceScene(trip: Trip, faces: { where: string[]; length: [string, string] }, goldenLine: string | undefined, next: () => void): Scene {
+  let startedAt: number | null = null;
+  let landed = false;
+  const final = [trip.destination.face, trip.lengthLabel, `${trip.bag} kg`];
+  const pools = [faces.where, [faces.length[0], faces.length[1]], ["7 kg", "20 kg", "30 kg"]];
+  const labels = ["WHERE", "HOW LONG", "BAG"];
+  return {
+    name: "dice",
+    input(e, now) {
+      if (e.type !== "tap" && e.type !== "action") return;
+      if (!landed && startedAt !== null) startedAt = now - DICE_MS;
+      else if (landed) next();
+    },
+    draw(ctx, now) {
+      if (startedAt === null) startedAt = now;
+      const t = now - startedAt;
+      landed = t >= DICE_MS;
+      ctx.fillStyle = PALETTE[1];
+      ctx.fillRect(0, 0, 180, 320);
+      drawCentered(ctx, "ROLL THE DICE", 24, PALETTE[10], 2);
+      for (let i = 0; i < 3; i++) {
+        const y = 60 + i * 56;
+        const done = t >= LAND_AT[i];
+        const wobble = done ? 0 : Math.round(Math.sin(t / 40 + i) * 3);
+        const gold = done && trip.golden;
+        ctx.fillStyle = PALETTE[0];
+        ctx.fillRect(18 + wobble, y + 2, 144, 44);
+        ctx.fillStyle = gold ? PALETTE[10] : PALETTE[7];
+        ctx.fillRect(16 + wobble, y, 144, 44);
+        drawText(ctx, labels[i], 22 + wobble, y + 4, PALETTE[5]);
+        const pool = pools[i];
+        const face = done ? final[i] : pool[Math.floor(t / 70 + i * 3) % pool.length];
+        const lines = wrap(face, 132);
+        lines.slice(0, 2).forEach((ln, k) =>
+          drawText(ctx, ln, 16 + wobble + Math.floor((144 - textWidth(ln)) / 2), y + (lines.length > 1 ? 16 : 22) + k * 10, PALETTE[1]),
+        );
+      }
+      if (landed) {
+        drawWrapped(ctx, tripSentence(trip), 8, 234, 164, PALETTE[7], "center");
+        if (trip.golden) drawWrapped(ctx, goldenLine ?? "Golden roll!", 8, 262, 164, PALETTE[10], "center");
+        drawCentered(ctx, "Tap to start packing", 296, PALETTE[6]);
+      }
+    },
+  };
+}

@@ -62,6 +62,10 @@ export interface PlayOptions {
   labels?: { pack: string; keep: string; throw: string };
   /** The pack's `streak` moment line. */
   streakLine?: string;
+  /** The pack's `rush_trip` line, shown during the rush on trips. */
+  rushLine?: string;
+  /** The bag type, shown on trips. Its weight stays secret. */
+  bag?: number;
 }
 
 export const SKIP: Rect = { x: 144, y: 38, w: 34, h: 13 };
@@ -175,6 +179,7 @@ export function playScene(
       }
       const muteLabel = isMuted() ? "MUTED" : "SOUND";
       drawText(ctx, muteLabel, MUTE.x + Math.floor((MUTE.w - textWidth(muteLabel)) / 2), MUTE.y + 2, PALETTE[6]);
+      if (opts.bag) drawCentered(ctx, `${opts.bag} kg bag`, 42, PALETTE[7]);
 
       if (!round.done) {
         const item = items[round.index];
@@ -187,6 +192,7 @@ export function playScene(
         drawWrapped(ctx, item.name, 6, 156, STAGE_W - 12, PALETTE[7], "center");
         if (round.limit() !== null) {
           const rush = isRush(level, round.index, items.length);
+          if (rush && opts.rushLine) drawWrapped(ctx, opts.rushLine, 10, 206, 160, PALETTE[8], "center");
           ctx.fillStyle = PALETTE[5];
           ctx.fillRect(10, 178 + LINE_H, 160, 4);
           ctx.fillStyle = rush ? PALETTE[8] : PALETTE[10];
