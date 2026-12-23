@@ -79,7 +79,7 @@ Set this to `singapore`, `aussie` or `aussie_asian`. Everything before task 1.13
 - [ ] **5.3 Today's trip.** The title button and daily seed in `game_design.md` section 13. *Done when:* tests in two time zones give the same trip, and it changes at midnight in Singapore.
 - [ ] **5.4 Link preview.** Title, description and the build-generated picture. *Done when:* the built page has all three and the repo still has no image files.
 - [ ] **5.5 Comfort pass.** Reduced motion, no colour-only meaning, full keyboard play. *Done when:* an automated keyboard-only run passes.
-- [ ] **5.6 Launch rules check.** Tests for no image, audio or font files in the repo, and no outside network requests. *Done when:* both are part of `npm run check`.
+- [x] **5.6 Launch rules check.** Tests for no image, audio or font files in the repo, and no outside network requests. *Done when:* both are part of `npm run check`.
 - [ ] **5.7 Publishing guide.** A short `README.md`: run it, change a joke, publish the static folder. *Done when:* every command in it has been run.
 
 ### Owner tasks
@@ -112,6 +112,8 @@ Suggested changes to rules, numbers or items, for the owner to accept or reject.
 ## Log
 
 Newest first: date, task, what changed.
+
+- 2026-12-23, 5.6: Launch rules in `npm run check`: a unit test fails on any image, audio or font file in the repo and on network calls or outside script, style or font URLs in source; a Playwright run (`npm run check:launch`) plays a whole trip and fails on any request to another origin or any non-module request after loading.
 
 - 2026-12-23, 4.10: Phase 4 playthrough: a fast run (0.3 s swipes) earns 2 or more cards, is saved at the scale, reveals in under 6.5 s and rolls again in under 5 s; a slow run (3.7 s swipes) times out, earns no cards and still finishes. No page errors. Phase 4 exit checks ticked.
 
