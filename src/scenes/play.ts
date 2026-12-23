@@ -10,7 +10,7 @@ import { type Face, faceFor } from "../rules/reaction";
 import { isRush, type Level, Round } from "../rules/round";
 import type { Action } from "../rules/scoring";
 import { STAGE_W } from "../stage";
-import { actionButtonAt, drawActionButtons, drawButton, inside, type Rect } from "../ui";
+import { actionButtonAt, drawActionButtons, drawBag, drawButton, inside, type Rect } from "../ui";
 import type { Director, Scene } from "./scene";
 
 export interface RunItem {
@@ -179,7 +179,11 @@ export function playScene(
       }
       const muteLabel = isMuted() ? "MUTED" : "SOUND";
       drawText(ctx, muteLabel, MUTE.x + Math.floor((MUTE.w - textWidth(muteLabel)) / 2), MUTE.y + 2, PALETTE[6]);
-      if (opts.bag) drawCentered(ctx, `${opts.bag} kg bag`, 42, PALETTE[7]);
+      if (opts.bag) {
+        const packed = round.played.filter((p) => p.action === "PACK").length;
+        drawBag(ctx, 28, 128, packed);
+        drawCentered(ctx, `${opts.bag} kg`, 132, PALETTE[7], 1, 56);
+      }
 
       if (!round.done) {
         const item = items[round.index];
