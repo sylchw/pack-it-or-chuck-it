@@ -1,3 +1,4 @@
+import content from "virtual:content";
 import { GAME_NAME } from "./game";
 import { PALETTE } from "./palette";
 import { createStage, toStage } from "./stage";
@@ -25,3 +26,5 @@ stage.canvas.addEventListener("pointerdown", (e) => {
   const p = toStage(e.clientX, e.clientY, stage.layout());
   stage.canvas.dataset.lastPointer = p ? `${p.x},${p.y}` : "off";
 });
+
+(window as unknown as { __content: typeof content }).__content = content;
