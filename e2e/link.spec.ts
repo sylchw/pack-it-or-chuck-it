@@ -80,3 +80,34 @@ test("a returning player skips the hint, and a bad link explains itself", async 
   await page.reload();
   await expect(stage).toHaveAttribute("data-scene", "message");
 });
+
+test("the second player sees the head-to-head and flips the arguments one at a time", async ({ browser }) => {
+  test.setTimeout(60000);
+  const first = await (await browser.newContext({ viewport: { width: W, height: H } })).newPage();
+  await first.goto("/");
+  await tap(first, 90, 208);
+  await tap(first, 90, 134);
+  await play(first, Array(12).fill("ArrowRight"));
+  await expect(first.locator("#stage")).toHaveAttribute("data-scene", "results");
+  const link = (await first.locator("#stage").getAttribute("data-link"))!;
+
+  const second = await (await browser.newContext({ viewport: { width: W, height: H } })).newPage();
+  await second.goto(`/${link}`);
+  const stage = second.locator("#stage");
+  await expect(stage).toHaveAttribute("data-scene", "pick");
+  await tap(second, 90, 170);
+  await expect(stage).toHaveAttribute("data-scene", "hint");
+  await tap(second, 90, 200);
+  await expect(stage).toHaveAttribute("data-scene", "play");
+  await play(second, Array(12).fill("ArrowLeft"));
+  await expect(stage).toHaveAttribute("data-scene", "headToHead");
+  await expect(stage).toHaveAttribute("data-labels", "HIM,HER");
+  await expect(stage).toHaveAttribute("data-arguments", "5");
+  await stage.screenshot({ path: "playtest/h2h-closed.png" });
+  for (let i = 1; i <= 5; i++) {
+    await tap(second, 90, 140);
+    await expect(stage).toHaveAttribute("data-flipped", String(i));
+  }
+  await stage.screenshot({ path: "playtest/h2h-open.png" });
+  expect(Number(await stage.getAttribute("data-couple-gap"))).toBeGreaterThan(50);
+});
