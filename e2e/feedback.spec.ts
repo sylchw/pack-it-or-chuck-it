@@ -55,7 +55,7 @@ test("no numbers show during a run apart from item names", async ({ page }) => {
     const content = loadContent(`${process.cwd()}/packs`);
     const sg = content.packs.singapore;
     const names = new Set([...content.core.movingDay, ...sg.movingDay].map((i) => i.name));
-    const packText = [sg.setupLine, sg.actions.pack, sg.actions.keep, sg.actions.throw, sg.moments.rush_home, sg.moments.streak];
+    const packText = [sg.setupLine, sg.actions.pack, sg.actions.keep, sg.actions.throw, sg.moments.rush_home, sg.moments.streak, "BONUS CARD", ...sg.bonuses.map((b) => b.text)];
     for (const line of new Set(lines)) {
       if (allowed.has(line) || [...coaching, ...packText].some((c) => c.includes(line))) continue;
       const isName = [...names].some((n) => n === line || n.includes(line));
