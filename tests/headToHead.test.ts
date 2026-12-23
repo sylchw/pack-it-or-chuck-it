@@ -31,6 +31,11 @@ describe("couple gap", () => {
     const h2 = headToHead(items, r("him", allPack, 3), r("her", allThrow));
     expect(h2.coupleGap).toBe(h.coupleGap);
     expect(h2.scores[0].him).toBe(h.scores[0].him + 15);
+    const h3 = headToHead(items, r("him", allPack, 2), r("her", allThrow, 2), [
+      { perfect: true, forgive: 2 },
+      { perfect: false, forgive: 2 },
+    ]);
+    expect(h3.coupleGap).toBe(h.coupleGap);
     const same = headToHead(items, r("him", mixed), r("her", mixed));
     expect(same.coupleGap).toBe(0);
     expect(same.arguments).toEqual([]);
