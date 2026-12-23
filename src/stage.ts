@@ -69,5 +69,9 @@ export function createStage(parent: HTMLElement): Stage {
   };
   apply();
   window.addEventListener("resize", apply);
+  canvas.addEventListener("pointerdown", (e) => {
+    const p = toStage(e.clientX, e.clientY, current);
+    canvas.dataset.lastPointer = p ? `${p.x},${p.y}` : "off";
+  });
   return { canvas, ctx, layout: () => current };
 }

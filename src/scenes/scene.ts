@@ -1,0 +1,14 @@
+import type { InputEvent } from "../input";
+
+export interface Scene {
+  readonly name: string;
+  update?(now: number): void;
+  draw(ctx: CanvasRenderingContext2D, now: number): void;
+  input?(e: InputEvent, now: number): void;
+}
+
+export interface Director {
+  go(scene: Scene): void;
+  /** Current drag offset in stage pixels, for items that follow the finger. */
+  drag(): { dx: number; dy: number } | null;
+}
