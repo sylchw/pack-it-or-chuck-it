@@ -43,9 +43,17 @@ function swipes(items: NamedItem[], r: Result) {
   return items.map((item, i) => ({ item, action: CODED_ACTION[r.actions[i] ?? 1] }));
 }
 
-export function headToHead(items: NamedItem[], a: Result, b: Result, perfect: [boolean, boolean] = [false, false]): HeadToHead {
-  const sa = score(swipes(items, a), { cards: a.bonuses, perfect: perfect[0] });
-  const sb = score(swipes(items, b), { cards: b.bonuses, perfect: perfect[1] });
+export function headToHead(
+  items: NamedItem[],
+  a: Result,
+  b: Result,
+  extras: [{ perfect: boolean; forgive: number }, { perfect: boolean; forgive: number }] = [
+    { perfect: false, forgive: 0 },
+    { perfect: false, forgive: 0 },
+  ],
+): HeadToHead {
+  const sa = score(swipes(items, a), { cards: a.bonuses, ...extras[0] });
+  const sb = score(swipes(items, b), { cards: b.bonuses, ...extras[1] });
   const coupleGap = Math.round((Math.abs(sa.baseHim - sb.baseHim) + Math.abs(sa.baseHer - sb.baseHer)) / 2);
   const labels = playerLabels(a.player, b.player);
   const args: Argument[] = [];

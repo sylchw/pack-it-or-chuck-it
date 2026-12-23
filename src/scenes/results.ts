@@ -22,6 +22,10 @@ export interface ResultsView {
   title: string;
   him: number;
   her: number;
+  /** Scores before forgive cards flip, for the reveal. */
+  himBefore: number;
+  herBefore: number;
+  forgive: string[];
   gap: number;
   packLine: string | null;
   argued: { id: string; name: string; action: Action; line: string; judge: "HIM" | "HER" }[];
@@ -29,13 +33,18 @@ export interface ResultsView {
 
 export function resultsView(r: RunResult, pack?: Pack, perfect = false): ResultsView {
   const swipes = r.items.map((item, i) => ({ item, action: r.actions[i] }));
-  const s = score(swipes, { cards: r.cards, perfect });
+  const forgive = r.bonuses.slice(0, r.cards).filter((b) => b.effect.kind === "forgive");
+  const before = score(swipes, { cards: r.cards, perfect });
+  const s = score(swipes, { cards: r.cards, perfect, forgive: forgive.length });
   const like = packLike(swipes);
   const rule = verdict(s);
   return {
     title: pack?.verdicts[rule] ?? rule,
     him: s.him,
     her: s.her,
+    himBefore: before.him,
+    herBefore: before.her,
+    forgive: forgive.map((b) => b.text),
     gap: gap(s),
     packLine: like ? `You pack ${like.pct}% like ${like.judge}.` : null,
     argued: mostArgued(swipes).map((i) => {
@@ -45,24 +54,78 @@ export function resultsView(r: RunResult, pack?: Pack, perfect = false): Results
   };
 }
 
-export function drawResults(ctx: CanvasRenderingContext2D, v: ResultsView, code?: string): void {
+export interface RevealState {
+  him: number;
+  her: number;
+  showGap: boolean;
+  showTitle: boolean;
+  shake: number;
+  /** Forgive card text being flipped, if any. */
+  flipping: string | null;
+  full: boolean;
+}
+
+export const REVEAL = { him: 1200, her: 1200, forgive: 700, gap: 700, title: 500 } as const;
+
+export function revealDuration(v: ResultsView): number {
+  return REVEAL.him + REVEAL.her + (v.forgive.length ? REVEAL.forgive : 0) + REVEAL.gap + REVEAL.title;
+}
+
+/** Where the reveal is at `t` ms. */
+export function revealAt(v: ResultsView, t: number): RevealState {
+  const ease = (p: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, p)), 2);
+  const a = REVEAL.him;
+  const b = a + REVEAL.her;
+  const c = b + (v.forgive.length ? REVEAL.forgive : 0);
+  const d = c + REVEAL.gap;
+  const e = d + REVEAL.title;
+  const fp = c > b ? ease((t - b) / (c - b)) : 1;
+  const him = t < a ? Math.round(v.himBefore * ease(t / a)) : Math.round(v.himBefore + (v.him - v.himBefore) * fp);
+  const her = t < a ? 0 : t < b ? Math.round(v.herBefore * ease((t - a) / REVEAL.her)) : Math.round(v.herBefore + (v.her - v.herBefore) * fp);
+  return {
+    him: him || 0,
+    her: her || 0,
+    showGap: t >= c,
+    showTitle: t >= d,
+    shake: t >= c && t < c + 250 ? Math.round(Math.sin(t / 15) * 3) : 0,
+    flipping: t >= b && t < c ? v.forgive.join(" + ") : null,
+    full: t >= e,
+  };
+}
+
+const DONE: RevealState = { him: 0, her: 0, showGap: true, showTitle: true, shake: 0, flipping: null, full: true };
+
+export function drawResults(ctx: CanvasRenderingContext2D, v: ResultsView, code?: string, state?: RevealState): void {
+  const s = state ?? { ...DONE, him: v.him, her: v.her };
   ctx.fillStyle = PALETTE[1];
   ctx.fillRect(0, 0, 180, 320);
+  ctx.save();
+  ctx.translate(s.shake, 0);
 
-  const titleLines = wrap(v.title, 168);
-  titleLines.forEach((l, i) => drawCentered(ctx, l, 4 + i * LINE_H, PALETTE[10]));
+  if (s.showTitle) {
+    const titleLines = wrap(v.title, 168);
+    titleLines.forEach((l, i) => drawCentered(ctx, l, 4 + i * LINE_H, PALETTE[10]));
+  }
 
-  const face = (n: number) => (n >= 0 ? "pleased" : "disgusted");
-  drawSprite(ctx, `judge_him_${face(v.him)}`, 4, 26);
-  drawSprite(ctx, `judge_her_${face(v.her)}`, 144, 26);
+  const face = (n: number) => (n >= 30 ? "pleased" : n >= 0 ? "shocked" : "disgusted");
+  drawSprite(ctx, `judge_him_${face(s.him)}`, 4, 26);
+  drawSprite(ctx, `judge_her_${face(s.her)}`, 144, 26);
   drawText(ctx, "HIM", 40, 30, JUDGE_INK.HIM);
-  drawText(ctx, String(v.him), 40, 42, PALETTE[7], 2);
-  const herNum = String(v.her);
+  drawText(ctx, String(s.him), 40, 42, PALETTE[7], 2);
+  const herNum = String(s.her);
   drawText(ctx, "HER", 140 - textWidth("HER"), 30, JUDGE_INK.HER);
   drawText(ctx, herNum, 140 - textWidth(herNum) * 2, 42, PALETTE[7], 2);
 
-  drawCentered(ctx, "THE GAP", 64, PALETTE[10], 2);
-  drawCentered(ctx, String(v.gap), 82, PALETTE[10], 4);
+  if (s.flipping) drawWrapped(ctx, s.flipping, 10, 90, 160, PALETTE[10], "center");
+  if (s.showGap) {
+    drawCentered(ctx, "THE GAP", 64, PALETTE[10], 2);
+    drawCentered(ctx, String(v.gap), 82, PALETTE[10], 4);
+  }
+  ctx.restore();
+  if (!s.full) {
+    drawCentered(ctx, "Tap to skip", 304, PALETTE[5]);
+    return;
+  }
   if (v.packLine) drawCentered(ctx, v.packLine, 116, PALETTE[7]);
 
   v.argued.forEach((a, i) => {
@@ -84,15 +147,39 @@ export function drawResults(ctx: CanvasRenderingContext2D, v: ResultsView, code?
   }
 }
 
-export function resultsScene(r: RunResult, pack: Pack | undefined, code: string, on: (b: ResultsButton) => void, perfect = false): Scene {
+export function resultsScene(
+  r: RunResult,
+  pack: Pack | undefined,
+  code: string,
+  on: (b: ResultsButton) => void,
+  perfect = false,
+  onStep: (step: string) => void = () => undefined,
+): Scene {
   const view = resultsView(r, pack, perfect);
+  const total = revealDuration(view);
+  let at: number | null = null;
+  let lastStep = "";
+  const step = (s: RevealState) => (s.full ? "done" : s.showTitle ? "title" : s.showGap ? "gap" : s.flipping ? "forgive" : s.her !== 0 ? "her" : "him");
   return {
     name: "results",
-    input(e) {
-      if (e.type !== "tap") return;
+    input(e, now) {
+      if (e.type !== "tap" || at === null) return;
+      if (now - at < total) {
+        at = now - total;
+        return;
+      }
       const b = RESULTS_BUTTONS.find((x) => inside(x.rect, e.x, e.y));
       if (b) on(b.id);
     },
-    draw: (ctx) => drawResults(ctx, view, code),
+    draw(ctx, now) {
+      if (at === null) at = now;
+      const s = revealAt(view, now - at);
+      const st = step(s);
+      if (st !== lastStep) {
+        lastStep = st;
+        onStep(st);
+      }
+      drawResults(ctx, view, code, s);
+    },
   };
 }

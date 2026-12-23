@@ -25,6 +25,7 @@ test("opening a partner's link: pick, hint, the same scenario, and their result 
   await play(first, twelve);
   const stage1 = first.locator("#stage");
   await expect(stage1).toHaveAttribute("data-scene", "results");
+  await expect(stage1).toHaveAttribute("data-reveal", "done", { timeout: 8000 });
   const link = (await stage1.getAttribute("data-link"))!;
   const deck1 = await stage1.getAttribute("data-deck");
   expect(link).toMatch(/^#[0-9A-Z]{7}-[0-9A-Z]{10}$/);
@@ -89,6 +90,7 @@ test("the second player sees the head-to-head and flips the arguments one at a t
   await tap(first, 90, 134);
   await play(first, Array(12).fill("ArrowRight"));
   await expect(first.locator("#stage")).toHaveAttribute("data-scene", "results");
+  await expect(first.locator("#stage")).toHaveAttribute("data-reveal", "done", { timeout: 8000 });
   const link = (await first.locator("#stage").getAttribute("data-link"))!;
 
   const second = await (await browser.newContext({ viewport: { width: W, height: H } })).newPage();
@@ -121,6 +123,7 @@ test("the first player opens the link sent back and sees the same head-to-head w
   await tap(first, 90, 170);
   await play(first, twelve);
   await expect(first.locator("#stage")).toHaveAttribute("data-scene", "results");
+  await expect(first.locator("#stage")).toHaveAttribute("data-reveal", "done", { timeout: 8000 });
   const link = (await first.locator("#stage").getAttribute("data-link"))!;
 
   const second = await (await browser.newContext({ viewport: { width: W, height: H } })).newPage();

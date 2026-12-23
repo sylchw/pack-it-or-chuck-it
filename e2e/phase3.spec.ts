@@ -84,6 +84,7 @@ test("roll, scale, floor, results and head-to-head", async ({ browser }) => {
   await through(him, () => "ArrowRight", "him");
   const s1 = him.locator("#stage");
   await expect(s1).toHaveAttribute("data-scene", "results");
+  await expect(s1).toHaveAttribute("data-reveal", "done", { timeout: 8000 });
   await s1.screenshot({ path: "playtest/phase3-him-4-results.png" });
   await tap(him, 90, 284);
   await expect(s1).toHaveAttribute("data-share-outcome", "shared");

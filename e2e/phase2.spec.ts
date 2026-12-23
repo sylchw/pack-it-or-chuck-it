@@ -62,6 +62,7 @@ test("two players: link to head-to-head and back", async ({ browser }) => {
   await him.tap(90, 134);
   await him.play(his);
   await expect(him.stage).toHaveAttribute("data-scene", "results");
+  await expect(him.stage).toHaveAttribute("data-reveal", "done", { timeout: 8000 });
   await him.stage.screenshot({ path: "playtest/phase2-1-him-results.png" });
   await him.tap(90, 284);
   await expect(him.stage).toHaveAttribute("data-share-outcome", "shared");
