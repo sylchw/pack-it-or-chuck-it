@@ -34,14 +34,14 @@ Two people can play the same Moving Day and see the head-to-head.
 
 The full game loop works for every destination in the chosen pack.
 
-- [ ] Three dice roll with no way to pick or reroll
-- [ ] Skip to the dice works from the first visit and from inside the tutorial
-- [ ] The same code deals the same 20 items in the same order in every tested browser
-- [ ] Item values change with the trip, for example the coat in Bali and in Japan
-- [ ] No weight or warning appears anywhere before the scale
-- [ ] The scale builds suspense, and an overweight bag goes to the airport floor
-- [ ] The gap checks in the balance test pass for every destination
-- [ ] Every item in the chosen pack has its own picture
+- [x] Three dice roll with no way to pick or reroll
+- [x] Skip to the dice works from the first visit and from inside the tutorial
+- [x] The same code deals the same 20 items in the same order in every tested browser
+- [x] Item values change with the trip, for example the coat in Bali and in Japan
+- [x] No weight or warning appears anywhere before the scale
+- [x] The scale builds suspense, and an overweight bag goes to the airport floor
+- [x] The gap checks in the balance test pass for every destination
+- [x] Every item in the chosen pack has its own picture
 
 **Owner looks at:** the scale and the airport floor. Do people lean in? Is it funny on video with no explanation?
 

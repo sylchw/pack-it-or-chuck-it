@@ -57,7 +57,7 @@ Set this to `singapore`, `aussie` or `aussie_asian`. Everything before task 1.13
 - [x] **3.8 Core pictures, part 1.** The first 20 items in `packs/core_items.md`. *Done when:* none show placeholders.
 - [x] **3.9 Core pictures, part 2.** The rest of the core items. *Done when:* none show placeholders.
 - [x] **3.10 Chosen pack's pictures.** *Needs:* `ACTIVE_PACK`. *Done when:* the pack has no placeholders.
-- [ ] **3.11 Dice playthrough.** An automated run through roll, scale, floor, results and head-to-head. *Done when:* it passes in Chromium and WebKit with identical deals, and the Phase 3 exit checks are ticked.
+- [x] **3.11 Dice playthrough.** An automated run through roll, scale, floor, results and head-to-head. *Done when:* it passes in Chromium and WebKit with identical deals, and the Phase 3 exit checks are ticked.
 
 ## Phase 4: Rushes and rewards
 
@@ -110,6 +110,8 @@ Suggested changes to rules, numbers or items, for the owner to accept or reject.
 ## Log
 
 Newest first: date, task, what changed.
+
+- 2026-12-23, 3.11: Dice playthrough in Chromium and WebKit: five codes deal identical trips and 20-item orders in both browsers (matching `dealTrip`), and a HIM/HER pair goes roll, trip, scale, floor, results, share, then head-to-head. Phase 3 exit checks ticked. Known gap: head-to-head scores include card bonuses but not a perfect pack's +10 (the couple gap ignores both, as designed).
 
 - 2026-12-23, 3.7: Airport floor: packed items in a grid without weights, a 10 s bar and a watching queue; tapping dumps an item and slams its weight ("3-IN-1 SHAMPOO -0.5 KG"); the round ends once under the limit, or staff remove the heaviest items with the `staff` line. Dumped items are coded as 3 and score as THROW; Playwright decodes the result code and finds them there, for both player dumps and staff removals.
 

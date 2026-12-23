@@ -1,0 +1,105 @@
+import { type Browser, expect, type Page, test } from "@playwright/test";
+import { writeFileSync, readFileSync, existsSync, mkdirSync } from "node:fs";
+import { loadContent } from "../src/content/load";
+import { encodeScenario } from "../src/rules/codes";
+import { CONTENT_VERSION } from "../src/rules/constants";
+import { dealTrip } from "../src/rules/deal";
+import { floorCell } from "../src/scenes/floor";
+import { H, tap, W } from "./helpers";
+
+const content = loadContent(`${process.cwd()}/packs`);
+const SEEDS = [11, 4242, 777777, 0xabcdef, 31337];
+
+async function freshPage(browser: Browser, shared: ShareData[] = []) {
+  const ctx = await browser.newContext({ viewport: { width: W, height: H } });
+  await ctx.addInitScript(() => {
+    const w = window as unknown as { __shared: ShareData[] };
+    w.__shared = [];
+    Object.defineProperty(navigator, "share", { value: async (d: ShareData) => void w.__shared.push(d), configurable: true });
+  });
+  void shared;
+  return ctx.newPage();
+}
+
+async function through(page: Page, keys: (i: number) => string, name: string) {
+  const stage = page.locator("#stage");
+  await expect(stage).toHaveAttribute("data-scene", "dice");
+  await page.waitForTimeout(500);
+  await stage.screenshot({ path: `playtest/phase3-${name}-1-dice.png` });
+  for (let i = 0; i < 20 && (await stage.getAttribute("data-scene")) === "dice"; i++) {
+    await tap(page, 90, 100);
+    await page.waitForTimeout(150);
+  }
+  await expect(stage).toHaveAttribute("data-scene", "play");
+  for (let i = 0; i < 20; i++) {
+    await page.waitForTimeout(280);
+    await page.keyboard.press(keys(i));
+    if (i === 10) await stage.screenshot({ path: `playtest/phase3-${name}-2-trip.png` });
+  }
+  await expect(stage).toHaveAttribute("data-scene", "scale");
+  await expect(stage).toHaveAttribute("data-scale-phase", "verdict", { timeout: 6000 });
+  await page.waitForTimeout(700);
+  await stage.screenshot({ path: `playtest/phase3-${name}-3-scale.png` });
+  await tap(page, 90, 200);
+  if ((await stage.getAttribute("data-weigh-in"))!.startsWith("over")) {
+    await expect(stage).toHaveAttribute("data-scene", "floor");
+    for (let slot = 0; slot < 20 && (await stage.getAttribute("data-scene")) === "floor"; slot++) {
+      const c = floorCell(slot);
+      await tap(page, c.x + 20, c.y + 18);
+      await page.waitForTimeout(150);
+    }
+  }
+  await expect(stage).not.toHaveAttribute("data-scene", /floor|scale/);
+}
+
+test.use({ viewport: { width: W, height: H } });
+
+test("the same codes deal the same 20 items in the same order in this browser", async ({ page, browserName }) => {
+  const seen: Record<string, string> = {};
+  for (const seed of SEEDS) {
+    const code = encodeScenario({ version: CONTENT_VERSION, pack: "singapore", level: "dice", seed });
+    await page.goto(`/#${code}`);
+    await page.reload();
+    await tap(page, 90, 134);
+    const stage = page.locator("#stage");
+    if ((await stage.getAttribute("data-scene")) === "hint") await tap(page, 90, 200);
+    await expect(stage).toHaveAttribute("data-scene", "dice");
+    const deck = (await stage.getAttribute("data-deck"))!;
+    expect(deck).toBe(dealTrip(seed, content.core, content.packs.singapore).items.map((i) => i.id).join(","));
+    seen[code] = `${await stage.getAttribute("data-trip")}|${deck}`;
+  }
+  mkdirSync("playtest", { recursive: true });
+  writeFileSync(`playtest/deals-${browserName}.json`, JSON.stringify(seen, null, 1));
+  const other = `playtest/deals-${browserName === "webkit" ? "chromium" : "webkit"}.json`;
+  if (existsSync(other)) expect(JSON.parse(readFileSync(other, "utf8"))).toEqual(seen);
+});
+
+test("roll, scale, floor, results and head-to-head", async ({ browser }) => {
+  test.setTimeout(120000);
+  const him = await freshPage(browser);
+  await him.goto("/");
+  await tap(him, 90, 236);
+  await tap(him, 90, 134);
+  await tap(him, 90, 200);
+  await through(him, () => "ArrowRight", "him");
+  const s1 = him.locator("#stage");
+  await expect(s1).toHaveAttribute("data-scene", "results");
+  await s1.screenshot({ path: "playtest/phase3-him-4-results.png" });
+  await tap(him, 90, 284);
+  await expect(s1).toHaveAttribute("data-share-outcome", "shared");
+  const link = await him.evaluate(() => (window as unknown as { __shared: ShareData[] }).__shared.at(-1)!.url!);
+  const trip = await s1.getAttribute("data-trip");
+
+  const her = await freshPage(browser);
+  await her.goto(link);
+  const s2 = her.locator("#stage");
+  await expect(s2).toHaveAttribute("data-scene", "pick");
+  await tap(her, 90, 170);
+  await expect(s2).toHaveAttribute("data-scene", "hint");
+  await tap(her, 90, 200);
+  await expect(s2).toHaveAttribute("data-trip", trip!);
+  await through(her, (i) => (i % 2 ? "ArrowLeft" : "ArrowDown"), "her");
+  await expect(s2).toHaveAttribute("data-scene", "headToHead");
+  await expect(s2).toHaveAttribute("data-labels", "HIM,HER");
+  await s2.screenshot({ path: "playtest/phase3-her-5-head-to-head.png" });
+});
