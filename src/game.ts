@@ -14,6 +14,7 @@ import { drawMovingDay } from "./rules/movingDay";
 import { dealTrip, type Deal } from "./rules/deal";
 import { weighIn } from "./rules/scale";
 import { scaleScene } from "./scenes/scale";
+import { floorScene } from "./scenes/floor";
 import { playScale } from "./audio";
 import { diceScene } from "./scenes/dice";
 import type { Action } from "./rules/scoring";
@@ -199,19 +200,33 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
     director.report("weighIn", `${w.outcome},${w.perfect ? 1 : 0},${w.tenths},${w.limit},${w.plays.length}`);
     const lines = { clear: pack.moments.clear, saved: pack.moments.saved, over: pack.moments.over, perfect: pack.moments.perfect };
     const names = Object.fromEntries(deal.items.map((it, i) => [i, it.name]));
+    const afterScale = () => {
+      if (w.outcome !== "over") return done(run, r, { perfect: w.perfect });
+      const floorItems = packed.map((p) => ({ ...p, id: deal.items[p.index].id, name: deal.items[p.index].name }));
+      director.go(
+        floorScene(deal.trip.bag, floorItems, w.weightless, w.limit, pack.moments.staff, (f) => done(run, r, { dumped: [...f.dumped, ...f.staff] }), director.report),
+      );
+    };
     director.go(
-      scaleScene(w, packed.length, earned, lines, names, () => done(run, r, { perfect: w.perfect }), (ph) => {
+      scaleScene(w, packed.length, earned, lines, names, afterScale, (ph) => {
         director.report("scalePhase", ph);
         playScale(ph, w.outcome);
       }),
     );
   };
 
-  const done = (run: Run, r: RunResult, extra: { perfect?: boolean } = {}) => {
+  const done = (run: Run, played: RunResult, extra: { perfect?: boolean; dumped?: number[] } = {}) => {
     markMovingDayDone();
-    const mine: Result = { player: player ?? "judge", actions: r.actions.map((a) => CODED[a]), bonuses: r.cards };
+    const dumped = new Set(extra.dumped ?? []);
+    const r: RunResult = { ...played, actions: played.actions.map((a, i) => (dumped.has(i) ? "THROW" : a)) };
+    const mine: Result = {
+      player: player ?? "judge",
+      actions: played.actions.map((a, i) => (dumped.has(i) ? 3 : CODED[a])),
+      bonuses: r.cards,
+    };
     const resultCode = encodeResult(run.scenarioCode, mine);
     stage.canvas.dataset.actions = r.actions.join(",");
+    stage.canvas.dataset.coded = mine.actions.join(",");
     stage.canvas.dataset.timeouts = String(r.timedOut.filter(Boolean).length);
     stage.canvas.dataset.resultCode = resultCode;
     stage.canvas.dataset.link = linkHash(run.scenarioCode, resultCode);
