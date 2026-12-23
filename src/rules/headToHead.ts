@@ -54,7 +54,10 @@ export function headToHead(
 ): HeadToHead {
   const sa = score(swipes(items, a), { cards: a.bonuses, ...extras[0] });
   const sb = score(swipes(items, b), { cards: b.bonuses, ...extras[1] });
-  const coupleGap = Math.round((Math.abs(sa.baseHim - sb.baseHim) + Math.abs(sa.baseHer - sb.baseHer)) / 2);
+  // Quick or lucky play (cards, forgive, perfect) must not change how different the couple looks.
+  const ra = score(swipes(items, a));
+  const rb = score(swipes(items, b));
+  const coupleGap = Math.round((Math.abs(ra.baseHim - rb.baseHim) + Math.abs(ra.baseHer - rb.baseHer)) / 2);
   const labels = playerLabels(a.player, b.player);
   const args: Argument[] = [];
   items.forEach((item, i) => {

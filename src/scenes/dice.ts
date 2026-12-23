@@ -4,6 +4,8 @@ import type { Trip } from "../rules/trip";
 import type { Scene } from "./scene";
 
 export const DICE_MS = 1800;
+/** After landing, the trip sentence shows this long before packing starts on its own. */
+export const DICE_READ_MS = 1400;
 const LAND_AT = [900, 1300, 1700];
 
 export function tripSentence(t: Trip): string {
@@ -14,15 +16,24 @@ export function tripSentence(t: Trip): string {
 export function diceScene(trip: Trip, faces: { where: string[]; length: [string, string] }, goldenLine: string | undefined, next: () => void): Scene {
   let startedAt: number | null = null;
   let landed = false;
+  let left = false;
+  const go = () => {
+    if (left) return;
+    left = true;
+    next();
+  };
   const final = [trip.destination.face, trip.lengthLabel, `${trip.bag} kg`];
   const pools = [faces.where, [faces.length[0], faces.length[1]], ["7 kg", "20 kg", "30 kg"]];
   const labels = ["WHERE", "HOW LONG", "BAG"];
   return {
     name: "dice",
+    update(now) {
+      if (startedAt !== null && now - startedAt >= DICE_MS + DICE_READ_MS) go();
+    },
     input(e, now) {
       if (e.type !== "tap" && e.type !== "action") return;
       if (!landed && startedAt !== null) startedAt = now - DICE_MS;
-      else if (landed) next();
+      else if (landed) go();
     },
     draw(ctx, now) {
       if (startedAt === null) startedAt = now;
@@ -51,7 +62,7 @@ export function diceScene(trip: Trip, faces: { where: string[]; length: [string,
       if (landed) {
         drawWrapped(ctx, tripSentence(trip), 8, 234, 164, PALETTE[7], "center");
         if (trip.golden) drawWrapped(ctx, goldenLine ?? "Golden roll!", 8, 262, 164, PALETTE[10], "center");
-        drawCentered(ctx, "Tap to start packing", 296, PALETTE[6]);
+        drawCentered(ctx, "Packing starts...", 296, PALETTE[6]);
       }
     },
   };
