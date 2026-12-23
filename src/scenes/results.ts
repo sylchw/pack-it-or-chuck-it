@@ -7,12 +7,13 @@ import { drawButton, inside, type Rect, reducedMotion } from "../ui";
 import type { RunResult } from "./play";
 import type { Scene } from "./scene";
 
-export type ResultsButton = "send" | "again" | "save";
+export type ResultsButton = "send" | "again" | "save" | "home";
 
 export const RESULTS_BUTTONS: { id: ResultsButton; label: string; rect: Rect; fill: string }[] = [
   { id: "send", label: "Send to partner", rect: { x: 4, y: 276, w: 172, h: 18 }, fill: PALETTE[3] },
-  { id: "again", label: "Roll again", rect: { x: 4, y: 297, w: 84, h: 18 }, fill: PALETTE[12] },
-  { id: "save", label: "Save card", rect: { x: 92, y: 297, w: 84, h: 18 }, fill: PALETTE[13] },
+  { id: "again", label: "Roll again", rect: { x: 4, y: 297, w: 76, h: 18 }, fill: PALETTE[12] },
+  { id: "save", label: "Save card", rect: { x: 84, y: 297, w: 60, h: 18 }, fill: PALETTE[13] },
+  { id: "home", label: "Home", rect: { x: 148, y: 297, w: 28, h: 18 }, fill: PALETTE[5] },
 ];
 
 const SWIPE_ARROW: Record<Action, string> = { PACK: "→", KEEP: "↓", THROW: "←" };
