@@ -11,7 +11,10 @@ import { type CodedAction, encodeResult, encodeScenario, ERROR_TEXT, type Result
 import { coachLine } from "./rules/coaching";
 import { CONTENT_VERSION } from "./rules/constants";
 import { drawMovingDay } from "./rules/movingDay";
-import { dealTrip } from "./rules/deal";
+import { dealTrip, type Deal } from "./rules/deal";
+import { weighIn } from "./rules/scale";
+import { scaleScene } from "./scenes/scale";
+import { playScale } from "./audio";
 import { diceScene } from "./scenes/dice";
 import type { Action } from "./rules/scoring";
 import { codeScene } from "./scenes/code";
@@ -154,7 +157,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
     director.go(
       diceScene(deal.trip, faces, pack.moments.golden, () =>
         director.go(
-          playScene(director, "trip", deal.items, deal.bonuses, (r) => done(run, r), {
+          playScene(director, "trip", deal.items, deal.bonuses, (r) => weigh(run, deal, r), {
             streakLine: pack.moments.streak,
             rushLine: pack.moments.rush_trip,
             bag: deal.trip.bag,
@@ -188,7 +191,23 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
     pick(() => (loadSetting("swiped") === "1" ? go() : director.go(hintScene(!!locked, go))), locked);
   };
 
-  const done = (run: Run, r: RunResult) => {
+  const weigh = (run: Run, deal: Deal, r: RunResult) => {
+    const pack = run.pack!;
+    const packed = deal.items.flatMap((it, index) => (r.actions[index] === "PACK" ? [{ index, tenths: it.tenths, cloth: it.cloth }] : []));
+    const earned = deal.bonuses.slice(0, r.cards);
+    const w = weighIn(deal.trip.bag, packed, earned.map((b) => b.effect));
+    director.report("weighIn", `${w.outcome},${w.perfect ? 1 : 0},${w.tenths},${w.limit},${w.plays.length}`);
+    const lines = { clear: pack.moments.clear, saved: pack.moments.saved, over: pack.moments.over, perfect: pack.moments.perfect };
+    const names = Object.fromEntries(deal.items.map((it, i) => [i, it.name]));
+    director.go(
+      scaleScene(w, packed.length, earned, lines, names, () => done(run, r, { perfect: w.perfect }), (ph) => {
+        director.report("scalePhase", ph);
+        playScale(ph, w.outcome);
+      }),
+    );
+  };
+
+  const done = (run: Run, r: RunResult, extra: { perfect?: boolean } = {}) => {
     markMovingDayDone();
     const mine: Result = { player: player ?? "judge", actions: r.actions.map((a) => CODED[a]), bonuses: r.cards };
     const resultCode = encodeResult(run.scenarioCode, mine);
@@ -196,7 +215,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
     stage.canvas.dataset.timeouts = String(r.timedOut.filter(Boolean).length);
     stage.canvas.dataset.resultCode = resultCode;
     stage.canvas.dataset.link = linkHash(run.scenarioCode, resultCode);
-    director.report("gap", String(resultsView(r, run.pack).gap));
+    director.report("gap", String(resultsView(r, run.pack, extra.perfect).gap));
     if (run.earlier.length > 0) {
       const first = run.earlier[0];
       stage.canvas.dataset.link = linkHash(run.scenarioCode, encodeResult(run.scenarioCode, first), resultCode);
@@ -206,7 +225,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
       resultsScene(r, run.pack, run.scenarioCode, (b) => {
         if (b === "again") dice();
         else if (b === "send") send(linkHash(run.scenarioCode, resultCode), run.scenarioCode);
-      }),
+      }, extra.perfect),
     );
   };
 

@@ -27,9 +27,9 @@ export interface ResultsView {
   argued: { id: string; name: string; action: Action; line: string; judge: "HIM" | "HER" }[];
 }
 
-export function resultsView(r: RunResult, pack?: Pack): ResultsView {
+export function resultsView(r: RunResult, pack?: Pack, perfect = false): ResultsView {
   const swipes = r.items.map((item, i) => ({ item, action: r.actions[i] }));
-  const s = score(swipes);
+  const s = score(swipes, { cards: r.cards, perfect });
   const like = packLike(swipes);
   const rule = verdict(s);
   return {
@@ -84,8 +84,8 @@ export function drawResults(ctx: CanvasRenderingContext2D, v: ResultsView, code?
   }
 }
 
-export function resultsScene(r: RunResult, pack: Pack | undefined, code: string, on: (b: ResultsButton) => void): Scene {
-  const view = resultsView(r, pack);
+export function resultsScene(r: RunResult, pack: Pack | undefined, code: string, on: (b: ResultsButton) => void, perfect = false): Scene {
+  const view = resultsView(r, pack, perfect);
   return {
     name: "results",
     input(e) {
