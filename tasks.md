@@ -84,7 +84,7 @@ Set this to `singapore`, `aussie` or `aussie_asian`. Everything before task 1.13
 
 ### Owner tasks
 
-- [ ] **5.8** Choose a web host and publish the site.
+- [x] **5.8** Choose a web host and publish the site.
 - [ ] **5.9** Open a link inside the Instagram and TikTok apps on a real phone.
 - [ ] **5.10** Have locals read the jokes in the chosen pack.
 - [ ] **5.11** Watch three couples play. Under "Playtest notes", write what they argued about and whether they rolled again without being asked.
@@ -113,6 +113,7 @@ Suggested changes to rules, numbers or items, for the owner to accept or reject.
 
 Newest first: date, task, what changed.
 
+- 2026-12-23, 5.8: At the owner's request, published to GitHub Pages at https://sylchw.github.io/pack-it-or-chuck-it/ from a `gh-pages` branch holding only the `SITE_URL=https://sylchw.github.io/pack-it-or-chuck-it/ npm run build` output (build of develop 84fe3a0). The live page loads the title with no errors and serves preview.png.
 - 2026-12-23, launch checks and STOP: Measured the launch items. A second player on a 360 px touch phone goes from the link to the head-to-head in 28 s (target under 3 min); the whole trip plays by mouse at 360×640 and 1440×900, by touch, and by keyboard only; the same codes deal identically in Chromium and WebKit; the balance test averages 61 or more per destination (target 50); `npm run check` fails on asset files and outside requests; the share card was read at thumbnail size; Roll again to first item is 3.3 s (target 5). Stamp notices shortened to fit. Phase 5 exit checks ticked where seen working; the chat-app preview, sound by ear and in-app browsers need the owner's published site and phone. Only owner tasks are left in Phase 5, so the loop stops here (STOP created, loop rule 7).
 
 - 2026-12-23, 5.7: README.md: run it, change a joke, publish the static folder. Every command was run: `npm install`, `npm run dev` (pages `/?sheet` and `/?font` load), `npx playwright install chromium webkit`, `npm run check`, `npm run e2e`, `npx vitest run tests/content.test.ts` (after editing and restoring the golf joke), `SITE_URL=https://example.com/ npm run build` (absolute og:image) and `npm run preview` (page and preview.png load).
