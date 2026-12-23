@@ -1,3 +1,4 @@
+import content, { activePack } from "virtual:content";
 import { runControlsDemo } from "./controlsDemo";
 import { drawFontSheet } from "./fontSheet";
 import { GAME_NAME, startGame } from "./game";
@@ -19,5 +20,6 @@ else if (params.has("sheet")) runSheet(stage);
 else if (params.has("controls")) runControlsDemo(stage);
 else {
   const seed = params.get("seed");
-  startGame(stage, { seed: seed === null ? undefined : Number(seed) & 0xffffff });
+  const pack = activePack ? content.packs[activePack] : undefined;
+  startGame(stage, { pack, seed: seed === null ? undefined : Number(seed) & 0xffffff });
 }

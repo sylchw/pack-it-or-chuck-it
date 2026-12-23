@@ -77,10 +77,13 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
     const draw = drawMovingDay(seed, content.core, opts.pack);
     const rush = opts.pack?.moments.rush_home ?? "Faster!";
     stage.canvas.dataset.seed = String(seed);
+    stage.canvas.dataset.deck = draw.deck.map((i) => i.id).join(",");
     director.go(
       playScene(director, "movingDay", draw.deck.map(runItem), draw.bonuses, done, {
         coach: (i) => coachLine(i, draw.deck.length, rush),
         onSkip: dice,
+        setupLine: opts.pack?.setupLine,
+        labels: opts.pack?.actions,
       }),
     );
   };

@@ -52,9 +52,12 @@ test("no numbers show during a run apart from item names", async ({ page }) => {
       t.on = false;
       return t.lines.map((l) => l.text);
     });
-    const names = new Set(loadContent(`${process.cwd()}/packs`).core.movingDay.map((i) => i.name));
+    const content = loadContent(`${process.cwd()}/packs`);
+    const sg = content.packs.singapore;
+    const names = new Set([...content.core.movingDay, ...sg.movingDay].map((i) => i.name));
+    const packText = [sg.setupLine, sg.actions.pack, sg.actions.keep, sg.actions.throw, sg.moments.rush_home];
     for (const line of new Set(lines)) {
-      if (allowed.has(line) || coaching.some((c) => c.includes(line))) continue;
+      if (allowed.has(line) || [...coaching, ...packText].some((c) => c.includes(line))) continue;
       const isName = [...names].some((n) => n === line || n.includes(line));
       expect(isName, `unexpected text on screen: "${line}"`).toBe(true);
     }

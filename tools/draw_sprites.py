@@ -97,6 +97,38 @@ g.px(6, 6, "0"); g.px(10, 6, "0"); g.px(7, 7, "0"); g.px(8, 7, "0")
 g.px(14, 10, "8"); g.px(13, 9, "8"); g.px(13, 11, "8")
 g.outline(); S["teddy"] = g
 
+g = G(16, 16)  # army uniform: folded green camo shirt
+g.rect(1, 4, 14, 10, "3"); g.rect(5, 2, 6, 3, "3")
+g.line(5, 2, 8, 5, "5"); g.line(10, 2, 8, 5, "5")
+for (x, y) in ((3, 6), (11, 7), (6, 10), (12, 11), (2, 11), (9, 8)): g.rect(x, y, 2, 2, "5")
+for (x, y) in ((4, 8), (10, 10), (7, 12), (13, 5)): g.px(x, y, "0")
+g.rect(9, 6, 3, 1, "a")
+g.line(1, 13, 14, 13, "0")
+g.outline(); S["l1_armyuniform"] = g
+
+g = G(16, 16)  # ang bao: two red packets with gold
+for (ox, oy) in ((4, 1), (1, 4)):
+    g.rect(ox, oy, 11, 11, "8"); g.rect(ox, oy, 11, 3, "2")
+    g.ell(ox + 5.5, oy + 6.5, 2.4, 2.4, "a")
+    g.px(ox + 5, oy + 6, "9"); g.px(ox + 6, oy + 7, "9")
+g.outline(); S["l1_angbao"] = g
+
+g = G(16, 16)  # standing fan
+g.ell(8, 5.5, 5.5, 5.5, "6", ring=True)
+g.ell(8, 5.5, 4.5, 4.5, "c")
+g.line(8, 5, 4, 2, "7"); g.line(8, 5, 12, 3, "7"); g.line(8, 5, 8, 10, "7")
+g.ell(8, 5.5, 1.2, 1.2, "5")
+g.rect(7, 11, 2, 3, "5"); g.rect(3, 14, 10, 2, "5"); g.rect(4, 14, 8, 1, "6")
+g.outline(); S["l1_fan"] = g
+
+g = G(16, 16)  # bolster: long pillow lying diagonally
+for k in range(14):
+    g.ell(2 + k * 0.85, 13 - k * 0.8, 2.6, 2.6, "7")
+for k in range(0, 14, 3):
+    g.px(round(2 + k * 0.85), round(13 - k * 0.8), "e")
+g.ell(2, 13, 1.6, 1.6, "c"); g.ell(13.2, 2.6, 1.6, 1.6, "c")
+g.outline(); S["l1_bolster"] = g
+
 
 def judge(her, face):
     g = G(32, 32)
