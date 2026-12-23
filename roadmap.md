@@ -22,11 +22,11 @@ One person can play the tutorial from title to results, and swiping already feel
 
 Two people can play the same Moving Day and see the head-to-head.
 
-- [ ] A link carries the scenario and the first player's result
-- [ ] The second player cannot see that result until they finish
-- [ ] The head-to-head shows the couple gap, both sets of scores, and tonight's arguments one flip at a time
-- [ ] The second player can send a link back
-- [ ] A typed 7-character code works, and a mistyped one gives a helpful message
+- [x] A link carries the scenario and the first player's result
+- [x] The second player cannot see that result until they finish
+- [x] The head-to-head shows the couple gap, both sets of scores, and tonight's arguments one flip at a time
+- [x] The second player can send a link back
+- [x] A typed 7-character code works, and a mistyped one gives a helpful message
 
 **Owner looks at:** play it with a partner. Did you argue about at least one item?
 
