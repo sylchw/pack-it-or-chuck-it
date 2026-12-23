@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { hasPicture } from "../src/art/draw";
-import { SPRITES } from "../src/art/sprites";
+import { SPRITES } from "../src/art/draw";
 
 describe("sprites", () => {
   it("are 16×16 items or 32×32 judges using palette indexes", () => {
