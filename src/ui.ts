@@ -39,7 +39,7 @@ export function actionButtonAt(x: number, y: number): Action | null {
 }
 
 export function drawToast(ctx: CanvasRenderingContext2D, text: string): void {
-  const lines = wrap(text, 164).slice(0, 2);
+  const lines = wrap(text, 164).slice(0, 3);
   const w = Math.min(176, Math.max(...lines.map(textWidth)) + 12);
   const r: Rect = { x: Math.floor((180 - w) / 2), y: 250 - (lines.length - 1) * 10, w, h: 8 + lines.length * 10 };
   ctx.fillStyle = PALETTE[0];
