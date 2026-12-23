@@ -1,7 +1,7 @@
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import type { Plugin } from "vite";
-import { loadContent } from "./load";
+import { loadContent } from "./load.ts";
 
 const ID = "virtual:content";
 const RESOLVED = `\0${ID}`;

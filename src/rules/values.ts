@@ -1,4 +1,4 @@
-import type { TripItem, TripTag } from "../content/types";
+import type { TripItem, TripTag } from "../content/types.ts";
 
 export type Group = "home" | "both" | "hers" | "his" | "want";
 

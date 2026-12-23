@@ -2,6 +2,7 @@ import content from "virtual:content";
 import { GAME_NAME } from "./game";
 import { PALETTE } from "./palette";
 import { createStage, toStage } from "./stage";
+import { runControlsDemo } from "./controlsDemo";
 import { drawFontSheet } from "./fontSheet";
 import { drawTestPattern } from "./testPattern";
 
@@ -17,6 +18,8 @@ if (params.has("pattern")) {
   drawTestPattern(stage.ctx);
 } else if (params.has("font")) {
   drawFontSheet(stage.ctx);
+} else if (params.has("controls")) {
+  runControlsDemo(stage);
 } else {
   stage.ctx.fillStyle = PALETTE[1];
   stage.ctx.fillRect(0, 0, 180, 320);

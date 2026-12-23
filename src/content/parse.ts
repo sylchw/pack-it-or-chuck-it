@@ -1,5 +1,5 @@
-import { DEAL_GROUPS, MOMENT_IDS, MOVING_DAY_GROUPS, NAME_MAX, PACK_IDS, TEXT_MAX, VERDICT_RULES } from "./limits";
-import { groupOf, lengthTags, tripValues } from "../rules/values";
+import { DEAL_GROUPS, MOMENT_IDS, MOVING_DAY_GROUPS, NAME_MAX, PACK_IDS, TEXT_MAX, VERDICT_RULES } from "./limits.ts";
+import { groupOf, lengthTags, tripValues } from "../rules/values.ts";
 import type {
   Bonus,
   BonusEffect,
@@ -17,7 +17,7 @@ import type {
   TripItem,
   TripTag,
   VerdictRule,
-} from "./types";
+} from "./types.ts";
 
 export class ContentError extends Error {
   constructor(public problems: string[]) {

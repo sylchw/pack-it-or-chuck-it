@@ -26,7 +26,7 @@ Set this to `singapore`, `aussie` or `aussie_asian`. Everything before task 1.13
 - [x] **1.4 Content loader.** Read the tables in `packs/*.md` during the build and check them against `game_design.md` section 11. *Done when:* all four files load, and a deliberately broken copy fails with a message naming the item.
 - [x] **1.5 Scoring.** Both judges, all four rows of the scoring table, the gap, "pack like" percentage and verdict rules. *Done when:* tests cover both worked examples and every verdict rule.
 - [x] **1.6 Seeded shuffle.** mulberry32 and the Moving Day draw order. *Done when:* a test shows the same seed gives the same order, and different seeds do not.
-- [ ] **1.7 Swipe controls.** Swipe, mouse drag, arrow keys and three buttons, with the 250 ms guard. *Done when:* each method can perform PACK, KEEP and THROW.
+- [x] **1.7 Swipe controls.** Swipe, mouse drag, arrow keys and three buttons, with the 250 ms guard. *Done when:* each method can perform PACK, KEEP and THROW.
 - [ ] **1.8 First pictures.** The 8 shared Moving Day items, both judges with three faces, and a sprite sheet page at `/?sheet`. *Done when:* the sheet shows every picture with its id, and missing ones show a clear placeholder.
 - [ ] **1.9 Round loop.** One item at a time, countdown, time-out counts as KEEP, then on to results. *Done when:* a run completes with a mix of swipes and time-outs.
 - [ ] **1.10 Swipe feedback.** The item flies off, a different sound for each action, judges' faces react, and a short buzz where phones allow it. Includes a mute button. *Done when:* it all starts within 100 ms of a swipe, and no numbers show during a run.
@@ -111,6 +111,7 @@ Suggested changes to rules, numbers or items, for the owner to accept or reject.
 
 Newest first: date, task, what changed.
 
+- 2026-12-23, 1.7: Pointer swipes (touch and mouse), arrow keys and three labelled buttons, with a 250 ms guard; Playwright performs PACK, KEEP and THROW with each method at `/?controls`, including real touch events.
 - 2026-12-23, 1.6: mulberry32 (matches the published seed-1 value), Fisher-Yates shuffle, Moving Day draw (shuffle then forgive bonuses); same seed same order, 50 seeds give 50 orders.
 - 2026-12-23, 1.5: Scoring for both judges (normal and `home` rows), gold doubling, +5/+10 extras, gap, pack-like %, verdict rules and most-argued ranking; tests cover both worked examples and every verdict rule.
 - 2026-12-23, 1.4: Build reads packs/*.md through a Vite plugin (`virtual:content`) and checks values, kg, lengths, ids, tags, effects, moments, verdicts, Moving Day groups and dealable groups per destination; broken copies fail naming file and item.

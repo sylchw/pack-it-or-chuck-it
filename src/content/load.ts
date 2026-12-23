@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { parseContent } from "./parse";
+import { parseContent } from "./parse.ts";
 import type { Content } from "./types";
 
 /** Reads packs/*.md from a directory. Build and test time only. */
