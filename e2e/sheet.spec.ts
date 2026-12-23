@@ -15,4 +15,6 @@ test("sprite sheet shows every picture, placeholders for missing ones", async ({
   await stage.click();
   await expect(stage).toHaveAttribute("data-page", "1");
   await stage.screenshot({ path: "playtest/sheet-2.png" });
+  await stage.click();
+  await stage.screenshot({ path: "playtest/sheet-3.png" });
 });

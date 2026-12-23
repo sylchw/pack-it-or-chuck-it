@@ -79,3 +79,26 @@ describe("content loader", () => {
   });
 
 });
+
+describe("active pack", () => {
+  it("is read from tasks.md", async () => {
+    const { readActivePack } = await import("../src/content/plugin");
+    expect(readActivePack(join(__dirname, "..", "tasks.md"))).toBe("singapore");
+    const dir = mkdtempSync(join(tmpdir(), "tasks-"));
+    writeFileSync(join(dir, "tasks.md"), "```\nACTIVE_PACK: bogus\n```\n");
+    expect(() => readActivePack(join(dir, "tasks.md"))).toThrow(/bogus/);
+    writeFileSync(join(dir, "tasks.md"), "```\nACTIVE_PACK:\n```\n");
+    expect(readActivePack(join(dir, "tasks.md"))).toBeNull();
+  });
+});
+
+describe("Singapore Moving Day", () => {
+  it("deals 12 items, all with pictures", async () => {
+    const { drawMovingDay } = await import("../src/rules/movingDay");
+    const { hasPicture } = await import("../src/art/draw");
+    const content = loadContent(PACKS);
+    const d = drawMovingDay(5, content.core, content.packs.singapore);
+    expect(d.deck).toHaveLength(12);
+    for (const i of d.deck) expect(hasPicture(i.id), i.id).toBe(true);
+  });
+});

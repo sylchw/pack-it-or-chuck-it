@@ -1,7 +1,7 @@
 import { buzz, isMuted, playAction, setMuted } from "../audio";
 import { drawSprite } from "../art/draw";
 import type { Bonus, MovingDayItem } from "../content/types";
-import { drawText, drawWrapped, LINE_H, textWidth } from "../font";
+import { drawText, drawWrapped, LINE_H, textWidth, wrap } from "../font";
 import { ActionGate } from "../input";
 import { PALETTE } from "../palette";
 import { REACTION_MS } from "../rules/constants";
@@ -53,6 +53,10 @@ export interface PlayOptions {
   /** Hint shown under the timer for the item at an index. */
   coach?: (index: number) => string;
   onSkip?: () => void;
+  /** Shown above the item for the first three items. */
+  setupLine?: string;
+  /** What each action means in this pack, shown above the buttons. */
+  labels?: { pack: string; keep: string; throw: string };
 }
 
 export const SKIP: Rect = { x: 144, y: 38, w: 34, h: 13 };
@@ -134,9 +138,10 @@ export function playScene(
       const f = faces && now < faces.until ? faces : null;
       drawSprite(ctx, `judge_him_${f?.him ?? "pleased"}`, 2, 2);
       drawSprite(ctx, `judge_her_${f?.her ?? "pleased"}`, 146, 2);
+      const step = Math.min(9, Math.floor(100 / items.length));
       for (let i = 0; i < items.length; i++) {
         ctx.fillStyle = i < round.index ? PALETTE[6] : i === round.index ? PALETTE[10] : PALETTE[5];
-        ctx.fillRect(40 + i * 9, 14, 6, 6);
+        ctx.fillRect(40 + i * step, 14, step - 2, 6);
       }
       const muteLabel = isMuted() ? "MUTED" : "SOUND";
       drawText(ctx, muteLabel, MUTE.x + Math.floor((MUTE.w - textWidth(muteLabel)) / 2), MUTE.y + 2, PALETTE[6]);
@@ -166,6 +171,20 @@ export function playScene(
           const to = FLY_TO[flying.action];
           const e = t * t;
           drawSprite(ctx, flying.id, Math.round(flying.x + to.dx * e), Math.round(flying.y + to.dy * e - 30 * Math.sin(t * Math.PI) * (flying.action === "KEEP" ? 0 : 1)), 4);
+        }
+      }
+      if (opts.setupLine && round.index < 3) drawWrapped(ctx, opts.setupLine, 6, 56, 168, PALETTE[6], "center");
+      if (opts.labels) {
+        const cols: [string, number][] = [
+          [opts.labels.throw, 4],
+          [opts.labels.keep, 62],
+          [opts.labels.pack, 120],
+        ];
+        for (const [label, x] of cols) {
+          const lines = wrap(label, 56);
+          lines.forEach((ln, i) =>
+            drawText(ctx, ln, x + Math.floor((56 - textWidth(ln)) / 2), 290 - (lines.length - i) * 9, PALETTE[6]),
+          );
         }
       }
       drawActionButtons(ctx);
