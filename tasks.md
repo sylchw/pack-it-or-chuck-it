@@ -24,7 +24,7 @@ Set this to `singapore`, `aussie` or `aussie_asian`. Everything before task 1.13
 - [x] **1.2 Pixel stage.** The 180×320 canvas, scaled by whole device pixels and centred, with touch and mouse positions converted to stage positions. *Done when:* a test pattern is sharp at 360, 390 and 1440 wide.
 - [x] **1.3 Pixel font.** 5×7 letters, digits and punctuation, with wrapping. *Done when:* the longest name and line in `packs/` fit on the stage.
 - [x] **1.4 Content loader.** Read the tables in `packs/*.md` during the build and check them against `game_design.md` section 11. *Done when:* all four files load, and a deliberately broken copy fails with a message naming the item.
-- [ ] **1.5 Scoring.** Both judges, all four rows of the scoring table, the gap, "pack like" percentage and verdict rules. *Done when:* tests cover both worked examples and every verdict rule.
+- [x] **1.5 Scoring.** Both judges, all four rows of the scoring table, the gap, "pack like" percentage and verdict rules. *Done when:* tests cover both worked examples and every verdict rule.
 - [ ] **1.6 Seeded shuffle.** mulberry32 and the Moving Day draw order. *Done when:* a test shows the same seed gives the same order, and different seeds do not.
 - [ ] **1.7 Swipe controls.** Swipe, mouse drag, arrow keys and three buttons, with the 250 ms guard. *Done when:* each method can perform PACK, KEEP and THROW.
 - [ ] **1.8 First pictures.** The 8 shared Moving Day items, both judges with three faces, and a sprite sheet page at `/?sheet`. *Done when:* the sheet shows every picture with its id, and missing ones show a clear placeholder.
@@ -111,6 +111,7 @@ Suggested changes to rules, numbers or items, for the owner to accept or reject.
 
 Newest first: date, task, what changed.
 
+- 2026-12-23, 1.5: Scoring for both judges (normal and `home` rows), gold doubling, +5/+10 extras, gap, pack-like %, verdict rules and most-argued ranking; tests cover both worked examples and every verdict rule.
 - 2026-12-23, 1.4: Build reads packs/*.md through a Vite plugin (`virtual:content`) and checks values, kg, lengths, ids, tags, effects, moments, verdicts, Moving Day groups and dealable groups per destination; broken copies fail naming file and item.
 - 2026-12-23, 1.3: 5×7 font for printable ASCII plus ×, word wrap; tests check every pack name fits one line and every line fits three lines within 168 px; sheet at `/?font`.
 - 2026-12-23, 1.2: 180×320 stage scaled by whole device pixels and centred, pointer-to-stage mapping; Playwright checks every pixel of a test pattern at 360@3x, 390@3x and 1440@1x/2x.
