@@ -29,7 +29,7 @@ Set this to `singapore`, `aussie` or `aussie_asian`. Everything before task 1.13
 - [x] **1.7 Swipe controls.** Swipe, mouse drag, arrow keys and three buttons, with the 250 ms guard. *Done when:* each method can perform PACK, KEEP and THROW.
 - [x] **1.8 First pictures.** The 8 shared Moving Day items, both judges with three faces, and a sprite sheet page at `/?sheet`. *Done when:* the sheet shows every picture with its id, and missing ones show a clear placeholder.
 - [x] **1.9 Round loop.** One item at a time, countdown, time-out counts as KEEP, then on to results. *Done when:* a run completes with a mix of swipes and time-outs.
-- [ ] **1.10 Swipe feedback.** The item flies off, a different sound for each action, judges' faces react, and a short buzz where phones allow it. Includes a mute button. *Done when:* it all starts within 100 ms of a swipe, and no numbers show during a run.
+- [x] **1.10 Swipe feedback.** The item flies off, a different sound for each action, judges' faces react, and a short buzz where phones allow it. Includes a mute button. *Done when:* it all starts within 100 ms of a swipe, and no numbers show during a run.
 - [ ] **1.11 Results screen.** The full screen in `game_design.md` section 8, without the animated reveal or stamps. *Done when:* the gap is the biggest text, and nothing is cut off at 360px wide.
 - [ ] **1.12 Title, player pick and tutorial.** The name, player buttons, and the coaching in `game_design.md` section 1, with no timer on the first 3 items. *Done when:* a new player reaches the first item in three taps or fewer, and any swipe is accepted during coaching.
 - [ ] **1.13 Chosen pack's Moving Day.** The 4 pack items with pictures, plus its setup line, action labels, moments and verdict titles. *Needs:* `ACTIVE_PACK`. *Done when:* the deck has 12 items.
@@ -111,6 +111,7 @@ Suggested changes to rules, numbers or items, for the owner to accept or reject.
 
 Newest first: date, task, what changed.
 
+- 2026-12-23, 1.10: Item flies off by action, Web Audio thud/clunk/splash, judges' faces react for 400 ms, 15 ms buzz, mute button saved on the device; Playwright measures feedback under 100 ms and confirms only item names and labels are drawn during a run.
 - 2026-12-23, 1.9: Round engine and play scene: one item at a time, timer bar (none for the first 3 Moving Day items, 2.5 s rush), time-outs count as KEEP, then a placeholder results screen; Playwright run with 6 swipes and 2 time-outs reaches results.
 - 2026-12-23, 1.8: 16×16 grids for the 8 shared Moving Day items, 32×32 HIM and HER judges with pleased, shocked and disgusted faces (drawn by `tools/draw_sprites.py`); `/?sheet` pages every picture with its id and a magenta check placeholder for missing ones.
 - 2026-12-23, 1.7: Pointer swipes (touch and mouse), arrow keys and three labelled buttons, with a 250 ms guard; Playwright performs PACK, KEEP and THROW with each method at `/?controls`, including real touch events.

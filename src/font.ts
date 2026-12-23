@@ -160,7 +160,11 @@ export function wrap(text: string, maxWidth: number): string[] {
   return lines;
 }
 
+/** When set, every drawn string is recorded. Used by tests to check what is on screen. */
+export const textLog: { on: boolean; lines: string[] } = { on: false, lines: [] };
+
 export function drawText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, colour: string): void {
+  if (textLog.on) textLog.lines.push(text);
   ctx.fillStyle = colour;
   let cx = x;
   for (const ch of text) {

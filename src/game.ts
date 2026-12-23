@@ -1,5 +1,7 @@
 import content from "virtual:content";
 import type { MovingDayItem, Pack } from "./content/types";
+import { lastSound, soundsPlayed, unlockAudio } from "./audio";
+import { textLog } from "./font";
 import { attachInput, type InputEvent } from "./input";
 import { drawMovingDay } from "./rules/movingDay";
 import { playScene, type RunItem, type RunResult } from "./scenes/play";
@@ -19,13 +21,19 @@ export function newSeed(): number {
 
 export function startGame(stage: Stage, opts: { seed?: number; pack?: Pack } = {}): void {
   let scene: Scene;
-  const input = attachInput(stage.canvas, stage.layout, (e: InputEvent) => scene.input?.(e, performance.now()));
+  const input = attachInput(stage.canvas, stage.layout, (e: InputEvent) => {
+    unlockAudio();
+    scene.input?.(e, performance.now());
+    stage.canvas.dataset.sounds = String(soundsPlayed());
+    stage.canvas.dataset.lastSound = lastSound();
+  });
   const director: Director = {
     go(s) {
       scene = s;
       stage.canvas.dataset.scene = s.name;
     },
     drag: () => input.drag(),
+    report: (k, v) => (stage.canvas.dataset[k] = v),
   };
 
   const movingDay = (seed: number) => {
@@ -39,6 +47,7 @@ export function startGame(stage: Stage, opts: { seed?: number; pack?: Pack } = {
     director.go(resultsScene(r, () => movingDay(newSeed())));
   };
 
+  (window as unknown as { __textLog: typeof textLog }).__textLog = textLog;
   movingDay(opts.seed ?? newSeed());
   const frame = (now: number) => {
     scene.update?.(now);

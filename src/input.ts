@@ -3,7 +3,7 @@ import type { Action } from "./rules/scoring";
 import { type Layout, toStage } from "./stage";
 
 export type InputEvent =
-  | { type: "action"; action: Action; via: "swipe" | "key" | "button" }
+  | { type: "action"; action: Action; via: "swipe" | "key" | "button"; drag?: Drag }
   | { type: "tap"; x: number; y: number };
 
 /** Minimum swipe distance in stage pixels. */
@@ -83,7 +83,7 @@ export function attachInput(
     start = null;
     current = null;
     const action = classifySwipe(dx, dy);
-    if (action) emit({ type: "action", action, via: "swipe" });
+    if (action) emit({ type: "action", action, via: "swipe", drag: { dx, dy } });
     else if (Math.hypot(dx, dy) < SWIPE_MIN) {
       const t = toStage(s.cx, s.cy, layout());
       if (t) emit({ type: "tap", x: t.x, y: t.y });
