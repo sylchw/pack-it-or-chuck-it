@@ -21,3 +21,18 @@ describe("sprites", () => {
       for (const f of ["pleased", "shocked", "disgusted"]) expect(hasPicture(`judge_${w}_${f}`)).toBe(true);
   });
 });
+
+describe("pack pictures", () => {
+  it("every Singapore trip item and Moving Day item has a picture", async () => {
+    const { loadContent } = await import("../src/content/load");
+    const sg = loadContent(`${__dirname}/../packs`).packs.singapore;
+    const missing = [...sg.items, ...sg.movingDay].map((i) => i.id).filter((id) => !hasPicture(id));
+    expect(missing).toEqual([]);
+  });
+
+  it("core items 21 onward have pictures (task 3.9)", async () => {
+    const { loadContent } = await import("../src/content/load");
+    const core = loadContent(`${__dirname}/../packs`).core.tripItems.slice(20);
+    expect(core.map((i) => i.id).filter((id) => !hasPicture(id))).toEqual([]);
+  });
+});

@@ -55,8 +55,8 @@ Set this to `singapore`, `aussie` or `aussie_asian`. Everything before task 1.13
 - [ ] **3.6 The scale.** The climb, the wobble, and the `clear`, `over` and `perfect` results. *Done when:* it takes 5 seconds or less, and tests cover exactly on, just under and just over the limit.
 - [ ] **3.7 Airport floor.** The 10-second round. Weights stay hidden until an item is dumped, and staff remove items if time runs out. *Done when:* dumped items score as THROW and the shared code reproduces them.
 - [ ] **3.8 Core pictures, part 1.** The first 20 items in `packs/core_items.md`. *Done when:* none show placeholders.
-- [ ] **3.9 Core pictures, part 2.** The rest of the core items. *Done when:* none show placeholders.
-- [ ] **3.10 Chosen pack's pictures.** *Needs:* `ACTIVE_PACK`. *Done when:* the pack has no placeholders.
+- [x] **3.9 Core pictures, part 2.** The rest of the core items. *Done when:* none show placeholders.
+- [x] **3.10 Chosen pack's pictures.** *Needs:* `ACTIVE_PACK`. *Done when:* the pack has no placeholders.
 - [ ] **3.11 Dice playthrough.** An automated run through roll, scale, floor, results and head-to-head. *Done when:* it passes in Chromium and WebKit with identical deals, and the Phase 3 exit checks are ticked.
 
 ## Phase 4: Rushes and rewards
@@ -110,6 +110,9 @@ Suggested changes to rules, numbers or items, for the owner to accept or reject.
 ## Log
 
 Newest first: date, task, what changed.
+
+- 2026-12-23, 3.10: Pictures for the 15 Singapore trip items (sub-agent branch `art/3.10-singapore`, squash-merged); a test confirms every Singapore trip and Moving Day item has one. Weakest: umbrella, golf, noodles, masks.
+- 2026-12-23, 3.9: Pictures for core items 21 to 42 that had none (sub-agent branch `art/3.9-core-2`, squash-merged); a test confirms none show placeholders. Weakest: iron, holeyundies, houseplant, same_shorts, speaker.
 
 - 2026-12-23, 3.3: Balance test with 80% judge-following players, no cards, floor dumps by lowest value per kg, 4,000 runs per pack. Average gaps: 7 kg 57 to 61, 20/30 kg 66 to 70, lowest destination 61 (aussie_asian Bali), Moving Day 83 to 85. All three packs meet the "no cards" and Moving Day rows.
 
