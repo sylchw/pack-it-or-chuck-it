@@ -26,3 +26,15 @@ export async function playTrip(page: Page, key: (i: number) => string) {
   }
   return stage;
 }
+
+/** Taps on the scale count only after its guard, then the first tap jumps to the verdict and the next continues. */
+export async function skipScale(page: Page) {
+  const stage = page.locator("#stage");
+  await expect(stage).toHaveAttribute("data-scene", "scale");
+  await page.waitForTimeout(850);
+  await tap(page, 90, 200);
+  await expect(stage).toHaveAttribute("data-scale-phase", "verdict", { timeout: 6000 });
+  await tap(page, 90, 200);
+  await expect(stage).not.toHaveAttribute("data-scene", "scale");
+  if ((await stage.getAttribute("data-scene")) === "floor") await page.waitForTimeout(300);
+}

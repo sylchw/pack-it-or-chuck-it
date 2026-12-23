@@ -23,7 +23,7 @@ async function trip(page: Page, gapMs: number, name: string) {
   }
   await expect(stage).toHaveAttribute("data-scene", "scale", { timeout: 10000 });
   await expect(stage).toHaveAttribute("data-scale-phase", "verdict", { timeout: 6000 });
-  await page.waitForTimeout(600);
+  await page.waitForTimeout(900);
   await stage.screenshot({ path: `playtest/phase4-${name}-scale.png` });
   await tap(page, 90, 200);
   if ((await stage.getAttribute("data-scene")) === "floor")

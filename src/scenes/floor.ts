@@ -27,6 +27,8 @@ const CELL_W = 42;
 const CELL_H = 38;
 const GRID_X = 6;
 const GRID_Y = 62;
+/** A dump cannot be undone, so stray taps from the scale are ignored. */
+export const FLOOR_TAP_GUARD_MS = 250;
 
 export function floorCell(slot: number): Rect {
   return { x: GRID_X + (slot % COLS) * CELL_W, y: GRID_Y + Math.floor(slot / COLS) * CELL_H, w: CELL_W - 2, h: CELL_H - 2 };
@@ -74,6 +76,7 @@ export function floorScene(
     },
     input(e, now) {
       if (e.type !== "tap" || endAt !== null) return;
+      if (at === null || now - at < FLOOR_TAP_GUARD_MS) return;
       items.forEach((it, slot) => {
         if (dumped.includes(it.index) || !inside(floorCell(slot), e.x, e.y)) return;
         dumped.push(it.index);

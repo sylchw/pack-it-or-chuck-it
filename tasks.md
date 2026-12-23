@@ -86,7 +86,7 @@ Set this to `singapore`, `aussie` or `aussie_asian`. Everything before task 1.13
 
 From a phone-sized playtest (375×812) on 2026-12-24. Do these in order, before going back to the owner tasks. None of them changes a score, a weight or a deal, so old codes must still open.
 
-- [ ] **5.12 Fast swipes must not skip the scale.** `src/scenes/scale.ts` accepts every tap and swipe, so leftover rush swipes jump to the end and then dismiss it. On the scale, ignore swipes and arrow keys completely, and ignore taps for the first 0.8 s. On the airport floor, ignore taps for the first 250 ms, because a dump cannot be undone. *Done when:* a Playwright run that keeps swiping every 150 ms after the last item still shows the settled weight and the verdict line, a later tap still skips, and keyboard-only play still works.
+- [x] **5.12 Fast swipes must not skip the scale.** `src/scenes/scale.ts` accepts every tap and swipe, so leftover rush swipes jump to the end and then dismiss it. On the scale, ignore swipes and arrow keys completely, and ignore taps for the first 0.8 s. On the airport floor, ignore taps for the first 250 ms, because a dump cannot be undone. *Done when:* a Playwright run that keeps swiping every 150 ms after the last item still shows the settled weight and the verdict line, a later tap still skips, and keyboard-only play still works.
 - [ ] **5.13 A way back to the title.** Add a small Home button to the results and head-to-head screens. **Roll again** and **Send to partner** stay the main buttons. *Done when:* Passport and Today's trip can be reached after a round without reloading, by touch, mouse and keyboard, and nothing is cut off at 360 px wide.
 - [ ] **5.14 Text that spills over.** The rush banner's second line runs onto the item (`src/scenes/play.ts`, the 27 px band), and long stamp names leave their passport boxes (`src/scenes/passport.ts`). *Done when:* a test measures every rush line and every stamp name in all three packs and they fit inside their boxes.
 - [ ] **5.15 A joke on every swipe.** Only 3 of a trip's 20 jokes are ever seen. After each swipe, show that item's line beside the judge who says it. Keep it up until the next swipe or for 1.5 s, whichever comes first. *Done when:* a Playwright trip sees a line after every swipe, the next item is never delayed or covered, no score or weight appears, and time-outs show a line too.
@@ -136,6 +136,8 @@ From the beta test on 2026-12-24. "Simulated" means the section 12 players on th
 ## Log
 
 Newest first: date, task, what changed.
+
+- 2026-12-24, 5.12: The scale now ignores swipes and arrow keys and ignores taps for its first 0.8 s; the airport floor ignores taps for its first 250 ms. A Playwright run that keeps swiping every 150 ms after the last item still shows the settled weight and the OVER/UNDER verdict, a tap after 0.8 s still skips to the verdict, and the keyboard-only run still passes (Enter after 0.8 s). Older tests that tapped the scale at once now use a shared `skipScale` helper.
 
 - 2026-12-24, beta test: At the owner's request, added tasks 5.12 to 5.22 and proposals P1 to P5 from a phone-sized playtest. No game code changed.
 

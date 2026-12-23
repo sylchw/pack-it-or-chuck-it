@@ -9,6 +9,8 @@ export const CLIMB_MS = 2200;
 export const WOBBLE_MS = 500;
 export const CARD_MS = 450;
 export const VERDICT_MS = 700;
+/** Leftover swipes from the rush must not skip the weigh-in. */
+export const SCALE_TAP_GUARD_MS = 800;
 
 export function scaleDuration(w: WeighIn): number {
   return CLIMB_MS + WOBBLE_MS + w.plays.length * CARD_MS + VERDICT_MS;
@@ -56,8 +58,8 @@ export function scaleScene(
   return {
     name: "scale",
     input(e, now) {
-      if (e.type !== "tap" && e.type !== "action") return;
-      if (at === null) return;
+      if (e.type !== "tap") return;
+      if (at === null || now - at < SCALE_TAP_GUARD_MS) return;
       if (now - at < total) at = now - total;
       else if (!finished) {
         finished = true;

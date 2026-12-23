@@ -43,8 +43,11 @@ test("the whole game can be played with the keyboard only", async ({ page }) => 
     await page.keyboard.press(keys[(i + 1) % 3]);
   }
   await expect(stage).toHaveAttribute("data-scene", "scale");
+  await page.waitForTimeout(850);
   await press(page, "Enter");
+  await expect(stage).toHaveAttribute("data-scale-phase", "verdict");
   await press(page, "Enter");
+  await page.waitForTimeout(300);
   for (let i = 0; i < 20 && (await stage.getAttribute("data-scene")) === "floor"; i++) {
     await press(page, "Tab");
     await press(page, "Enter");

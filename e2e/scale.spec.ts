@@ -22,7 +22,7 @@ test("a tap jumps the scale to the end", async ({ page }) => {
   test.setTimeout(60000);
   const stage = await playTrip(page, () => "ArrowRight");
   await expect(stage).toHaveAttribute("data-scene", "scale");
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(850);
   await tap(page, 90, 200);
   await expect(stage).toHaveAttribute("data-scale-phase", "verdict", { timeout: 500 });
   await stage.screenshot({ path: "playtest/scale-all-packed.png" });

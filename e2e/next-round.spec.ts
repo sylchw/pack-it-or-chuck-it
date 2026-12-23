@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { H, playTrip, tap, W } from "./helpers";
+import { H, playTrip, tap, W, skipScale } from "./helpers";
 import { floorCell } from "../src/scenes/floor";
 
 test.use({ viewport: { width: W, height: H } });
@@ -8,9 +8,7 @@ test("the first item of the next round appears within 5 s of tapping Roll again"
   test.setTimeout(60000);
   const stage = await playTrip(page, (i) => (i % 3 ? "ArrowLeft" : "ArrowRight"));
   await expect(stage).toHaveAttribute("data-scene", "scale");
-  await tap(page, 90, 200);
-  await page.waitForTimeout(100);
-  await tap(page, 90, 200);
+  await skipScale(page);
   if ((await stage.getAttribute("data-scene")) === "floor")
     for (let slot = 0; slot < 20 && (await stage.getAttribute("data-scene")) === "floor"; slot++) {
       const c = floorCell(slot);

@@ -1,16 +1,14 @@
 import { expect, type Page, test } from "@playwright/test";
 import { decodeResult } from "../src/rules/codes";
 import { floorCell } from "../src/scenes/floor";
-import { H, playTrip, tap, W } from "./helpers";
+import { H, playTrip, tap, W, skipScale } from "./helpers";
 
 test.use({ viewport: { width: W, height: H } });
 
 async function toFloor(page: Page) {
   const stage = await playTrip(page, () => "ArrowRight");
   await expect(stage).toHaveAttribute("data-scene", "scale");
-  await tap(page, 90, 200);
-  await page.waitForTimeout(100);
-  await tap(page, 90, 200);
+  await skipScale(page);
   const [outcome] = (await stage.getAttribute("data-weigh-in"))!.split(",");
   return { stage, outcome };
 }

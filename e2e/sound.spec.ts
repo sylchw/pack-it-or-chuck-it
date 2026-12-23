@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { floorCell } from "../src/scenes/floor";
-import { H, tap, W } from "./helpers";
+import { H, tap, W, skipScale } from "./helpers";
 
 test.use({ viewport: { width: W, height: H } });
 
@@ -19,9 +19,7 @@ test("every moment in a trip has a sound, and music speeds up in the rush", asyn
     await page.keyboard.press("ArrowRight");
   }
   await expect(stage).toHaveAttribute("data-scene", "scale");
-  await tap(page, 90, 200);
-  await page.waitForTimeout(100);
-  await tap(page, 90, 200);
+  await skipScale(page);
   for (let slot = 0; slot < 20 && (await stage.getAttribute("data-scene")) === "floor"; slot++) {
     const c = floorCell(slot);
     await tap(page, c.x + 20, c.y + 18);
