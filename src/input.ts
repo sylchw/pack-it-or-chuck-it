@@ -1,3 +1,4 @@
+import { INPUT_GUARD_MS } from "./rules/constants";
 import type { Action } from "./rules/scoring";
 import { type Layout, toStage } from "./stage";
 
@@ -24,7 +25,7 @@ export const KEY_ACTIONS: Record<string, Action> = {
 /** Ignores actions for the first `guardMs` after each item appears. */
 export class ActionGate {
   private openAt = Number.POSITIVE_INFINITY;
-  constructor(public guardMs = 250) {}
+  constructor(public guardMs = INPUT_GUARD_MS) {}
   open(now: number): void {
     this.openAt = now + this.guardMs;
   }
