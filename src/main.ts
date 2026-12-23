@@ -4,6 +4,7 @@ import { PALETTE } from "./palette";
 import { createStage, toStage } from "./stage";
 import { runControlsDemo } from "./controlsDemo";
 import { drawFontSheet } from "./fontSheet";
+import { runSheet } from "./sheet";
 import { drawTestPattern } from "./testPattern";
 
 document.title = GAME_NAME;
@@ -18,6 +19,8 @@ if (params.has("pattern")) {
   drawTestPattern(stage.ctx);
 } else if (params.has("font")) {
   drawFontSheet(stage.ctx);
+} else if (params.has("sheet")) {
+  runSheet(stage);
 } else if (params.has("controls")) {
   runControlsDemo(stage);
 } else {
