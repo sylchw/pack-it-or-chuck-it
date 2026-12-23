@@ -39,7 +39,7 @@ test("no numbers show during a run apart from item names", async ({ page }) => {
   const allowed = new Set(["← THROW", "KEEP ↓", "PACK →", "SOUND", "MUTED"]);
   for (const key of ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowRight"]) {
     await page.evaluate(() => {
-      const t = (window as unknown as { __textLog: { on: boolean; lines: string[] } }).__textLog;
+      const t = (window as unknown as { __textLog: { on: boolean; lines: { text: string }[] } }).__textLog;
       t.lines = [];
       t.on = true;
     });
@@ -47,9 +47,9 @@ test("no numbers show during a run apart from item names", async ({ page }) => {
     await page.keyboard.press(key);
     await page.waitForTimeout(150);
     const lines = await page.evaluate(() => {
-      const t = (window as unknown as { __textLog: { on: boolean; lines: string[] } }).__textLog;
+      const t = (window as unknown as { __textLog: { on: boolean; lines: { text: string }[] } }).__textLog;
       t.on = false;
-      return t.lines;
+      return t.lines.map((l) => l.text);
     });
     const names = new Set(loadContent(`${process.cwd()}/packs`).core.movingDay.map((i) => i.name));
     for (const line of new Set(lines)) {
@@ -64,10 +64,10 @@ test("mute button toggles and remembers its setting", async ({ page }) => {
   const p = at(90, 31);
   const label = () =>
     page.evaluate(() => {
-      const t = (window as unknown as { __textLog: { on: boolean; lines: string[] } }).__textLog;
+      const t = (window as unknown as { __textLog: { on: boolean; lines: { text: string }[] } }).__textLog;
       t.lines = [];
       t.on = true;
-      return new Promise<string[]>((r) => requestAnimationFrame(() => requestAnimationFrame(() => ((t.on = false), r(t.lines)))));
+      return new Promise<string[]>((r) => requestAnimationFrame(() => requestAnimationFrame(() => ((t.on = false), r(t.lines.map((l) => l.text))))));
     });
   expect(await label()).toContain("SOUND");
   await page.mouse.click(p.x, p.y);

@@ -5,7 +5,7 @@ import { textLog } from "./font";
 import { attachInput, type InputEvent } from "./input";
 import { drawMovingDay } from "./rules/movingDay";
 import { playScene, type RunItem, type RunResult } from "./scenes/play";
-import { resultsScene } from "./scenes/results";
+import { resultsScene, resultsView } from "./scenes/results";
 import type { Director, Scene } from "./scenes/scene";
 import type { Stage } from "./stage";
 
@@ -44,7 +44,12 @@ export function startGame(stage: Stage, opts: { seed?: number; pack?: Pack } = {
   const done = (r: RunResult) => {
     stage.canvas.dataset.actions = r.actions.join(",");
     stage.canvas.dataset.timeouts = String(r.timedOut.filter(Boolean).length);
-    director.go(resultsScene(r, () => movingDay(newSeed())));
+    director.report("gap", String(resultsView(r, opts.pack).gap));
+    director.go(
+      resultsScene(r, opts.pack, (b) => {
+        if (b === "again") movingDay(newSeed());
+      }),
+    );
   };
 
   (window as unknown as { __textLog: typeof textLog }).__textLog = textLog;
