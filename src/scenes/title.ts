@@ -50,8 +50,9 @@ export function titleScene(diceFirst: boolean, player: Player | null, on: (b: Ti
       drawCentered(ctx, "or", 72, PALETTE[7], 2);
       drawCentered(ctx, "CHUCK IT", 92, PALETTE[8], 3);
       const bob = reducedMotion() ? 0 : Math.round(Math.sin(now / 300) * 2);
-      drawSprite(ctx, "judge_him_pleased", 40, 136 + bob);
-      drawSprite(ctx, "judge_her_pleased", 108, 136 - bob);
+      drawSprite(ctx, "passport", 30, 150 + bob, 2);
+      drawSprite(ctx, "golf", 74, 144 - bob, 2);
+      drawSprite(ctx, "skincare", 118, 150 + bob, 2);
       for (const b of buttons) drawButton(ctx, b.rect, b.label, b.fill);
     },
   };

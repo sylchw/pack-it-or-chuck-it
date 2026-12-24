@@ -21,9 +21,6 @@ test("the whole game can be played with the keyboard only", async ({ page }) => 
   await page.waitForTimeout(100);
   await stage.screenshot({ path: "playtest/keyboard-title.png" });
   await press(page, "Enter");
-  await expect(stage).toHaveAttribute("data-scene", "pick");
-  await press(page, "Tab");
-  await press(page, "Enter");
   await expect(stage).toHaveAttribute("data-scene", "play");
   const keys = ["ArrowRight", "ArrowLeft", "ArrowDown"];
   for (let i = 0; i < 12; i++) {

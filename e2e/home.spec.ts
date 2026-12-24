@@ -42,8 +42,6 @@ for (const touch of [true, false]) {
     await tap(90, 310);
     await expect(stage).toHaveAttribute("data-scene", "title");
     await tap(48, 258);
-    await expect(stage).toHaveAttribute("data-scene", "pick");
-    await tap(90, 134);
     await expect(stage).toHaveAttribute("data-scene", "dice");
   });
 }
@@ -62,9 +60,6 @@ test("Home on results by keyboard", async ({ browser }) => {
   await page.keyboard.press("Enter");
   await expect(stage).toHaveAttribute("data-scene", "title");
   for (let i = 0; i < 3; i++) await page.keyboard.press("Tab");
-  await page.keyboard.press("Enter");
-  await expect(stage).toHaveAttribute("data-scene", "pick");
-  await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");
   await expect(stage).toHaveAttribute("data-scene", "dice");
 });

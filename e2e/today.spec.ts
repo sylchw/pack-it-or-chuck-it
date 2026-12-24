@@ -9,8 +9,7 @@ async function phone(browser: Browser, timezoneId: string) {
   await page.goto("/");
   const stage = page.locator("#stage");
   await tap(page, 48, 258);
-  await expect(stage).toHaveAttribute("data-scene", "pick");
-  await tap(page, 90, 134);
+  await expect(stage).toHaveAttribute("data-scene", "hint");
   await tap(page, 90, 200);
   await expect(stage).toHaveAttribute("data-scene", "dice");
   return { page, stage };

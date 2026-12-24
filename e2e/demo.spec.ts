@@ -45,8 +45,8 @@ test("after the three taught swipes, a scoring card waits with no timer until th
         requestAnimationFrame(() => ((t.on = false), r(t.lines.map((x) => x.text))));
       }),
   );
-  expect(lines).toContain("HOW THE JUDGES SCORE");
-  expect(lines.filter((l) => /^HIM[+-] HER[+-]$/.test(l))).toHaveLength(3);
+  expect(lines).toContain("HOW IT WORKS");
+  expect(lines.join(" ")).not.toMatch(/\bHIM\b|\bHER\b|judge/i);
   await stage.screenshot({ path: "playtest/scoring-card.png" });
   await page.keyboard.press("ArrowRight");
   await expect(stage).toHaveAttribute("data-feedback-count", "4");

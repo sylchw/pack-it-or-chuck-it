@@ -7,7 +7,7 @@ import { linkUrl, shareLink } from "./share";
 import { drawFocus, drawToast } from "./ui";
 import { attachInput, type InputEvent } from "./input";
 import { linkHash, parseLink } from "./link";
-import { markMovingDayDone, movingDayDone, type Player, savedPlayer, savePlayer } from "./player";
+import { markMovingDayDone, movingDayDone } from "./player";
 import { type CodedAction, MAX_SEED, encodeResult, encodeScenario, ERROR_TEXT, type Result, type Scenario } from "./rules/codes";
 import { coachLine } from "./rules/coaching";
 import { CONTENT_VERSION } from "./rules/constants";
@@ -25,11 +25,10 @@ import { momentsHeard, playReveal, playScale, playStamp } from "./audio";
 import { diceScene } from "./scenes/dice";
 import type { Action } from "./rules/scoring";
 import { codeScene } from "./scenes/code";
-import { hintScene, LOCKED_TEXT } from "./scenes/hint";
+import { hintScene } from "./scenes/hint";
 import { headToHeadScene } from "./scenes/headToHead";
 import { headToHead } from "./rules/headToHead";
 import { notYetScene } from "./scenes/notYet";
-import { pickScene } from "./scenes/pick";
 import { playScene, type RunItem, type RunResult } from "./scenes/play";
 import { resultsScene, resultsView } from "./scenes/results";
 import type { Director, Scene } from "./scenes/scene";
@@ -84,7 +83,6 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
   };
   let scene: Scene;
   let toast: { text: string; until: number } | null = null;
-  let player: Player | null = savedPlayer();
   let focus = -1;
   const input = attachInput(stage.canvas, stage.layout, (e: InputEvent) => {
     unlockAudio();
@@ -145,19 +143,20 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
     markMovingDayDone();
     if (!opts.pack) return director.go(notYetScene("No pack is chosen yet. Set ACTIVE_PACK in tasks.md.", title, true));
     const run = freshRun("dice", todaySeed(Date.now()));
-    withPlayer(() => (loadSetting("swiped") === "1" ? roll(run) : director.go(hintScene(false, () => roll(run)))));
+    if (loadSetting("swiped") === "1") roll(run);
+    else director.go(hintScene(false, () => roll(run)));
   };
 
   const title = () =>
     director.go(
-      titleScene(movingDayDone(), player, (b) => {
-        if (b === "movingDay") withPlayer(() => start(freshRun("movingDay")));
+      titleScene(movingDayDone(), null, (b) => {
+        if (b === "movingDay") start(freshRun("movingDay"));
         else if (b === "dice") dice();
         else if (b === "code") enterCode();
         else if (b === "today") today();
         else if (b === "passport") {
           if (opts.pack) director.go(passportScene(stampList(content.core, opts.pack), stampMemory(opts.pack.id), title));
-        } else pick(title);
+        }
       }),
     );
 
@@ -180,21 +179,11 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
       ),
     );
 
-  const pick = (then: () => void, notice?: string) =>
-    director.go(
-      pickScene((p) => {
-        player = p;
-        savePlayer(p);
-        then();
-      }, notice),
-    );
-
-  const withPlayer = (then: () => void) => (player ? then() : pick(then));
-
   const dice = () => {
     markMovingDayDone();
     if (!opts.pack) return director.go(notYetScene("No pack is chosen yet. Set ACTIVE_PACK in tasks.md.", title, true));
-    withPlayer(() => (loadSetting("swiped") === "1" ? roll(freshRun("dice")) : director.go(hintScene(false, () => roll(freshRun("dice"))))));
+    if (loadSetting("swiped") === "1") roll(freshRun("dice"));
+    else director.go(hintScene(false, () => roll(freshRun("dice"))));
   };
 
   const roll = (run: Run) => {
@@ -242,9 +231,10 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
   };
 
   const fromLink = (run: Run) => {
-    const locked = run.earlier.length > 0 ? LOCKED_TEXT : undefined;
+    const locked = run.earlier.length > 0;
     const go = () => start(run);
-    pick(() => (loadSetting("swiped") === "1" ? go() : director.go(hintScene(!!locked, go))), locked);
+    if (loadSetting("swiped") === "1" && !locked) go();
+    else director.go(hintScene(locked, go));
   };
 
   const weigh = (run: Run, deal: Deal, r: RunResult) => {
@@ -280,7 +270,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
     const dumped = new Set(extra.dumped ?? []);
     const r: RunResult = { ...played, actions: played.actions.map((a, i) => (dumped.has(i) ? "THROW" : a)) };
     const mine: Result = {
-      player: player ?? "judge",
+      player: "judge",
       actions: played.actions.map((a, i) => (dumped.has(i) ? 3 : CODED[a])),
       bonuses: r.cards,
     };

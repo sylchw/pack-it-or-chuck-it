@@ -55,9 +55,6 @@ for (const s of sizes) {
       await expect(stage).toHaveAttribute("data-scene", "title");
       await shot("1-title");
       await tap(90, 208);
-      await expect(stage).toHaveAttribute("data-scene", "pick");
-      await shot("2-pick");
-      await tap(90, 134);
       await expect(stage).toHaveAttribute("data-scene", "play");
       await shot("3-first-item");
 
