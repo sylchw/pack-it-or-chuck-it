@@ -21,5 +21,5 @@ else if (params.has("controls")) runControlsDemo(stage);
 else {
   const seed = params.get("seed");
   const pack = activePack ? content.packs[activePack] : undefined;
-  startGame(stage, { pack, hash: location.hash, seed: seed === null ? undefined : Number(seed) & 0xffffff });
+  startGame(stage, { pack, hash: location.hash, seed: seed === null ? undefined : Number(seed) & 0x7fffff });
 }

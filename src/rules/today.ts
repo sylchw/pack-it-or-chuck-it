@@ -8,7 +8,7 @@ export function singaporeDate(nowMs: number): number {
   return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
 }
 
-/** The first 24 bits of the first mulberry32 output, seeded with the date number. */
+/** The first 23 bits of the first mulberry32 output, seeded with the date number. */
 export function todaySeed(nowMs: number): number {
-  return Math.floor(mulberry32(singaporeDate(nowMs))() * 0x1000000);
+  return Math.floor(mulberry32(singaporeDate(nowMs))() * 0x800000);
 }

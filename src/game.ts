@@ -8,7 +8,7 @@ import { drawFocus, drawToast } from "./ui";
 import { attachInput, type InputEvent } from "./input";
 import { linkHash, parseLink } from "./link";
 import { markMovingDayDone, movingDayDone, type Player, savedPlayer, savePlayer } from "./player";
-import { type CodedAction, encodeResult, encodeScenario, ERROR_TEXT, type Result, type Scenario } from "./rules/codes";
+import { type CodedAction, MAX_SEED, encodeResult, encodeScenario, ERROR_TEXT, type Result, type Scenario } from "./rules/codes";
 import { coachLine } from "./rules/coaching";
 import { CONTENT_VERSION } from "./rules/constants";
 import { drawMovingDay } from "./rules/movingDay";
@@ -49,7 +49,7 @@ export function tripLine(d: Deal): string {
 }
 
 export function newSeed(): number {
-  return crypto.getRandomValues(new Uint32Array(1))[0] & 0xffffff;
+  return crypto.getRandomValues(new Uint32Array(1))[0] & MAX_SEED;
 }
 
 const CODED: Record<Action, CodedAction> = { PACK: 0, KEEP: 1, THROW: 2 };

@@ -26,11 +26,11 @@ function scoreFrom(sc: Scenario, actions: CodedAction[]) {
 
 describe("scenario code", () => {
   it("is 7 characters of Crockford base32", () => {
-    const c = encodeScenario({ version: CONTENT_VERSION, pack: "singapore", level: "movingDay", seed: 0xabcdef });
+    const c = encodeScenario({ version: CONTENT_VERSION, pack: "singapore", level: "movingDay", seed: 0x2bcdef });
     expect(c).toMatch(/^[0-9A-HJKMNP-TV-Z]{7}$/);
     expect(decodeScenario(c)).toEqual({
       ok: true,
-      scenario: { version: CONTENT_VERSION, pack: "singapore", level: "movingDay", seed: 0xabcdef },
+      scenario: { version: CONTENT_VERSION, pack: "singapore", level: "movingDay", seed: 0x2bcdef },
     });
   });
 
@@ -57,7 +57,7 @@ describe("scenario code", () => {
     let caught = 0;
     let total = 0;
     for (let n = 0; n < 1000; n++) {
-      const c = encodeScenario({ version: CONTENT_VERSION, pack: "singapore", level: n % 2 ? "dice" : "movingDay", seed: int(rng, 0x1000000) });
+      const c = encodeScenario({ version: CONTENT_VERSION, pack: "singapore", level: n % 2 ? "dice" : "movingDay", seed: int(rng, 0x800000) });
       for (let i = 0; i < c.length; i++)
         for (const ch of ALPHABET) {
           if (ch === c[i]) continue;
@@ -79,7 +79,7 @@ describe("result code", () => {
   it("1,000 random runs survive a round trip with the same scores", () => {
     const rng = mulberry32(7);
     for (let n = 0; n < 1000; n++) {
-      const sc: Scenario = { version: CONTENT_VERSION, pack: "singapore", level: "movingDay", seed: int(rng, 0x1000000) };
+      const sc: Scenario = { version: CONTENT_VERSION, pack: "singapore", level: "movingDay", seed: int(rng, 0x800000) };
       const actions = Array.from({ length: 12 }, () => int(rng, 3) as CodedAction);
       const player = (["judge", "him", "her"] as const)[int(rng, 3)];
       const bonuses = int(rng, 3);
@@ -107,5 +107,31 @@ describe("result code", () => {
     const r = encodeResult(a, { player: "him", actions: [0, 0, 1], bonuses: 0 });
     expect(decodeResult(a, r).ok).toBe(true);
     expect(decodeResult(b, r)).toEqual({ ok: false, error: "checksum" });
+  });
+});
+
+describe("codes v2", () => {
+  it("carries the spicy flag and a 23-bit seed", () => {
+    for (const seed of [0, 1, 0x7fffff, 0x2bcdef]) {
+      const sc: Scenario = { version: CONTENT_VERSION, pack: "singapore", level: "dice", seed, spicy: true };
+      expect(decodeScenario(encodeScenario(sc))).toEqual({ ok: true, scenario: sc });
+      const plain = { ...sc, spicy: undefined };
+      delete plain.spicy;
+      expect(decodeScenario(encodeScenario(plain))).toEqual({ ok: true, scenario: plain });
+    }
+    expect(() => encodeScenario({ version: CONTENT_VERSION, pack: "singapore", level: "dice", seed: 0x800000 })).toThrow();
+  });
+
+  it("refuses a code made before the redesign", () => {
+    const v1 = encodeScenario({ version: 1, pack: "singapore", level: "dice", seed: 4242 });
+    expect(decodeScenario(v1)).toEqual({ ok: false, error: "version" });
+  });
+
+  it("1,000 random spicy codes round-trip", () => {
+    const rng = mulberry32(99);
+    for (let n = 0; n < 1000; n++) {
+      const sc: Scenario = { version: CONTENT_VERSION, pack: "aussie", level: "dice", seed: int(rng, 0x800000), spicy: true };
+      expect(decodeScenario(encodeScenario(sc))).toEqual({ ok: true, scenario: sc });
+    }
   });
 });

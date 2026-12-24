@@ -26,7 +26,7 @@ describe("today's trip", () => {
     for (let d = 0; d < 400; d++) {
       const s = todaySeed(Date.UTC(2027, 0, 1) + d * 86400000);
       expect(s).toBeGreaterThanOrEqual(0);
-      expect(s).toBeLessThan(0x1000000);
+      expect(s).toBeLessThan(0x800000);
     }
   });
 });

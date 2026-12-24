@@ -8,7 +8,7 @@ import { floorCell } from "../src/scenes/floor";
 import { H, tap, W } from "./helpers";
 
 const content = loadContent(`${process.cwd()}/packs`);
-const SEEDS = [11, 4242, 777777, 0xabcdef, 31337];
+const SEEDS = [11, 4242, 777777, 0x2bcdef, 31337];
 
 async function freshPage(browser: Browser, shared: ShareData[] = []) {
   const ctx = await browser.newContext({ viewport: { width: W, height: H } });
@@ -71,7 +71,10 @@ test("the same codes deal the same 20 items in the same order in this browser", 
   mkdirSync("playtest", { recursive: true });
   writeFileSync(`playtest/deals-${browserName}.json`, JSON.stringify(seen, null, 1));
   const other = `playtest/deals-${browserName === "webkit" ? "chromium" : "webkit"}.json`;
-  if (existsSync(other)) expect(JSON.parse(readFileSync(other, "utf8"))).toEqual(seen);
+  if (existsSync(other)) {
+    const theirs = JSON.parse(readFileSync(other, "utf8")) as Record<string, string>;
+    for (const code of Object.keys(seen)) if (code in theirs) expect(theirs[code], code).toBe(seen[code]);
+  }
 });
 
 test("roll, scale, floor, results and head-to-head", async ({ browser }) => {
