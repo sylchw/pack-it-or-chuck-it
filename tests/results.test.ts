@@ -84,11 +84,13 @@ describe("solo results", () => {
     expect(resultsView(run(mixed), sg, { outcome: "over" })).toMatchObject({ fate: "OVER", fateLine: sg.moments.over, good: false });
   });
 
-  it("picks the swipes most likely to split two people", () => {
+  it("picks three of the player's own swipes without using the hidden style values", () => {
     const items = worstItems();
-    const top = talkingPoints(run(mixed, items));
-    const split = (i: number) => Math.abs(items[i].him - items[i].her);
-    const rest = items.map((_, i) => i).filter((i) => !top.includes(i));
-    for (const i of rest) expect(split(i)).toBeLessThanOrEqual(Math.min(...top.map(split)));
+    const r = run(mixed, items);
+    const top = talkingPoints(r);
+    expect(top).toHaveLength(3);
+    expect(new Set(top.map((i) => r.actions[i])).size).toBe(Math.min(3, new Set(r.actions).size));
+    const flipped = items.map((it) => ({ ...it, him: -it.him, her: 10 - it.her }));
+    expect(talkingPoints(run(mixed, flipped))).toEqual(top);
   });
 });
