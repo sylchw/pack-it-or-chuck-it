@@ -2,6 +2,48 @@
 
 The exact rules. All numbers marked *tunable* live in one constants file.
 
+## 0. Redesign, 24 December 2026
+
+These rules come from the owner and override sections 1, 3, 8, 10 and 12 where they disagree. Sections 2, 4, 5, 6, 7, 9, 11 and 13 still apply, with the changes below.
+
+**No judges, no solo score.** There is no HIM or HER judge. The `HIM` and `HER` columns in `packs/` stay, renamed in meaning to *style A* and *style B*: two hidden packing styles used only to deal a mix of items people agree and disagree on (section 6) and to simulate players (section 12). They are never shown, named or scored. Jokes are shown without a speaker; the `HIM:` or `HER:` prefix on a line is dropped on screen. There is no player pick: the result code's player field is always 0.
+
+**After a solo run** the results screen shows, top to bottom: the bag's fate (`clear`, `saved`, `perfect` or `over`, with the pack's line), how many items were packed, kept and chucked, three of the player's swipes with their jokes, any new stamp, and the buttons **Send to a friend** (main), **Roll again**, **Save card** and **Home**. A short line says "Send this trip to a friend to see how alike you pack." No number appears that compares the player with anyone.
+
+**The comparison** appears when a second player finishes the same scenario, and on the sent-back link.
+
+- Each dealt item is scored on the two players' final actions. A dumped or staff-removed item counts as THROW. The same action scores 1. KEEP against PACK or THROW scores ½. PACK against THROW scores 0. Gold items count double.
+- **Similarity** = 100 × points ÷ (number of items, gold counting twice), rounded. It is the biggest text on the screen.
+- `forgive` cards: each one turns that player's biggest disagreement into a match ("Partner act blur, never see"). Work them out after the airport floor.
+- Weight still matters: an item one player dumped at the airport counts as THROW, so a heavy bag changes the comparison.
+
+| Similarity | Label |
+|---|---|
+| 0 to 39 | Pack separately |
+| 40 to 59 | Healthy debate |
+| 60 to 79 | Same wavelength |
+| 80 to 100 | Same suitcase |
+
+- **Tonight's arguments:** up to five items they swiped differently, PACK against THROW first, then those with a KEEP, ties in dealt order. They flip over one at a time, smallest first, so the worst comes last. Each shows the item, both swipes and the item's joke: "Golf clubs. You: packed. Them: chucked."
+- Also show "You both packed N" and "You both chucked N".
+- On the second player's phone the labels are **You** and **Them**. On the sent-back link the first player opens it, so **You** is the first player.
+- The pack's verdict titles are not shown. The five verdict stamps are replaced by the four labels above plus **Twins** (100%).
+
+**Spicy mode (18+).**
+
+- On the first visit, before the title, ask "Are you 18 or older?" with **Yes** and **No**. Yes then asks "Turn on spicy items?" with **Yes** and **Not now**. Both answers are saved on the phone, and the title has a small **Spicy: on/off** switch for adults. No always means spicy stays off.
+- Spicy items live in `packs/spicy.md`, are shared by every pack, and follow the same table rules. They are cheeky couples' items with a joke. Never explicit pictures, never dangerous or threatening.
+- The scenario code carries a spicy flag. With it set, about 1 trip in 3, decided by the seed, deals one spicy item in place of one "both want" item. The spicy item is drawn last, so trips without one keep the normal deal. Moving Day never has spicy items.
+- Opening a spicy code on a phone that has not confirmed 18+ asks the age question first. If the answer is No, show "This trip has an 18+ item. Ask for a different code." and go to the title.
+
+**Backpack only.** A new bag on the dice for budget airlines: one backpack under the seat, no overhead bin. Limit 7 kg, with 2 kg already in it (the backpack and its pump). The vacuum pump squashes clothes: every `cloth` item counts half its weight, rounded down to whole tenths. The bag die becomes: 7 kg, backpack only, 20 kg, 20 kg, 20 kg, 30 kg. The dice say "Backpack only" and the trip line says "backpack only".
+
+**The tutorial** card after the three taught swipes explains the comparison instead of judges: there is no score yet, the scale still weighs the bag, quick swipes earn cards that can save it, and sending the trip to a friend shows how alike you pack.
+
+**Codes.** The content version goes up to 2, so codes from before the redesign show the older-version message. The scenario code keeps 35 bits: the seed becomes 23 bits and the freed bit is the spicy flag.
+
+**Balance (replaces the gap rows in section 12).** Two simulated players follow their own style's best action 80% of the time. A style A player and a style B player must average 35% to 65% similarity in every destination; two players of the same style must average 75% or more. The weight rows of section 12 (clear, saved, floor, perfect, cards by speed) still apply, with the backpack bag's floor rate between 35% and 65%.
+
 ## 1. Flow
 
 1. **Title** → **Start: Moving Day** or **Skip to the dice**. Both show from the very first visit.
@@ -53,7 +95,7 @@ There are no rerolls. A new roll is available after finishing, or by going back 
 - If the timer runs out, the item counts as KEEP and earns no meter points.
 - Input is ignored for the first 250 ms of each item, so a double swipe cannot skip one. *Tunable.*
 
-## 3. Scoring
+## 3. Scoring (style values, see section 0)
 
 Each item has a value from each judge, from -10 (pure want) to +10 (absolute need). Values are always even, so halves are whole numbers. `v` is that judge's value and `|v|` is its size without the sign.
 
@@ -181,7 +223,7 @@ A dumped item is scored as THROW. That is the joke: the thing you could not leav
 
 Work out bag weight fresh each time from what is currently packed. Add weights as whole tenths of a kilogram, so rounding cannot change a result between devices.
 
-## 8. Results screen
+## 8. Results screen (replaced by section 0)
 
 **The reveal comes first,** in up to 6 seconds, with a tap to skip to the end:
 
@@ -243,7 +285,7 @@ Written in Crockford base32 (no I, L, O or U), 5 bits per character, first field
 
 Gold items, golden rolls, perfect packs and which cards were played all follow from the seed, the actions and the number of cards earned, so they need no space in the code. To replay the weigh-in from a code, count actions 0 and 3 as packed. To score it, count action 3 as THROW.
 
-## 10. Head-to-head
+## 10. Head-to-head (replaced by section 0)
 
 Shown to the second player after they finish. Before that, say "Your partner has played. Their result is locked until you finish."
 
