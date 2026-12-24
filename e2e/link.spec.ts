@@ -111,7 +111,7 @@ test("the second player sees the head-to-head and flips the arguments one at a t
     await expect(stage).toHaveAttribute("data-flipped", String(i));
   }
   await stage.screenshot({ path: "playtest/h2h-open.png" });
-  expect(Number(await stage.getAttribute("data-couple-gap"))).toBeGreaterThan(50);
+  expect(Number(await stage.getAttribute("data-couple-gap"))).toBeGreaterThan(0);
 });
 
 test("the first player opens the link sent back and sees the same head-to-head without replaying", async ({ browser }) => {

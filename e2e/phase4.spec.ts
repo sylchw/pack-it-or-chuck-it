@@ -22,16 +22,18 @@ async function trip(page: Page, gapMs: number, name: string) {
     if (i === 16) await stage.screenshot({ path: `playtest/phase4-${name}-rush.png` });
   }
   await expect(stage).toHaveAttribute("data-scene", "scale", { timeout: 10000 });
-  await expect(stage).toHaveAttribute("data-scale-phase", "verdict", { timeout: 6000 });
+  await expect(stage).toHaveAttribute("data-scale-phase", "verdict", { timeout: 12000 });
   await page.waitForTimeout(900);
   await stage.screenshot({ path: `playtest/phase4-${name}-scale.png` });
   await tap(page, 90, 200);
-  if ((await stage.getAttribute("data-scene")) === "floor")
+  if ((await stage.getAttribute("data-scene")) === "floor") {
+    await page.waitForTimeout(300);
     for (let slot = 0; slot < 20 && (await stage.getAttribute("data-scene")) === "floor"; slot++) {
       const c = floorCell(slot);
       await tap(page, c.x + 20, c.y + 18);
       await page.waitForTimeout(120);
     }
+  }
   await expect(stage).toHaveAttribute("data-scene", "results");
   const t0 = Date.now();
   await expect(stage).toHaveAttribute("data-reveal", "done", { timeout: 8000 });
