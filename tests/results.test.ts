@@ -2,23 +2,18 @@ import { describe, expect, it } from "vitest";
 import { loadContent } from "../src/content/load";
 import { textLog } from "../src/font";
 import { runItem } from "../src/game";
-import { drawResults, RESULTS_BUTTONS, resultsView } from "../src/scenes/results";
-import type { RunItem } from "../src/scenes/play";
+import { drawResults, INVITE, RESULTS_BUTTONS, resultsView, talkingPoints } from "../src/scenes/results";
+import type { RunItem, RunResult } from "../src/scenes/play";
 import type { Action } from "../src/rules/scoring";
 
 const content = loadContent(`${__dirname}/../packs`);
+const sg = content.packs.singapore;
 
 function fakeCtx() {
   const rects: { x: number; y: number; w: number; h: number }[] = [];
   return {
     rects,
-    ctx: {
-      fillStyle: "",
-      fillRect: (x: number, y: number, w: number, h: number) => rects.push({ x, y, w, h }),
-      save: () => undefined,
-      restore: () => undefined,
-      translate: () => undefined,
-    } as unknown as CanvasRenderingContext2D,
+    ctx: { fillStyle: "", fillRect: (x: number, y: number, w: number, h: number) => rects.push({ x, y, w, h }) } as unknown as CanvasRenderingContext2D,
   };
 }
 
@@ -28,8 +23,18 @@ function worstItems(): RunItem[] {
   return all.sort((a, b) => b.line.text.length + b.name.length - (a.line.text.length + a.name.length)).slice(0, 12);
 }
 
-function render(actions: Action[], items = worstItems(), pack = content.packs.singapore) {
-  const view = resultsView({ level: "movingDay", items, actions, timedOut: actions.map(() => false), bonuses: [], cards: 0, bestQuick: 0 }, pack);
+const run = (actions: Action[], items = worstItems()): RunResult => ({
+  level: "movingDay",
+  items,
+  actions,
+  timedOut: actions.map(() => false),
+  bonuses: [],
+  cards: 0,
+  bestQuick: 0,
+});
+
+function render(r: RunResult, fate?: Parameters<typeof resultsView>[2]) {
+  const view = resultsView(r, sg, fate);
   const { ctx, rects } = fakeCtx();
   textLog.lines = [];
   textLog.on = true;
@@ -38,92 +43,52 @@ function render(actions: Action[], items = worstItems(), pack = content.packs.si
   return { view, rects, lines: [...textLog.lines] };
 }
 
-describe("results screen", () => {
-  const cases: Action[][] = [
-    Array(12).fill("PACK"),
-    Array(12).fill("THROW"),
-    Array(12).fill("KEEP"),
-    ["PACK", "THROW", "KEEP", "PACK", "THROW", "KEEP", "PACK", "THROW", "KEEP", "PACK", "THROW", "KEEP"],
-  ];
+const mixed: Action[] = ["PACK", "THROW", "KEEP", "PACK", "THROW", "KEEP", "PACK", "THROW", "KEEP", "PACK", "THROW", "KEEP"];
 
-  it.each(cases.map((c) => [c.join(",").slice(0, 30), c]))("nothing is cut off (%s)", (_, actions) => {
-    const { rects, lines } = render(actions as Action[]);
-    for (const r of rects) {
-      expect(r.x).toBeGreaterThanOrEqual(0);
-      expect(r.y).toBeGreaterThanOrEqual(0);
-      expect(r.x + r.w).toBeLessThanOrEqual(180);
-      expect(r.y + r.h).toBeLessThanOrEqual(320);
+describe("solo results", () => {
+  it.each([["all pack", Array(12).fill("PACK")], ["all chuck", Array(12).fill("THROW")], ["mixed", mixed]])(
+    "nothing is cut off (%s)",
+    (_, actions) => {
+      const { rects, lines } = render(run(actions as Action[]), { outcome: "over" });
+      for (const r of rects) expect(r.x >= 0 && r.y >= 0 && r.x + r.w <= 180 && r.y + r.h <= 320).toBe(true);
+      for (const l of lines) expect(l.x + l.w, l.text).toBeLessThanOrEqual(180);
+      const picks = lines.filter((l) => l.y >= 64 && l.y < 216);
+      for (const l of picks) expect(l.y + l.h, l.text).toBeLessThanOrEqual(214);
+    },
+  );
+
+  it("shows no score, gap, percentage or judge", () => {
+    const { lines } = render(run(mixed), { outcome: "clear" });
+    for (const l of lines) {
+      expect(l.text).not.toMatch(/%|\bGAP\b|\bHIM\b|\bHER\b|score/i);
+      if (/^-?\d+$/.test(l.text)) throw new Error(`bare number on screen: ${l.text}`);
     }
-    for (const l of lines) expect(l.x + l.w, l.text).toBeLessThanOrEqual(180);
   });
 
-  it("makes the gap the biggest text", () => {
-    const { view, lines } = render(cases[3]);
-    const gapLine = lines.find((l) => l.text === String(view.gap) && l.scale === 4)!;
-    expect(gapLine).toBeTruthy();
-    for (const l of lines) if (l !== gapLine) expect(l.h).toBeLessThan(gapLine.h);
-  });
-
-  it("shows the verdict, both scores, three argued swipes with lines, and the three buttons", () => {
-    const { view, lines } = render(cases[3]);
+  it("shows the bag's fate, the counts, three swipes with jokes, the invite and Send to a friend first", () => {
+    const { view, lines } = render(run(mixed), { outcome: "saved", perfect: true });
     const texts = lines.map((l) => l.text);
-    expect(Object.values(content.packs.singapore.verdicts)).toContain(view.title);
-    expect(texts).toContain(String(view.him));
-    expect(texts).toContain(String(view.her));
-    expect(view.argued).toHaveLength(3);
-    for (const a of view.argued) expect(texts).toContain(a.name);
-    for (const b of RESULTS_BUTTONS) {
-      expect(texts).toContain(b.label);
-      expect(b.rect.y + b.rect.h).toBeLessThanOrEqual(320);
-    }
+    expect(view.fate).toBe("PERFECT");
+    expect(texts).toContain("PERFECT");
+    expect(texts).toContain("PACKED 4  KEPT 4  CHUCKED 4");
+    expect(view.picks).toHaveLength(3);
+    for (const p of view.picks) expect(texts).toContain(p.name);
+    expect(texts.join(" ")).toContain(INVITE.slice(0, 20));
+    expect(RESULTS_BUTTONS[0]).toMatchObject({ id: "send", label: "Send to a friend" });
+    expect(texts).toContain("K7P2M4Q");
   });
 
-  it("argued rows do not overlap each other or the buttons", () => {
-    const { lines } = render(cases[3]);
-    const rows = lines.filter((l) => l.y >= 130 && l.y < 276);
-    for (const l of rows) expect(l.y + l.h).toBeLessThanOrEqual(275);
-  });
-});
-
-describe("score reveal", () => {
-  const items = worstItems();
-  const actions: Action[] = ["PACK", "THROW", "KEEP", "PACK", "THROW", "KEEP", "PACK", "THROW", "KEEP", "PACK", "THROW", "KEEP"];
-  const base = { level: "movingDay" as const, items, actions, timedOut: actions.map(() => false), bestQuick: 0 };
-  const forgive = content.packs.singapore.bonuses.filter((b) => b.effect.kind === "forgive");
-
-  it("takes 6 seconds or less, even with forgive cards", async () => {
-    const { revealDuration } = await import("../src/scenes/results");
-    expect(revealDuration(resultsView({ ...base, bonuses: forgive, cards: 2 }, content.packs.singapore))).toBeLessThanOrEqual(6000);
+  it("names each fate", () => {
+    expect(resultsView(run(mixed), sg).fate).toBe("DONE");
+    expect(resultsView(run(mixed), sg, { outcome: "clear" })).toMatchObject({ fate: "CLEAR", fateLine: sg.moments.clear, good: true });
+    expect(resultsView(run(mixed), sg, { outcome: "over" })).toMatchObject({ fate: "OVER", fateLine: sg.moments.over, good: false });
   });
 
-  it("counts HIM, then HER, then flips forgive cards, then slams the gap, then the verdict", async () => {
-    const { revealAt, REVEAL } = await import("../src/scenes/results");
-    const v = resultsView({ ...base, bonuses: forgive, cards: 2 }, content.packs.singapore);
-    expect(v.forgive).toHaveLength(2);
-    expect(revealAt(v, 0)).toMatchObject({ him: 0, her: 0, showGap: false });
-    expect(revealAt(v, REVEAL.him)).toMatchObject({ him: v.himBefore, her: 0, showGap: false });
-    expect(revealAt(v, REVEAL.him + REVEAL.her)).toMatchObject({ him: v.himBefore, her: v.herBefore, flipping: expect.any(String) });
-    const gapAt = REVEAL.him + REVEAL.her + REVEAL.forgive;
-    expect(revealAt(v, gapAt)).toMatchObject({ him: v.him, her: v.her, showGap: true, showTitle: false });
-    expect(revealAt(v, gapAt + REVEAL.gap)).toMatchObject({ showTitle: true, full: false });
-    expect(revealAt(v, 6000)).toMatchObject({ him: v.him, her: v.her, full: true });
-  });
-
-  it("forgive cards raise both scores", () => {
-    const v = resultsView({ ...base, bonuses: forgive, cards: 2 }, content.packs.singapore);
-    expect(v.him).toBeGreaterThanOrEqual(v.himBefore);
-    expect(v.her).toBeGreaterThanOrEqual(v.herBefore);
-    expect(v.him + v.her).toBeGreaterThan(v.himBefore + v.herBefore);
-  });
-
-  it("a tap jumps to the end", async () => {
-    const { resultsScene } = await import("../src/scenes/results");
-    const { ctx } = fakeCtx();
-    const steps: string[] = [];
-    const scene = resultsScene({ ...base, bonuses: [], cards: 0 }, content.packs.singapore, "K7P2M4Q", () => undefined, false, (s) => steps.push(s));
-    scene.draw(ctx, 1000);
-    scene.input!({ type: "tap", x: 90, y: 100 }, 1100);
-    scene.draw(ctx, 1110);
-    expect(steps.at(-1)).toBe("done");
+  it("picks the swipes most likely to split two people", () => {
+    const items = worstItems();
+    const top = talkingPoints(run(mixed, items));
+    const split = (i: number) => Math.abs(items[i].him - items[i].her);
+    const rest = items.map((_, i) => i).filter((i) => !top.includes(i));
+    for (const i of rest) expect(split(i)).toBeLessThanOrEqual(Math.min(...top.map(split)));
   });
 });

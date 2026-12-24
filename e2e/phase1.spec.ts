@@ -1,8 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
-import { loadContent } from "../src/content/load";
 import { computeLayout } from "../src/stage";
 
-const sg = loadContent(`${process.cwd()}/packs`).packs.singapore;
 
 const sizes = [
   { name: "phone", width: 390, height: 844 },
@@ -87,9 +85,9 @@ for (const s of sizes) {
       await page.waitForTimeout(100);
       await shot("5-results");
       const text = await onScreen(page);
-      expect(Object.values(sg.verdicts).some((v) => text.join(" ").includes(v.split(" ")[0]))).toBe(true);
-      for (const t of ["HIM", "HER", "THE GAP", "Send to partner", "Roll again", "Save card"]) expect(text).toContain(t);
-      expect(text).toContain(await stage.getAttribute("data-gap"));
+      expect(text).toContain("DONE");
+      for (const t of ["Send to a friend", "Roll again", "Save card", "Home"]) expect(text).toContain(t);
+      expect(text.join(" ")).not.toMatch(/\bHIM\b|\bHER\b|GAP|%/);
 
       expect(errors).toEqual([]);
       expect(outside).toEqual([]);

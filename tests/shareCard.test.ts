@@ -12,31 +12,32 @@ function draw(v: ShareCardView) {
   return { rects, lines: [...textLog.lines] };
 }
 
-const longest = "Matching couple outfit. PLAYER 1: dumped it. PLAYER 2: packed it.";
+const longest = "Matching couple outfit. You: dumped it. Them: packed it. Nobody can ever see these photos.";
 
 describe("share card", () => {
   it.each<ShareCardView>([
-    { heading: "THE GAP", gap: 186, label: "Cannot be left alone with a bag", rows: [{ name: "", him: -100, her: 100 }], argument: "5 just-in-case outfits. HIM: In case of what?", address: "packitorchuckit.example" },
-    { heading: "COUPLE GAP", gap: 99, label: "Separate suitcases", rows: [{ name: "HIM", him: -88, her: 64 }, { name: "HER", him: 12, her: -100 }], argument: longest, address: "packitorchuckit.example" },
-  ])("shows the gap, both scores, one argument and the address ($heading)", (v) => {
+    {
+      heading: "MY BAG",
+      big: "PERFECT",
+      label: "Hong Kong with family, 5 days",
+      items: ["passport", "golf", "skincare"],
+      facts: "PACKED 12  KEPT 4  CHUCKED 4",
+      argument: "Golf clubs: So I am the caddy. How alike do we pack?",
+      address: "packitorchuckit.example",
+    },
+    { heading: "ALIKE", big: "100%", label: "Same suitcase", items: [], facts: "Both packed 9. Both chucked 4.", argument: longest, address: "packitorchuckit.example" },
+  ])("shows the big result, the label, one argument and the address ($heading)", (v) => {
     const { rects, lines } = draw(v);
     const text = lines.map((l) => l.text);
-    expect(text).toContain(String(v.gap));
-    for (const r of v.rows) {
-      expect(text).toContain(String(r.him));
-      expect(text).toContain(String(r.her));
-    }
-    expect(lines.filter((l) => v.argument.includes(l.text) && l.text.length > 3).map((l) => l.text).join(" ")).toBe(
-      v.argument.replace(/\s+/g, " "),
-    );
+    expect(text).toContain(v.big);
     expect(text).toContain(v.address);
+    expect(lines.filter((l) => v.argument.includes(l.text) && l.text.length > 3).map((l) => l.text).join(" ")).toBe(v.argument);
     for (const r of rects) expect(r.x >= 0 && r.y >= 0 && r.x + r.w <= 180 && r.y + r.h <= 320).toBe(true);
     for (const l of lines) {
       expect(l.x, l.text).toBeGreaterThanOrEqual(0);
       expect(l.x + l.w, l.text).toBeLessThanOrEqual(180);
     }
-    const gapLine = lines.find((l) => l.text === String(v.gap))!;
-    expect(gapLine.scale).toBe(6);
-    for (const r of v.rows) expect(lines.find((l) => l.text === String(r.him))!.scale).toBeGreaterThanOrEqual(2);
+    const big = lines.find((l) => l.text === v.big)!;
+    for (const l of lines) if (l !== big) expect(l.h).toBeLessThanOrEqual(big.h);
   });
 });
