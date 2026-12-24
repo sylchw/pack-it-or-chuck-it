@@ -22,7 +22,7 @@ export interface RoundFacts {
   destination?: string;
   domestic?: boolean;
   verdict: VerdictRule;
-  bag?: number;
+  bag?: number | string;
   outcome?: "clear" | "saved" | "over";
   perfect?: boolean;
   playerDumps?: number;
@@ -37,7 +37,7 @@ export function roundStamps(f: RoundFacts): string[] {
   if (f.level === "trip") {
     if (f.destination) out.push(`dest_${f.destination}`);
     if (f.perfect) out.push("perfect_pack");
-    if (f.bag === 7 && f.outcome !== "over") out.push("light_traveller");
+    if ((f.bag === 7 || f.bag === "backpack") && f.outcome !== "over") out.push("light_traveller");
     if (f.outcome === "saved") out.push("saved");
     if ((f.playerDumps ?? 0) >= 4) out.push("bin_donor");
     if (f.golden) out.push("golden");

@@ -36,7 +36,7 @@ These rules come from the owner and override sections 1, 3, 8, 10 and 12 where t
 - The scenario code carries a spicy flag. With it set, about 1 trip in 3, decided by the seed, deals one spicy item in place of one "both want" item. The spicy item is drawn last, so trips without one keep the normal deal. Moving Day never has spicy items.
 - Opening a spicy code on a phone that has not confirmed 18+ asks the age question first. If the answer is No, show "This trip has an 18+ item. Ask for a different code." and go to the title.
 
-**Backpack only.** A new bag on the dice for budget airlines: one backpack under the seat, no overhead bin. Limit 7 kg, with 2 kg already in it (the backpack and its pump). The vacuum pump squashes clothes: every `cloth` item counts half its weight, rounded down to whole tenths. The bag die becomes: 7 kg, backpack only, 20 kg, 20 kg, 20 kg, 30 kg. The dice say "Backpack only" and the trip line says "backpack only".
+**Backpack only.** A new bag on the dice for budget airlines: one backpack under the seat, no overhead bin. Limit 7 kg, with 2 kg already in it (the backpack and its pump). The vacuum pump squashes clothes: every `cloth` item counts half its weight, rounded down to whole tenths. The bag die becomes: 7 kg, backpack only, 20 kg, 20 kg, 20 kg, 30 kg. The dice say "Backpack only", and during the swipes the bag is labelled "Backpack".
 
 **The tutorial** card after the three taught swipes explains the comparison instead of judges: there is no score yet, the scale still weighs the bag, quick swipes earn cards that can save it, and sending the trip to a friend shows how alike you pack.
 

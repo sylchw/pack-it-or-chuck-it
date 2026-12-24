@@ -1,7 +1,7 @@
 import { DEAL_GROUPS } from "../content/limits";
 import type { Bonus, Core, Line, Pack } from "../content/types";
 import { int, mulberry32, type Rng, shuffle } from "./random";
-import { rollTrip, type Trip } from "./trip";
+import { packedTenths, rollTrip, type Trip } from "./trip";
 import { type Group, groupOf, tripValues } from "./values";
 
 export interface DealtItem {
@@ -42,7 +42,7 @@ export function dealTrip(seed: number, core: Core, pack: Pack): Deal {
     groups[group].push({
       id: item.id,
       name: item.name,
-      tenths: item.tenths,
+      tenths: packedTenths(trip.bag, item.tenths, item.tags.includes("cloth")),
       him: v.him,
       her: v.her,
       home,

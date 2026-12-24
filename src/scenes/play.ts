@@ -71,8 +71,8 @@ export interface PlayOptions {
   streakLine?: string;
   /** The pack's `rush_trip` line, shown during the rush on trips. */
   rushLine?: string;
-  /** The bag type, shown on trips. Its weight stays secret. */
-  bag?: number;
+  /** The bag type, shown on trips, such as "20 kg". Its weight stays secret. */
+  bag?: string;
   /** Where and how long, such as "Korea in winter, 10 days". */
   tripLine?: string;
 }
@@ -260,7 +260,7 @@ export function playScene(
       if (opts.bag) {
         const packed = round.played.filter((p) => p.action === "PACK").length;
         drawBag(ctx, 28, 128, packed);
-        drawCentered(ctx, `${opts.bag} kg`, 132, PALETTE[7], 1, 56);
+        drawCentered(ctx, opts.bag, 132, PALETTE[7], 1, 56);
       }
       if (opts.tripLine) drawCentered(ctx, opts.tripLine, TRIP_LINE_Y, PALETTE[6]);
 

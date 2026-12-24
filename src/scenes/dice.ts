@@ -1,6 +1,6 @@
 import { drawCentered, drawText, drawWrapped, textWidth, wrap } from "../font";
 import { PALETTE } from "../palette";
-import type { Trip } from "../rules/trip";
+import { bagLabel, type Trip } from "../rules/trip";
 import { reducedMotion } from "../ui";
 import type { Scene } from "./scene";
 
@@ -10,7 +10,7 @@ export const DICE_READ_MS = 1400;
 const LAND_AT = [900, 1300, 1700];
 
 export function tripSentence(t: Trip): string {
-  return `${t.destination.face} for ${t.lengthLabel} with a ${t.bag} kg bag.`;
+  return t.bag === "backpack" ? `${t.destination.face} for ${t.lengthLabel}, backpack only.` : `${t.destination.face} for ${t.lengthLabel} with a ${t.bag} kg bag.`;
 }
 
 /** Three dice tumble and land on the shared roll. There is no way to choose or reroll. */
@@ -24,8 +24,8 @@ export function diceScene(trip: Trip, faces: { where: string[]; length: [string,
     left = true;
     next();
   };
-  const final = [trip.destination.face, trip.lengthLabel, `${trip.bag} kg`];
-  const pools = [faces.where, [faces.length[0], faces.length[1]], ["7 kg", "20 kg", "30 kg"]];
+  const final = [trip.destination.face, trip.lengthLabel, bagLabel(trip.bag)];
+  const pools = [faces.where, [faces.length[0], faces.length[1]], ["7 kg", "Backpack only", "20 kg", "30 kg"]];
   const labels = ["WHERE", "HOW LONG", "BAG"];
   return {
     name: "dice",

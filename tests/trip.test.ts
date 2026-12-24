@@ -21,10 +21,10 @@ describe("rollTrip", () => {
       const t = trips(pack);
       expect(new Set(t.map((x) => x.destination.id)).size).toBe(6);
       expect(new Set(t.map((x) => x.lengthFace))).toEqual(new Set([0, 1]));
-      expect(new Set(t.map((x) => x.bag))).toEqual(new Set([7, 20, 30]));
+      expect(new Set(t.map((x) => x.bag))).toEqual(new Set([7, "backpack", 20, 30]));
       const sevens = t.filter((x) => x.bag === 7).length / t.length;
-      expect(sevens).toBeGreaterThan(0.28);
-      expect(sevens).toBeLessThan(0.39);
+      expect(sevens).toBeGreaterThan(0.13);
+      expect(sevens).toBeLessThan(0.2);
     }
   });
 

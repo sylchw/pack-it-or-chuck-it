@@ -13,6 +13,7 @@ import { coachLine } from "./rules/coaching";
 import { CONTENT_VERSION } from "./rules/constants";
 import { drawMovingDay } from "./rules/movingDay";
 import { dealTrip, type Deal } from "./rules/deal";
+import { bagLabel } from "./rules/trip";
 import { weighIn } from "./rules/scale";
 import { replay } from "./rules/replay";
 import { todaySeed } from "./rules/today";
@@ -202,7 +203,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
           playScene(director, "trip", deal.items, deal.bonuses, (r) => weigh(run, deal, r), {
             streakLine: pack.moments.streak,
             rushLine: pack.moments.rush_trip,
-            bag: deal.trip.bag,
+            bag: deal.trip.bag === "backpack" ? "Backpack" : bagLabel(deal.trip.bag),
             tripLine: tripLine(deal),
           }),
         ),
