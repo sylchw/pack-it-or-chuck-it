@@ -68,11 +68,15 @@ export interface PlayOptions {
   rushLine?: string;
   /** The bag type, shown on trips. Its weight stays secret. */
   bag?: number;
+  /** Where and how long, such as "Korea in winter, 10 days". */
+  tripLine?: string;
 }
 
 export const SKIP: Rect = { x: 144, y: 38, w: 34, h: 13 };
 
 export const RUSH_LINE_H = 9;
+/** The trip line sits between the item name and the timer bar. */
+export const TRIP_LINE_Y = 177;
 /** How long a swipe's joke stays up if the next swipe does not replace it first. */
 export const JOKE_MS = 1500;
 export const JOKE_W = 164;
@@ -253,6 +257,7 @@ export function playScene(
         drawBag(ctx, 28, 128, packed);
         drawCentered(ctx, `${opts.bag} kg`, 132, PALETTE[7], 1, 56);
       }
+      if (opts.tripLine) drawCentered(ctx, opts.tripLine, TRIP_LINE_Y, PALETTE[6]);
 
       if (!round.done) {
         const item = items[round.index];

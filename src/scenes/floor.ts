@@ -43,6 +43,7 @@ export function floorScene(
   staffLine: string,
   done: (r: FloorResult) => void,
   report: (k: string, v: string) => void,
+  tripLine = "",
 ): Scene {
   const free = new Set(weightless);
   const dumped: number[] = [];
@@ -93,7 +94,8 @@ export function floorScene(
       ctx.fillStyle = PALETTE[5];
       ctx.fillRect(0, 0, 180, 320);
       drawCentered(ctx, "AIRPORT FLOOR", 4, PALETTE[10], 2);
-      drawCentered(ctx, "Tap things to dump them", 22, PALETTE[7]);
+      drawCentered(ctx, tripLine || "Tap things to dump them", 22, PALETTE[7]);
+      if (tripLine) drawCentered(ctx, "Tap things to dump them", 54, PALETTE[7]);
       const w = weight();
       ctx.fillStyle = PALETTE[0];
       ctx.fillRect(10, 32, 160, 12);

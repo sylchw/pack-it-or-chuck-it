@@ -43,6 +43,11 @@ export function runItem(i: MovingDayItem): RunItem {
   return { id: i.id, name: i.name, him: i.him, her: i.her, home: i.tags.includes("home"), line: i.line };
 }
 
+/** Where and how long, such as "Korea in winter, 10 days". */
+export function tripLine(d: Deal): string {
+  return `${d.trip.destination.face}, ${d.trip.lengthLabel}`;
+}
+
 export function newSeed(): number {
   return crypto.getRandomValues(new Uint32Array(1))[0] & 0xffffff;
 }
@@ -207,6 +212,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
             streakLine: pack.moments.streak,
             rushLine: pack.moments.rush_trip,
             bag: deal.trip.bag,
+            tripLine: tripLine(deal),
           }),
         ),
       ),
@@ -250,7 +256,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
       if (w.outcome !== "over") return done(run, r, { perfect: w.perfect, ...facts });
       const floorItems = packed.map((p) => ({ ...p, id: deal.items[p.index].id, name: deal.items[p.index].name }));
       director.go(
-        floorScene(deal.trip.bag, floorItems, w.weightless, w.limit, pack.moments.staff, (f) => done(run, r, { dumped: [...f.dumped, ...f.staff], playerDumps: f.dumped.length, ...facts }), director.report),
+        floorScene(deal.trip.bag, floorItems, w.weightless, w.limit, pack.moments.staff, (f) => done(run, r, { dumped: [...f.dumped, ...f.staff], playerDumps: f.dumped.length, ...facts }), director.report, tripLine(deal)),
       );
     };
     director.go(
