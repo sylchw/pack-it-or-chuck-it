@@ -1,5 +1,5 @@
-import type { Core, Pack, VerdictRule } from "./content/types";
-import { VERDICT_RULES } from "./content/limits";
+import type { Core, Pack } from "./content/types";
+import { type SimilarityLabel, similarityLabel } from "./rules/headToHead";
 import { loadSetting, saveSetting } from "./settings";
 
 export interface StampDef {
@@ -8,11 +8,32 @@ export interface StampDef {
   how: string;
 }
 
-/** 6 destinations, 5 verdicts and the 7 special stamps. */
+/** Earned on the comparison screen: one per similarity label, plus Twins at 100%. */
+export const ALIKE_STAMPS: StampDef[] = [
+  { id: "alike_separate", name: "Pack separately", how: "Compare at under 40%" },
+  { id: "alike_debate", name: "Healthy debate", how: "Compare at 40% to 59%" },
+  { id: "alike_wavelength", name: "Same wavelength", how: "Compare at 60% to 79%" },
+  { id: "alike_suitcase", name: "Same suitcase", how: "Compare at 80% or more" },
+  { id: "alike_twins", name: "Twins", how: "Compare at 100%" },
+];
+
+const LABEL_STAMP: Record<SimilarityLabel, string> = {
+  "Pack separately": "alike_separate",
+  "Healthy debate": "alike_debate",
+  "Same wavelength": "alike_wavelength",
+  "Same suitcase": "alike_suitcase",
+};
+
+export function comparisonStamps(similarity: number): string[] {
+  const label = LABEL_STAMP[similarityLabel(similarity)];
+  return similarity === 100 ? [label, "alike_twins"] : [label];
+}
+
+/** 6 destinations, the 5 similarity stamps and the 7 special stamps. */
 export function stampList(core: Core, pack: Pack): StampDef[] {
   return [
     ...pack.destinations.map((d) => ({ id: `dest_${d.id}`, name: d.face, how: `Roll ${d.face}` })),
-    ...VERDICT_RULES.map((v) => ({ id: `verdict_${v}`, name: pack.verdicts[v], how: "Get this verdict" })),
+    ...ALIKE_STAMPS,
     ...core.stamps.map((s) => ({ id: s.id, name: s.name, how: s.how })),
   ];
 }
@@ -21,7 +42,6 @@ export interface RoundFacts {
   level: "movingDay" | "trip";
   destination?: string;
   domestic?: boolean;
-  verdict: VerdictRule;
   bag?: number | string;
   outcome?: "clear" | "saved" | "over";
   perfect?: boolean;
@@ -33,7 +53,7 @@ export interface RoundFacts {
 
 /** Stamps a finished round earns, before checking what is already owned. */
 export function roundStamps(f: RoundFacts): string[] {
-  const out = [`verdict_${f.verdict}`];
+  const out: string[] = [];
   if (f.level === "trip") {
     if (f.destination) out.push(`dest_${f.destination}`);
     if (f.perfect) out.push("perfect_pack");

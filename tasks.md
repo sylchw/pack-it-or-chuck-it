@@ -94,7 +94,7 @@ From the owner on 2026-12-24. The rules are in `game_design.md` section 0. These
 - [x] **7.6 Spicy mode.** Age check on the first visit, the switch, `packs/spicy.md`, the dealing rule and the receiver's check. *Done when:* spicy items never appear with spicy mode off or in Moving Day, about 1 spicy trip in 3 has one, and a spicy code on a new phone asks the age question first.
 - [x] **7.7 More and fairer items.** Rewrite any joke that relies on gender ("He will borrow mine") so it is about the habit, and add at least 12 new core items across more kinds of things, such as a safety whistle, each with a joke and a picture. *Done when:* the content checks pass and no line or name mentions he, she, him, her, husband or wife.
 - [x] **7.8 Balance test v2.** The similarity rows in section 0. *Done when:* every row passes for all three packs, including the backpack floor rate.
-- [ ] **7.9 Tutorial and stamps.** The new tutorial card, and the four similarity stamps plus Twins in place of the verdict stamps. *Done when:* the card fits at 360 px and all 18 stamps can be earned.
+- [x] **7.9 Tutorial and stamps.** The new tutorial card, and the four similarity stamps plus Twins in place of the verdict stamps. *Done when:* the card fits at 360 px and all 18 stamps can be earned.
 - [ ] **7.10 Redesign playthrough.** Two players, Chromium and WebKit, a spicy code on a fresh phone. *Done when:* link to comparison takes under 3 minutes and the north star launch items are measured again.
 
 ### Beta test fixes
@@ -151,6 +151,8 @@ From the beta test on 2026-12-24. "Simulated" means the section 12 players on th
 ## Log
 
 Newest first: date, task, what changed.
+
+- 2026-12-25, 7.9: Tutorial and stamps. The five verdict stamps are gone; the comparison screen now earns one of Pack separately, Healthy debate, Same wavelength or Same suitcase, plus Twins at 100%, still 18 stamps per pack. Solo rounds earn only destination and special stamps, and the second player's round stamps and comparison stamp share one notice. Unit tests: every band edge, Twins, and that all 18 stamps in all three packs can be earned. Playwright: the two-player link run earns a similarity stamp with a notice, the solo stamp run earns Hands of lightning, and the HOW IT WORKS card fits a 360×640 phone with every line inside the stage.
 
 - 2026-12-25, 7.8: Balance test v2. `simPair` in `src/rules/simulate.ts` deals one trip to two simulated players (80% their own style, the floor dumping what their style values least per kg) and scores them with the real comparison. The gap rows are gone; the new rows, all passing in all three packs: style A against style B 56% to 59% in every destination (35% to 65% needed), same style 80% (75% needed). The weight rows now keep 20/30 kg apart from the backpack, which has its own floor row: 37% to 50% (35% to 65% needed) after raising what is already in it from 2 kg to 2.5 kg, since the Aussie pack sat at 32%. Section 12 of `game_design.md` holds the new table.
 

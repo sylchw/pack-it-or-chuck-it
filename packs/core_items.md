@@ -87,7 +87,7 @@ Before a pack is chosen, Moving Day runs with just these 8.
 
 ## Special passport stamps
 
-Every pack uses these 7, plus one stamp for each of its destinations and verdict titles.
+Every pack uses these 7, plus one stamp for each of its destinations and the 5 similarity stamps from the comparison screen.
 
 | id | Name | How to earn it |
 |---|---|---|

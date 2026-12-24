@@ -133,6 +133,8 @@ test("the first player opens the link sent back and sees the same head-to-head w
     args: await s2.getAttribute("data-arguments"),
   };
   expect(await s2.getAttribute("data-labels")).toBe("Them,You");
+  await expect(s2).toHaveAttribute("data-stamps-new", /\balike_(separate|debate|wavelength|suitcase)\b/);
+  await expect(s2).toHaveAttribute("data-toast", /new stamp|New stamp/);
 
   const again = await firstCtx.newPage();
   await again.goto(`/${back}`);
