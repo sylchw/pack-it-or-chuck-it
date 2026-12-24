@@ -15,6 +15,7 @@ export interface DealtItem {
   gold: boolean;
   group: Group;
   line: Line;
+  spicy?: boolean;
 }
 
 export interface Deal {
@@ -30,8 +31,11 @@ function pick<T>(rng: Rng, xs: T[], n: number): T[] {
   return shuffle(rng, xs).slice(0, n);
 }
 
+/** A spicy code's trip has a spicy item 1 time in this many. */
+export const SPICY_ONE_IN = 3;
+
 /** Rolls the trip and deals its 20 items. Draw order is fixed: changing it breaks old codes. */
-export function dealTrip(seed: number, core: Core, pack: Pack): Deal {
+export function dealTrip(seed: number, core: Core, pack: Pack, spicy = false): Deal {
   const rng = mulberry32(seed);
   const trip = rollTrip(rng, pack);
   const groups: Record<Group, DealtItem[]> = { home: [], both: [], hers: [], his: [], want: [] };
@@ -61,5 +65,17 @@ export function dealTrip(seed: number, core: Core, pack: Pack): Deal {
   for (const g of gold) g.gold = true;
 
   const bonuses = pick(rng, pack.bonuses, BONUS_OFFERED);
+  // Drawn last, so a trip without a spicy item deals exactly like a plain code.
+  if (spicy && core.spicy.length && int(rng, SPICY_ONE_IN) === 0) {
+    const wants = items.flatMap((it, i) => (it.group === "want" ? [i] : []));
+    const s = core.spicy[int(rng, core.spicy.length)];
+    const cloth = s.tags.includes("cloth");
+    if (wants.length) {
+      const at = wants[int(rng, wants.length)];
+      const v = tripValues(s, trip.tags);
+      const tenths = packedTenths(trip.bag, s.tenths, cloth);
+      items[at] = { id: s.id, name: s.name, tenths, him: v.him, her: v.her, home: false, cloth, gold: false, group: "want", line: s.line, spicy: true };
+    }
+  }
   return { trip, items, bonuses };
 }

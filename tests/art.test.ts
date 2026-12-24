@@ -35,4 +35,11 @@ describe("pack pictures", () => {
     const core = loadContent(`${__dirname}/../packs`).core.tripItems;
     expect(core.map((i) => i.id).filter((id) => !hasPicture(id))).toEqual([]);
   });
+
+  it("every spicy item has a picture (task 7.6)", async () => {
+    const { loadContent } = await import("../src/content/load");
+    const spicy = loadContent(`${__dirname}/../packs`).core.spicy;
+    expect(spicy.length).toBeGreaterThanOrEqual(6);
+    expect(spicy.map((i) => i.id).filter((id) => !hasPicture(id))).toEqual([]);
+  });
 });

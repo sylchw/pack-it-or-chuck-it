@@ -1,11 +1,10 @@
 import { drawSprite } from "../art/draw";
 import { drawCentered } from "../font";
 import { PALETTE } from "../palette";
-import { PLAYER_LABEL, type Player } from "../player";
 import { drawButton, inside, type Rect, reducedMotion } from "../ui";
 import type { Scene } from "./scene";
 
-export type TitleButton = "movingDay" | "dice" | "change" | "code" | "passport" | "today";
+export type TitleButton = "movingDay" | "dice" | "spicy" | "code" | "passport" | "today";
 
 interface TitleBtn {
   id: TitleButton;
@@ -14,7 +13,7 @@ interface TitleBtn {
   fill: string;
 }
 
-export function titleButtons(diceFirst: boolean, player: Player | null): TitleBtn[] {
+export function titleButtons(diceFirst: boolean, spicy: boolean | null): TitleBtn[] {
   const big = (y: number): Rect => ({ x: 20, y, w: 140, h: 24 });
   const small = (y: number): Rect => ({ x: 40, y, w: 100, h: 16 });
   const out: TitleBtn[] = diceFirst
@@ -29,12 +28,13 @@ export function titleButtons(diceFirst: boolean, player: Player | null): TitleBt
   out.push({ id: "today", label: "Today's trip", rect: { x: 8, y: 250, w: 80, h: 16 }, fill: PALETTE[9] });
   out.push({ id: "code", label: "Enter a code", rect: { x: 92, y: 250, w: 80, h: 16 }, fill: PALETTE[5] });
   out.push({ id: "passport", label: "Passport", rect: { x: 40, y: 270, w: 100, h: 16 }, fill: PALETTE[3] });
-  if (player) out.push({ id: "change", label: `${PLAYER_LABEL[player]} - change`, rect: { x: 30, y: 290, w: 120, h: 14 }, fill: PALETTE[5] });
+  if (spicy !== null) out.push({ id: "spicy", label: `Spicy: ${spicy ? "on" : "off"}`, rect: { x: 50, y: 290, w: 80, h: 14 }, fill: spicy ? PALETTE[8] : PALETTE[5] });
   return out;
 }
 
-export function titleScene(diceFirst: boolean, player: Player | null, on: (b: TitleButton) => void): Scene {
-  const buttons = titleButtons(diceFirst, player);
+/** `spicy` is null when this phone has not confirmed 18+, which hides the switch. */
+export function titleScene(diceFirst: boolean, spicy: boolean | null, on: (b: TitleButton) => void): Scene {
+  const buttons = titleButtons(diceFirst, spicy);
   return {
     name: "title",
     focusables: () => buttons.map((b) => b.rect),

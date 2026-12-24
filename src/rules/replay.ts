@@ -15,7 +15,7 @@ export interface Replay {
  */
 export function replay(core: Core, pack: Pack | undefined, scenario: Scenario, r: Result): Replay {
   if (scenario.level === "dice" && pack) {
-    const deal = dealTrip(scenario.seed, core, pack);
+    const deal = dealTrip(scenario.seed, core, pack, scenario.spicy);
     const earned = deal.bonuses.slice(0, r.bonuses);
     const packed = deal.items.flatMap((it, index) => {
       const a = r.actions[index];

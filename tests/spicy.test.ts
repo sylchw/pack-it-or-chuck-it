@@ -1,0 +1,58 @@
+import { describe, expect, it } from "vitest";
+import { loadContent } from "../src/content/load";
+import { PACK_IDS } from "../src/content/limits";
+import { dealTrip } from "../src/rules/deal";
+import { drawMovingDay } from "../src/rules/movingDay";
+
+const content = loadContent(`${__dirname}/../packs`);
+const spicyIds = new Set(content.core.spicy.map((i) => i.id));
+
+describe("spicy deals", () => {
+  it.each(PACK_IDS)("%s: never deals a spicy item without the flag", (id) => {
+    for (let seed = 0; seed < 2000; seed++)
+      expect(dealTrip(seed, content.core, content.packs[id]).items.some((i) => spicyIds.has(i.id) || i.spicy)).toBe(false);
+  });
+
+  it("Moving Day never has a spicy item", () => {
+    for (let seed = 0; seed < 500; seed++)
+      for (const id of PACK_IDS) expect(drawMovingDay(seed, content.core, content.packs[id]).deck.some((i) => spicyIds.has(i.id))).toBe(false);
+  });
+
+  it.each(PACK_IDS)("%s: about 1 spicy trip in 3 has one spicy item, in place of a want, with the rest of the deal unchanged", (id) => {
+    const pack = content.packs[id];
+    const n = 3000;
+    let hits = 0;
+    for (let seed = 0; seed < n; seed++) {
+      const plain = dealTrip(seed, content.core, pack);
+      const hot = dealTrip(seed, content.core, pack, true);
+      expect(hot.trip).toEqual(plain.trip);
+      expect(hot.bonuses).toEqual(plain.bonuses);
+      const changed = hot.items.flatMap((it, i) => (it.id !== plain.items[i].id ? [i] : []));
+      expect(changed.length).toBeLessThanOrEqual(1);
+      if (!changed.length) continue;
+      hits++;
+      const i = changed[0];
+      expect(plain.items[i].group).toBe("want");
+      expect(hot.items[i].spicy).toBe(true);
+      expect(spicyIds.has(hot.items[i].id)).toBe(true);
+      expect(hot.items[i].gold).toBe(false);
+      expect(hot.items.filter((x) => x.spicy).length).toBe(1);
+    }
+    expect(hits / n).toBeGreaterThan(0.29);
+    expect(hits / n).toBeLessThan(0.38);
+  });
+
+  it("every spicy item can be dealt", () => {
+    const seen = new Set<string>();
+    for (let seed = 0; seed < 4000; seed++) for (const i of dealTrip(seed, content.core, content.packs.singapore, true).items) if (i.spicy) seen.add(i.id);
+    expect([...seen].sort()).toEqual([...spicyIds].sort());
+  });
+
+  it("no spicy name or line is explicit, branded or gendered", () => {
+    const banned = /\b(sex|sexy|naked|nude|porn|he|she|him|her|husband|wife)\b/i;
+    for (const i of content.core.spicy) {
+      expect(banned.test(i.name), i.id).toBe(false);
+      expect(banned.test(i.line.text), i.id).toBe(false);
+    }
+  });
+});
