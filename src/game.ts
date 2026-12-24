@@ -26,8 +26,8 @@ import { diceScene } from "./scenes/dice";
 import type { Action } from "./rules/scoring";
 import { codeScene } from "./scenes/code";
 import { hintScene } from "./scenes/hint";
-import { headToHeadScene } from "./scenes/headToHead";
-import { headToHead } from "./rules/headToHead";
+import { bothLine, headToHeadScene } from "./scenes/headToHead";
+import { compare as compareResults } from "./rules/headToHead";
 import { notYetScene } from "./scenes/notYet";
 import { playScene, type RunItem, type RunResult } from "./scenes/play";
 import { resultsScene, resultsView } from "./scenes/results";
@@ -360,12 +360,11 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
       run.scenario.level === "dice" && run.pack
         ? dealTrip(run.scenario.seed, content.core, run.pack).items
         : drawMovingDay(run.scenario.seed, content.core, run.pack).deck.map(runItem);
-    const view = headToHead(items, a, b, [
-      replay(content.core, run.pack, run.scenario, a),
-      replay(content.core, run.pack, run.scenario, b),
-    ]);
+    const r0 = replay(content.core, run.pack, run.scenario, a);
+    const r1 = replay(content.core, run.pack, run.scenario, b);
+    const view = compareResults(items, a, b, showBack ? 1 : 0, [r0.forgive, r1.forgive]);
     const both = linkHash(run.scenarioCode, encodeResult(run.scenarioCode, a), encodeResult(run.scenarioCode, b));
-    director.report("coupleGap", String(view.coupleGap));
+    director.report("similarity", String(view.similarity));
     director.report("labels", view.labels.join(","));
     director.report("arguments", String(view.arguments.length));
     director.go(
@@ -379,12 +378,12 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
             const worst = view.arguments[view.arguments.length - 1];
             saveCard(
               {
-                heading: "COUPLE GAP",
-                big: String(view.coupleGap),
-                label: view.coupleLabel,
-                items: [],
-                facts: "",
-                argument: worst?.text ?? "",
+                heading: "ALIKE",
+                big: `${view.similarity}%`,
+                label: view.label,
+                items: view.arguments.slice(-3).map((x) => x.id),
+                facts: bothLine(view),
+                argument: worst ? `${worst.text} ${worst.joke}` : "We swiped everything the same way.",
                 address: location.host || "pack it or chuck it",
               },
               run.scenarioCode,

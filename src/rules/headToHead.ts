@@ -1,90 +1,88 @@
-import type { CodedAction, CodedPlayer, Result } from "./codes";
-import { type Action, points, score, type ScoredItem } from "./scoring";
+import type { CodedAction, Result } from "./codes";
 
-export interface NamedItem extends ScoredItem {
+export interface ComparedItem {
+  id: string;
   name: string;
+  gold?: boolean;
+  line: { text: string };
 }
 
-export const CODED_ACTION: Record<CodedAction, Action> = { 0: "PACK", 1: "KEEP", 2: "THROW", 3: "THROW" };
-const VERB: Record<CodedAction, string> = { 0: "packed it", 1: "kept it", 2: "threw it", 3: "dumped it" };
+const VERB: Record<CodedAction, string> = { 0: "packed", 1: "kept", 2: "chucked", 3: "chucked" };
+/** A dumped item counts as THROW. */
+const FINAL: Record<CodedAction, 0 | 1 | 2> = { 0: 0, 1: 1, 2: 2, 3: 2 };
 
-export type CoupleLabel = "Same brain" | "Healthy debate" | "Separate suitcases" | "Separate flights";
+export type SimilarityLabel = "Pack separately" | "Healthy debate" | "Same wavelength" | "Same suitcase";
 
-export function coupleLabel(gap: number): CoupleLabel {
-  if (gap <= 20) return "Same brain";
-  if (gap <= 50) return "Healthy debate";
-  if (gap <= 90) return "Separate suitcases";
-  return "Separate flights";
+export function similarityLabel(pct: number): SimilarityLabel {
+  if (pct < 40) return "Pack separately";
+  if (pct < 60) return "Healthy debate";
+  if (pct < 80) return "Same wavelength";
+  return "Same suitcase";
 }
 
-/** HIM and HER when one player picked each, otherwise PLAYER 1 and PLAYER 2. */
-export function playerLabels(a: CodedPlayer, b: CodedPlayer): [string, string] {
-  if (a === "him" && b === "her") return ["HIM", "HER"];
-  if (a === "her" && b === "him") return ["HER", "HIM"];
-  return ["PLAYER 1", "PLAYER 2"];
+/** 1 for the same final action, ½ when one of them kept it, 0 for packed against chucked. */
+export function agreement(a: CodedAction, b: CodedAction): number {
+  const x = FINAL[a];
+  const y = FINAL[b];
+  if (x === y) return 1;
+  return x === 1 || y === 1 ? 0.5 : 0;
 }
 
 export interface Argument {
+  id: string;
   name: string;
+  /** "Golf clubs. You: packed. Them: chucked." */
   text: string;
-  difference: number;
+  joke: string;
+  loss: number;
 }
 
-export interface HeadToHead {
-  labels: [string, string];
-  scores: [{ him: number; her: number }, { him: number; her: number }];
-  coupleGap: number;
-  coupleLabel: CoupleLabel;
+export interface Comparison {
+  similarity: number;
+  label: SimilarityLabel;
+  bothPacked: number;
+  bothChucked: number;
   /** Up to five, smallest disagreement first so the worst flips last. */
   arguments: Argument[];
+  /** Who is shown as You and Them, in the order of the two results. */
+  labels: ["You" | "Them", "You" | "Them"];
 }
 
-function swipes(items: NamedItem[], r: Result) {
-  return items.map((item, i) => ({ item, action: CODED_ACTION[r.actions[i] ?? 1] }));
-}
-
-export function headToHead(
-  items: NamedItem[],
-  a: Result,
-  b: Result,
-  extras: [{ perfect: boolean; forgive: number }, { perfect: boolean; forgive: number }] = [
-    { perfect: false, forgive: 0 },
-    { perfect: false, forgive: 0 },
-  ],
-): HeadToHead {
-  const sa = score(swipes(items, a), { cards: a.bonuses, ...extras[0] });
-  const sb = score(swipes(items, b), { cards: b.bonuses, ...extras[1] });
-  // Quick or lucky play (cards, forgive, perfect) must not change how different the couple looks.
-  const ra = score(swipes(items, a));
-  const rb = score(swipes(items, b));
-  const coupleGap = Math.round((Math.abs(ra.baseHim - rb.baseHim) + Math.abs(ra.baseHer - rb.baseHer)) / 2);
-  const labels = playerLabels(a.player, b.player);
-  const args: Argument[] = [];
-  items.forEach((item, i) => {
+/**
+ * Compares two results for the same deal. `you` is 0 when the viewer packed first
+ * (the sent-back link) and 1 when the viewer is the second player.
+ * Each forgive card turns that player's biggest remaining disagreement into a match.
+ */
+export function compare(items: ComparedItem[], a: Result, b: Result, you: 0 | 1, forgive: [number, number] = [0, 0]): Comparison {
+  const labels: Comparison["labels"] = you === 0 ? ["You", "Them"] : ["Them", "You"];
+  const rows = items.map((item, i) => {
     const xa = a.actions[i] ?? 1;
     const xb = b.actions[i] ?? 1;
-    if (xa === xb) return;
-    const m = item.gold ? 2 : 1;
-    const pa = CODED_ACTION[xa];
-    const pb = CODED_ACTION[xb];
-    const difference =
-      m * (Math.abs(points(pa, item.him, item.home) - points(pb, item.him, item.home)) + Math.abs(points(pa, item.her, item.home) - points(pb, item.her, item.home)));
-    args.push({ name: item.name, text: `${item.name}. ${labels[0]}: ${VERB[xa]}. ${labels[1]}: ${VERB[xb]}.`, difference });
+    const w = item.gold ? 2 : 1;
+    return { i, item, xa, xb, w, got: agreement(xa, xb) * w };
   });
-  const top = args
-    .map((x, i) => ({ x, i }))
-    .sort((p, q) => q.x.difference - p.x.difference || p.i - q.i)
+  const total = rows.reduce((s, r) => s + r.w, 0);
+  const byLoss = rows.filter((r) => r.got < r.w).sort((p, q) => q.w - q.got - (p.w - p.got) || p.i - q.i);
+  for (const r of byLoss.slice(0, forgive[0] + forgive[1])) r.got = r.w;
+  const points = rows.reduce((s, r) => s + r.got, 0);
+  const similarity = total === 0 ? 100 : Math.round((100 * points) / total);
+  const say = (r: (typeof rows)[number]) => {
+    const mine = you === 0 ? r.xa : r.xb;
+    const theirs = you === 0 ? r.xb : r.xa;
+    return `${r.item.name}. You: ${VERB[mine]}. Them: ${VERB[theirs]}.`;
+  };
+  const args = rows
+    .filter((r) => r.got < r.w)
+    .sort((p, q) => q.w - q.got - (p.w - p.got) || p.i - q.i)
     .slice(0, 5)
-    .map((p) => p.x)
+    .map((r) => ({ id: r.item.id, name: r.item.name, text: say(r), joke: r.item.line.text, loss: r.w - r.got }))
     .reverse();
   return {
+    similarity,
+    label: similarityLabel(similarity),
+    bothPacked: rows.filter((r) => FINAL[r.xa] === 0 && FINAL[r.xb] === 0).length,
+    bothChucked: rows.filter((r) => FINAL[r.xa] === 2 && FINAL[r.xb] === 2).length,
+    arguments: args,
     labels,
-    scores: [
-      { him: sa.him, her: sa.her },
-      { him: sb.him, her: sb.her },
-    ],
-    coupleGap,
-    coupleLabel: coupleLabel(coupleGap),
-    arguments: top,
   };
 }

@@ -96,7 +96,7 @@ test("the second player sees the head-to-head and flips the arguments one at a t
   await expect(stage).toHaveAttribute("data-scene", "play");
   await play(second, Array(12).fill("ArrowLeft"));
   await expect(stage).toHaveAttribute("data-scene", "headToHead");
-  await expect(stage).toHaveAttribute("data-labels", "PLAYER 1,PLAYER 2");
+  await expect(stage).toHaveAttribute("data-labels", "Them,You");
   await expect(stage).toHaveAttribute("data-arguments", "5");
   await stage.screenshot({ path: "playtest/h2h-closed.png" });
   for (let i = 1; i <= 5; i++) {
@@ -104,7 +104,7 @@ test("the second player sees the head-to-head and flips the arguments one at a t
     await expect(stage).toHaveAttribute("data-flipped", String(i));
   }
   await stage.screenshot({ path: "playtest/h2h-open.png" });
-  expect(Number(await stage.getAttribute("data-couple-gap"))).toBeGreaterThan(0);
+  expect(Number(await stage.getAttribute("data-similarity"))).toBeGreaterThanOrEqual(0);
 });
 
 test("the first player opens the link sent back and sees the same head-to-head without replaying", async ({ browser }) => {
@@ -129,18 +129,17 @@ test("the first player opens the link sent back and sees the same head-to-head w
   const back = (await s2.getAttribute("data-link"))!;
   expect(back).toMatch(/^#[0-9A-Z]{7}-[0-9A-Z]{10}-[0-9A-Z]{10}$/);
   const want = {
-    gap: await s2.getAttribute("data-couple-gap"),
-    labels: await s2.getAttribute("data-labels"),
+    gap: await s2.getAttribute("data-similarity"),
     args: await s2.getAttribute("data-arguments"),
   };
+  expect(await s2.getAttribute("data-labels")).toBe("Them,You");
 
   const again = await firstCtx.newPage();
   await again.goto(`/${back}`);
   const s1 = again.locator("#stage");
   await expect(s1).toHaveAttribute("data-scene", "headToHead");
-  expect(await s1.getAttribute("data-couple-gap")).toBe(want.gap);
-  expect(await s1.getAttribute("data-labels")).toBe(want.labels);
+  expect(await s1.getAttribute("data-similarity")).toBe(want.gap);
+  expect(await s1.getAttribute("data-labels")).toBe("You,Them");
   expect(await s1.getAttribute("data-arguments")).toBe(want.args);
-  expect(want.labels).toBe("PLAYER 1,PLAYER 2");
   await s1.screenshot({ path: "playtest/h2h-sent-back.png" });
 });

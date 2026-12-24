@@ -81,7 +81,7 @@ test("two players: link to head-to-head and back", async ({ browser }) => {
   for (const t of seen) expect(t).not.toMatch(/^-?\d+$|THE GAP|COUPLE GAP|% like/);
   await her.play(hers.slice(11));
   await expect(her.stage).toHaveAttribute("data-scene", "headToHead");
-  await expect(her.stage).toHaveAttribute("data-labels", "PLAYER 1,PLAYER 2");
+  await expect(her.stage).toHaveAttribute("data-labels", "Them,You");
   const args = Number(await her.stage.getAttribute("data-arguments"));
   expect(args).toBeGreaterThan(0);
   for (let i = 1; i <= args; i++) {
@@ -89,7 +89,7 @@ test("two players: link to head-to-head and back", async ({ browser }) => {
     await expect(her.stage).toHaveAttribute("data-flipped", String(i));
   }
   await her.stage.screenshot({ path: "playtest/phase2-3-her-head-to-head.png" });
-  const gap = await her.stage.getAttribute("data-couple-gap");
+  const gap = await her.stage.getAttribute("data-similarity");
   await her.tap(90, 286);
   await expect(her.stage).toHaveAttribute("data-share-outcome", "shared");
   const back = await her.lastShared();
@@ -99,8 +99,8 @@ test("two players: link to head-to-head and back", async ({ browser }) => {
   await himAgain.goto(back);
   const s = himAgain.locator("#stage");
   await expect(s).toHaveAttribute("data-scene", "headToHead");
-  expect(await s.getAttribute("data-couple-gap")).toBe(gap);
-  expect(await s.getAttribute("data-labels")).toBe("PLAYER 1,PLAYER 2");
+  expect(await s.getAttribute("data-similarity")).toBe(gap);
+  expect(await s.getAttribute("data-labels")).toBe("You,Them");
   expect(await s.getAttribute("data-arguments")).toBe(String(args));
   await s.screenshot({ path: "playtest/phase2-4-him-head-to-head.png" });
 
