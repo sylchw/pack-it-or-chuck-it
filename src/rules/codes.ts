@@ -2,6 +2,8 @@ import { CONTENT_VERSION } from "./constants";
 
 export const ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 export const SCENARIO_LEN = 7;
+/** Seeds are 23 bits; the 24th bit is the spicy flag. */
+export const MAX_SEED = 0x7fffff;
 export const RESULT_LEN = 10;
 export const RESULT_ACTIONS = 20;
 
@@ -13,6 +15,8 @@ export interface Scenario {
   pack: PackCode;
   level: "movingDay" | "dice";
   seed: number;
+  /** The trip may deal one 18+ item (section 0). */
+  spicy?: boolean;
 }
 
 /** 0 PACK, 1 KEEP, 2 THROW, 3 packed then dumped. */
@@ -74,8 +78,13 @@ function checksum(data: bigint, dataBits: number, checkBits: number, extra: numb
 
 export function encodeScenario(s: Scenario): string {
   const pack = PACK_CODES.indexOf(s.pack);
-  if (pack < 0 || s.version < 0 || s.version > 15 || s.seed < 0 || s.seed > 0xffffff) throw new Error("scenario out of range");
-  const data = (BigInt(s.version) << 27n) | (BigInt(pack) << 25n) | (BigInt(s.level === "dice" ? 1 : 0) << 24n) | BigInt(s.seed);
+  if (pack < 0 || s.version < 0 || s.version > 15 || s.seed < 0 || s.seed > MAX_SEED) throw new Error("scenario out of range");
+  const data =
+    (BigInt(s.version) << 27n) |
+    (BigInt(pack) << 25n) |
+    (BigInt(s.level === "dice" ? 1 : 0) << 24n) |
+    (BigInt(s.spicy ? 1 : 0) << 23n) |
+    BigInt(s.seed);
   return toChars((data << 4n) | BigInt(checksum(data, 31, 4)), SCENARIO_LEN);
 }
 
@@ -93,7 +102,8 @@ export function decodeScenario(code: string): { ok: true; scenario: Scenario } |
       version,
       pack: PACK_CODES[Number((data >> 25n) & 3n)],
       level: (data >> 24n) & 1n ? "dice" : "movingDay",
-      seed: Number(data & 0xffffffn),
+      seed: Number(data & BigInt(MAX_SEED)),
+      ...(((data >> 23n) & 1n) === 1n ? { spicy: true } : {}),
     },
   };
 }

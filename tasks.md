@@ -86,7 +86,7 @@ Set this to `singapore`, `aussie` or `aussie_asian`. Everything before task 1.13
 
 From the owner on 2026-12-24. The rules are in `game_design.md` section 0. These change scores, deals and codes on purpose, so old codes stop opening.
 
-- [ ] **7.1 Codes v2.** Content version 2, the spicy flag, a 23-bit seed. *Done when:* 1,000 random v2 codes round-trip, a v1 code shows the older-version message, and 90% of single-character mistakes are still caught.
+- [x] **7.1 Codes v2.** Content version 2, the spicy flag, a 23-bit seed. *Done when:* 1,000 random v2 codes round-trip, a v1 code shows the older-version message, and 90% of single-character mistakes are still caught.
 - [ ] **7.2 No judges in play.** Remove the judge faces and the player pick. Each swipe still gets an instant reaction: fly-off, sound, buzz and a short word such as "Packed!". Jokes show without a speaker. *Done when:* no "HIM" or "HER" text or judge picture appears from the title to the end of a run, and swipe feedback still starts within 100 ms.
 - [ ] **7.3 Solo results without a score.** The screen in section 0. *Done when:* no score, gap or percentage shows, nothing is cut off at 360 px, and Send to a friend is the main button.
 - [ ] **7.4 The comparison.** Similarity, its label, both-packed and both-chucked counts, the arguments flipping one at a time, `forgive` cards, You and Them labels, the share card and the sent-back link. *Done when:* tests cover the scoring rules and every label band, and a two-player Playwright run goes from link to comparison and back.
@@ -151,6 +151,8 @@ From the beta test on 2026-12-24. "Simulated" means the section 12 players on th
 ## Log
 
 Newest first: date, task, what changed.
+
+- 2026-12-24, 7.1: Codes v2: content version 2, seeds are 23 bits and the freed bit is the spicy flag (optional on `Scenario`, decoded only when set). Tests round-trip 1,000 random spicy codes and the 0 and max seeds, refuse a real v1 code with the older-version message, and still catch 97.2% of single-character mistakes. Today's trip seed is now the first 23 bits.
 
 - 2026-12-24, redesign (owner request): No HIM/HER judges or solo score; two players see how similar their priorities are. Added an 18+ spicy mode and a backpack-only bag. Rewrote `north_star.md`, added `game_design.md` section 0, added tasks 7.1 to 7.10 ahead of the beta tasks, adjusted 5.17 and 5.19 and superseded 5.21.
 - 2026-12-24, tutorial (owner request): The first three Moving Day items now show a hand dragging the item right, down and left, with a dotted trail, an arrow and the matching button outlined; reduced motion shows it still. After those three swipes, item 4 waits with no timer behind a "How the judges score" card (pack needs, chuck wants, keep is half, home things stay home, the gap) that marks the player's own three swipes HIM+/- and HER+/-, with no numbers; the next swipe closes it. Unit tests cover the motion and the card's fit; Playwright checks the three demos move, reduced motion holds still, and the card waits 6 s without a time-out. The round test's time-out moved from item 4 to item 5.
