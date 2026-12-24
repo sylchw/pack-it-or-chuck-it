@@ -15,14 +15,15 @@ test("a Moving Day run completes with swipes and time-outs", async ({ page }) =>
   await swipe("ArrowRight");
   await swipe("ArrowDown");
   await swipe("ArrowLeft");
+  await swipe("ArrowRight");
   await page.waitForTimeout(5200);
-  for (let i = 0; i < 5; i++) await swipe("ArrowRight");
+  for (let i = 0; i < 4; i++) await swipe("ArrowRight");
   await page.waitForTimeout(2700);
   await swipe("ArrowLeft");
   await swipe("ArrowRight");
   await expect(stage).toHaveAttribute("data-scene", "results");
   await expect(stage).toHaveAttribute("data-reveal", "done", { timeout: 8000 });
-  await expect(stage).toHaveAttribute("data-actions", "PACK,KEEP,THROW,KEEP,PACK,PACK,PACK,PACK,PACK,KEEP,THROW,PACK");
+  await expect(stage).toHaveAttribute("data-actions", "PACK,KEEP,THROW,PACK,KEEP,PACK,PACK,PACK,PACK,KEEP,THROW,PACK");
   await expect(stage).toHaveAttribute("data-timeouts", "2");
   await stage.screenshot({ path: "playtest/round-results.png" });
 });

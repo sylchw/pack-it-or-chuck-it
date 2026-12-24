@@ -53,6 +53,8 @@ export function newSeed(): number {
 }
 
 const CODED: Record<Action, CodedAction> = { PACK: 0, KEEP: 1, THROW: 2 };
+/** Moving Day shows each swipe once, in the order the coaching lines teach them. */
+const TUTORIAL_SWIPES: Action[] = ["PACK", "KEEP", "THROW"];
 
 export interface Run {
   scenario: Scenario;
@@ -229,6 +231,8 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
     director.go(
       playScene(director, "movingDay", draw.deck.map(runItem), draw.bonuses, (r) => done(run, r), {
         coach: (i) => coachLine(i, draw.deck.length, rush),
+        demo: (i) => TUTORIAL_SWIPES[i] ?? null,
+        explainAt: TUTORIAL_SWIPES.length,
         onSkip: dice,
         setupLine: run.pack?.setupLine,
         labels: run.pack?.actions,
