@@ -1,86 +1,107 @@
 import { describe, expect, it } from "vitest";
 import { loadContent } from "../src/content/load";
-import { textLog } from "../src/font";
+import { textLog, textWidth } from "../src/font";
 import { runItem } from "../src/game";
-import type { CodedAction, CodedPlayer, Result } from "../src/rules/codes";
-import { coupleLabel, headToHead, playerLabels } from "../src/rules/headToHead";
+import type { CodedAction, Result } from "../src/rules/codes";
+import { agreement, compare, similarityLabel } from "../src/rules/headToHead";
 import { drawMovingDay } from "../src/rules/movingDay";
-import { drawHeadToHead } from "../src/scenes/headToHead";
+import { bothLine, CARD_H, CARD_Y, cardLines, drawHeadToHead } from "../src/scenes/headToHead";
 
 const content = loadContent(`${__dirname}/../packs`);
 const items = drawMovingDay(11, content.core, content.packs.singapore).deck.map(runItem);
-
-const r = (player: CodedPlayer, actions: CodedAction[], bonuses = 0): Result => ({ player, actions, bonuses });
-const allPack = Array(12).fill(0) as CodedAction[];
-const allThrow = Array(12).fill(2) as CodedAction[];
+const r = (actions: CodedAction[], bonuses = 0): Result => ({ player: "judge", actions, bonuses });
+const all = (a: CodedAction) => Array(12).fill(a) as CodedAction[];
 const mixed = [0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2] as CodedAction[];
 
-describe("couple gap", () => {
+describe("agreement", () => {
+  it("scores 1 for the same swipe, ½ with a keep, 0 for pack against chuck, and a dump as chuck", () => {
+    expect(agreement(0, 0)).toBe(1);
+    expect(agreement(2, 3)).toBe(1);
+    expect(agreement(0, 1)).toBe(0.5);
+    expect(agreement(1, 3)).toBe(0.5);
+    expect(agreement(0, 2)).toBe(0);
+    expect(agreement(3, 0)).toBe(0);
+  });
+});
+
+describe("similarity labels", () => {
   it.each([
-    [0, "Same brain"],
-    [20, "Same brain"],
-    [21, "Healthy debate"],
-    [50, "Healthy debate"],
-    [51, "Separate suitcases"],
-    [90, "Separate suitcases"],
-    [91, "Separate flights"],
-  ])("%i is %s", (g, label) => expect(coupleLabel(g)).toBe(label));
+    [0, "Pack separately"],
+    [39, "Pack separately"],
+    [40, "Healthy debate"],
+    [59, "Healthy debate"],
+    [60, "Same wavelength"],
+    [79, "Same wavelength"],
+    [80, "Same suitcase"],
+    [100, "Same suitcase"],
+  ])("%i%% is %s", (pct, label) => expect(similarityLabel(pct)).toBe(label));
+});
 
-  it("averages the distance on both judges and ignores card bonuses", () => {
-    const h = headToHead(items, r("him", allPack), r("her", allThrow));
-    const h2 = headToHead(items, r("him", allPack, 3), r("her", allThrow));
-    expect(h2.coupleGap).toBe(h.coupleGap);
-    expect(h2.scores[0].him).toBe(h.scores[0].him + 15);
-    const h3 = headToHead(items, r("him", allPack, 2), r("her", allThrow, 2), [
-      { perfect: true, forgive: 2 },
-      { perfect: false, forgive: 2 },
-    ]);
-    expect(h3.coupleGap).toBe(h.coupleGap);
-    const same = headToHead(items, r("him", mixed), r("her", mixed));
-    expect(same.coupleGap).toBe(0);
-    expect(same.arguments).toEqual([]);
+describe("compare", () => {
+  it("is 100% for the same swipes and 0% for packing against chucking everything", () => {
+    expect(compare(items, r(mixed), r(mixed), 1)).toMatchObject({ similarity: 100, label: "Same suitcase", arguments: [] });
+    expect(compare(items, r(all(0)), r(all(2)), 1)).toMatchObject({ similarity: 0, label: "Pack separately", bothPacked: 0, bothChucked: 0 });
+    expect(compare(items, r(all(0)), r(all(1)), 1).similarity).toBe(50);
+  });
+
+  it("counts gold items twice", () => {
+    const gold = items.map((it, i) => ({ ...it, gold: i === 0 }));
+    const a = r(all(0));
+    const b = r([2, ...Array(11).fill(0)] as CodedAction[]);
+    expect(compare(items, a, b, 1).similarity).toBe(Math.round((100 * 11) / 12));
+    expect(compare(gold, a, b, 1).similarity).toBe(Math.round((100 * 11) / 13));
+  });
+
+  it("counts what both packed and both chucked", () => {
+    const v = compare(items, r(mixed), r(all(0)), 1);
+    expect(v.bothPacked).toBe(4);
+    expect(v.bothChucked).toBe(0);
+  });
+
+  it("lists up to five disagreements, worst last, and names You and Them from the viewer's side", () => {
+    const second = compare(items, r(all(0)), r(mixed), 1);
+    expect(second.labels).toEqual(["Them", "You"]);
+    expect(second.arguments).toHaveLength(5);
+    const losses = second.arguments.map((x) => x.loss);
+    expect([...losses].sort((p, q) => p - q)).toEqual(losses);
+    expect(second.arguments.at(-1)!.text).toMatch(/You: chucked\. Them: packed\.$/);
+    const first = compare(items, r(all(0)), r(mixed), 0);
+    expect(first.labels).toEqual(["You", "Them"]);
+    expect(first.arguments.at(-1)!.text).toMatch(/You: packed\. Them: chucked\.$/);
+  });
+
+  it("forgive cards turn the biggest disagreements into matches", () => {
+    const base = compare(items, r(all(0)), r(all(2)), 1);
+    const one = compare(items, r(all(0)), r(all(2)), 1, [1, 0]);
+    const three = compare(items, r(all(0)), r(all(2)), 1, [1, 2]);
+    expect(one.similarity).toBe(Math.round(100 / 12));
+    expect(three.similarity).toBe(Math.round(300 / 12));
+    expect(base.similarity).toBe(0);
   });
 });
 
-describe("labels", () => {
-  it.each<[CodedPlayer, CodedPlayer, [string, string]]>([
-    ["him", "her", ["HIM", "HER"]],
-    ["her", "him", ["HER", "HIM"]],
-    ["him", "him", ["PLAYER 1", "PLAYER 2"]],
-    ["her", "her", ["PLAYER 1", "PLAYER 2"]],
-    ["judge", "her", ["PLAYER 1", "PLAYER 2"]],
-    ["judge", "judge", ["PLAYER 1", "PLAYER 2"]],
-  ])("%s and %s read as %j", (a, b, labels) => {
-    expect(playerLabels(a, b)).toEqual(labels);
-    const h = headToHead(items, r(a, allPack), r(b, mixed));
-    for (const arg of h.arguments) expect(arg.text).toMatch(new RegExp(`\\. ${labels[0]}: \\w+ it\\. ${labels[1]}: \\w+ it\\.$`));
-  });
-});
-
-describe("tonight's arguments", () => {
-  it("lists up to five differently swiped items, smallest disagreement first", () => {
-    const h = headToHead(items, r("him", allPack), r("her", allThrow));
-    expect(h.arguments).toHaveLength(5);
-    const d = h.arguments.map((a) => a.difference);
-    expect([...d].sort((a, b) => a - b)).toEqual(d);
-    expect(h.arguments[0].text).toMatch(/HIM: packed it\. HER: threw it\.$/);
-  });
-
-  it("fits on the stage for every pairing", () => {
+describe("comparison screen", () => {
+  it("fits every card on the stage with the longest names and jokes", () => {
+    const long = [...content.core.movingDay, ...Object.values(content.packs).flatMap((p) => p.movingDay)]
+      .map(runItem)
+      .sort((a, b) => b.name.length + b.line.text.length - a.name.length - a.line.text.length)
+      .slice(0, 12);
+    const v = compare(long, r(all(0)), r(all(2)), 1);
+    for (const a of v.arguments) expect(cardLines(a).length * 9).toBeLessThanOrEqual(CARD_H - 2);
     const rects: { x: number; y: number; w: number; h: number }[] = [];
     const ctx = { fillStyle: "", fillRect: (x: number, y: number, w: number, h: number) => rects.push({ x, y, w, h }) } as unknown as CanvasRenderingContext2D;
-    for (const [a, b] of [["him", "her"], ["him", "him"], ["her", "her"], ["judge", "judge"]] as [CodedPlayer, CodedPlayer][]) {
-      const h = headToHead(items, r(a, allPack, 3), r(b, allThrow));
-      textLog.lines = [];
-      textLog.on = true;
-      drawHeadToHead(ctx, h, 5, true);
-      textLog.on = false;
-      for (const l of textLog.lines) expect(l.x + l.w, l.text).toBeLessThanOrEqual(180);
-      const cards = textLog.lines.filter((l) => l.y >= 120 && l.y < 278);
-      for (const l of cards) expect(l.y + l.h).toBeLessThanOrEqual(276);
+    textLog.lines = [];
+    textLog.on = true;
+    drawHeadToHead(ctx, v, 5, true);
+    textLog.on = false;
+    for (const q of rects) expect(q.x >= 0 && q.y >= 0 && q.x + q.w <= 180 && q.y + q.h <= 320).toBe(true);
+    for (const l of textLog.lines) {
+      expect(l.x, l.text).toBeGreaterThanOrEqual(0);
+      expect(l.x + l.w, l.text).toBeLessThanOrEqual(180);
+      if (l.y >= CARD_Y && l.y < 276) expect(l.y + l.h, l.text).toBeLessThanOrEqual(276);
+      expect(l.text).not.toMatch(/\bHIM\b|\bHER\b/);
     }
-    for (const q of rects) {
-      expect(q.x >= 0 && q.y >= 0 && q.x + q.w <= 180 && q.y + q.h <= 320).toBe(true);
-    }
+    expect(textLog.lines.map((l) => l.text)).toContain(`${v.similarity}%`);
+    expect(textWidth(bothLine({ ...v, bothPacked: 20, bothChucked: 20 }))).toBeLessThanOrEqual(180);
   });
 });

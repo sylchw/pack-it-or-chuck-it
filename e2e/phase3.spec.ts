@@ -102,6 +102,6 @@ test("roll, scale, floor, results and head-to-head", async ({ browser }) => {
   await expect(s2).toHaveAttribute("data-trip", trip!);
   await through(her, (i) => (i % 2 ? "ArrowLeft" : "ArrowDown"), "her");
   await expect(s2).toHaveAttribute("data-scene", "headToHead");
-  await expect(s2).toHaveAttribute("data-labels", "PLAYER 1,PLAYER 2");
+  await expect(s2).toHaveAttribute("data-labels", "Them,You");
   await s2.screenshot({ path: "playtest/phase3-her-5-head-to-head.png" });
 });
