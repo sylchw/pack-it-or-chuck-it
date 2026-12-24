@@ -22,7 +22,7 @@ test("stamps are earned, noticed on the results screen and survive a reload", as
   await page.goto("/");
   const stage = await moving(page);
   const fresh = (await stage.getAttribute("data-stamps-new"))!.split(",");
-  expect(fresh[0]).toMatch(/^verdict_/);
+  expect(fresh).toContain("on_fire");
   await expect(stage).toHaveAttribute("data-toast", new RegExp(`(New stamp|${fresh.length} new stamps): .*\\. ${fresh.length} of 18$`));
   await stage.screenshot({ path: "playtest/stamp-notice.png" });
 

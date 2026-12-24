@@ -26,6 +26,7 @@ async function openEntry(page: Page) {
   await page.goto("/");
   await tap(page, 132, 258);
   await expect(page.locator("#stage")).toHaveAttribute("data-scene", "code");
+  await expect(page.locator("#code-input")).toBeFocused();
 }
 
 const codeFor = (seed: number) => encodeScenario({ version: CONTENT_VERSION, pack: "singapore", level: "movingDay", seed });

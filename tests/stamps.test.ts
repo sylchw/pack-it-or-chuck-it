@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { loadContent } from "../src/content/load";
 import { textLog } from "../src/font";
 import { passportScene, stampCell } from "../src/scenes/passport";
-import { earnStamps, ownedStamps, roundStamps, stampList } from "../src/stamps";
+import { comparisonStamps, earnStamps, ownedStamps, roundStamps, stampList } from "../src/stamps";
 
 const content = loadContent(`${__dirname}/../packs`);
 
@@ -21,30 +21,52 @@ describe("passport stamps", () => {
     (globalThis as unknown as { localStorage: MemoryStorage }).localStorage = new MemoryStorage();
   });
 
-  it("has 18 stamps in every pack: 6 destinations, 5 verdicts, 7 special", () => {
+  it("has 18 stamps in every pack: 6 destinations, 5 similarity, 7 special", () => {
     for (const p of Object.values(content.packs)) {
       const s = stampList(content.core, p);
       expect(s).toHaveLength(18);
       expect(new Set(s.map((x) => x.id)).size).toBe(18);
+      expect(s.filter((x) => x.id.startsWith("alike_")).map((x) => x.name)).toEqual(["Pack separately", "Healthy debate", "Same wavelength", "Same suitcase", "Twins"]);
     }
   });
 
   it("awards stamps from what happened in a round", () => {
     expect(
-      roundStamps({ level: "trip", destination: "bali", verdict: "HIS", bag: 7, outcome: "saved", perfect: true, playerDumps: 0, golden: true, bestQuickRun: 9, threwPassport: true, domestic: false }).sort(),
-    ).toEqual(["dest_bali", "golden", "light_traveller", "no_passport", "on_fire", "perfect_pack", "saved", "verdict_HIS"].sort());
-    expect(roundStamps({ level: "trip", destination: "batam", verdict: "CHAOS", bag: 20, outcome: "over", playerDumps: 4, bestQuickRun: 2, threwPassport: true, domestic: true })).toEqual([
-      "verdict_CHAOS",
+      roundStamps({ level: "trip", destination: "bali", bag: 7, outcome: "saved", perfect: true, playerDumps: 0, golden: true, bestQuickRun: 9, threwPassport: true, domestic: false }).sort(),
+    ).toEqual(["dest_bali", "golden", "light_traveller", "no_passport", "on_fire", "perfect_pack", "saved"].sort());
+    expect(roundStamps({ level: "trip", destination: "batam", bag: 20, outcome: "over", playerDumps: 4, bestQuickRun: 2, threwPassport: true, domestic: true })).toEqual([
       "dest_batam",
       "bin_donor",
     ]);
-    expect(roundStamps({ level: "movingDay", verdict: "MIDDLE", bestQuickRun: 3 })).toEqual(["verdict_MIDDLE"]);
+    expect(roundStamps({ level: "trip", destination: "bali", bag: "backpack", outcome: "clear", bestQuickRun: 0 })).toContain("light_traveller");
+    expect(roundStamps({ level: "movingDay", bestQuickRun: 3 })).toEqual([]);
+  });
+
+  it("awards a similarity stamp on the comparison, and Twins at 100%", () => {
+    expect(comparisonStamps(0)).toEqual(["alike_separate"]);
+    expect(comparisonStamps(39)).toEqual(["alike_separate"]);
+    expect(comparisonStamps(40)).toEqual(["alike_debate"]);
+    expect(comparisonStamps(60)).toEqual(["alike_wavelength"]);
+    expect(comparisonStamps(80)).toEqual(["alike_suitcase"]);
+    expect(comparisonStamps(99)).toEqual(["alike_suitcase"]);
+    expect(comparisonStamps(100)).toEqual(["alike_suitcase", "alike_twins"]);
+  });
+
+  it("every stamp in every pack can be earned", () => {
+    const earnable = new Set<string>([
+      ...[0, 50, 70, 100].flatMap(comparisonStamps),
+      ...roundStamps({ level: "trip", bag: 7, outcome: "saved", perfect: true, playerDumps: 4, golden: true, bestQuickRun: 9, threwPassport: true, domestic: false }),
+    ]);
+    for (const p of Object.values(content.packs)) {
+      for (const d of p.destinations) for (const id of roundStamps({ level: "trip", destination: d.id, bestQuickRun: 0 })) earnable.add(id);
+      expect(stampList(content.core, p).filter((s) => !earnable.has(s.id)).map((s) => s.id)).toEqual([]);
+    }
   });
 
   it("are saved by id, survive a reload and are only new once", () => {
-    expect(earnStamps("singapore", ["verdict_HIS", "golden"])).toEqual(["verdict_HIS", "golden"]);
+    expect(earnStamps("singapore", ["alike_debate", "golden"])).toEqual(["alike_debate", "golden"]);
     expect(earnStamps("singapore", ["golden", "saved"])).toEqual(["saved"]);
-    expect([...ownedStamps("singapore")].sort()).toEqual(["golden", "saved", "verdict_HIS"]);
+    expect([...ownedStamps("singapore")].sort()).toEqual(["alike_debate", "golden", "saved"]);
     expect(ownedStamps("aussie").size).toBe(0);
   });
 

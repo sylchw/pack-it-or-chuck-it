@@ -17,8 +17,7 @@ import { bagLabel } from "./rules/trip";
 import { weighIn } from "./rules/scale";
 import { replay } from "./rules/replay";
 import { todaySeed } from "./rules/today";
-import { score, verdict } from "./rules/scoring";
-import { earnStamps, ownedStamps, roundStamps, stampList } from "./stamps";
+import { comparisonStamps, earnStamps, ownedStamps, roundStamps, stampList } from "./stamps";
 import { passportScene } from "./scenes/passport";
 import { scaleScene } from "./scenes/scale";
 import { floorScene } from "./scenes/floor";
@@ -304,6 +303,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
     const resultCode = encodeResult(run.scenarioCode, mine);
     const view = resultsView(r, run.pack, { outcome: extra.outcome, perfect: extra.perfect });
     let stampNotice: string | null = null;
+    let roundFresh: string[] = [];
     if (run.pack) {
       const t = extra.trip?.trip;
       const passportIndex = extra.trip?.items.findIndex((i) => i.id === "passport") ?? -1;
@@ -311,7 +311,6 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
         level: t ? "trip" : "movingDay",
         destination: t?.destination.id,
         domestic: t?.tags.includes("domestic"),
-        verdict: verdict(score(r.items.map((item, i) => ({ item, action: r.actions[i] })), { cards: r.cards, perfect: !!extra.perfect })),
         bag: t?.bag,
         outcome: extra.outcome,
         perfect: extra.perfect,
@@ -320,13 +319,9 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
         bestQuickRun: played.bestQuick,
         threwPassport: passportIndex >= 0 && r.actions[passportIndex] === "THROW",
       });
-      const fresh = earnStamps(run.pack.id, ids, stampMemory(run.pack.id));
-      const list = stampList(content.core, run.pack);
-      director.report("stampsNew", fresh.join(","));
-      if (fresh.length) {
-        const names = fresh.map((id) => list.find((s) => s.id === id)?.name ?? id);
-        stampNotice = `${names.length > 1 ? `${names.length} new stamps` : "New stamp"}: ${names[0]}. ${stampMemory(run.pack.id).size} of ${list.length}`;
-      }
+      roundFresh = earnStamps(run.pack.id, ids, stampMemory(run.pack.id));
+      director.report("stampsNew", roundFresh.join(","));
+      stampNotice = noticeFor(run.pack, roundFresh);
     }
     stage.canvas.dataset.actions = r.actions.join(",");
     stage.canvas.dataset.coded = mine.actions.join(",");
@@ -337,11 +332,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
     if (run.earlier.length > 0) {
       const first = run.earlier[0];
       stage.canvas.dataset.link = linkHash(run.scenarioCode, encodeResult(run.scenarioCode, first), resultCode);
-      compare(run, first, mine, true);
-      if (stampNotice) {
-        director.toast(stampNotice);
-        playStamp();
-      }
+      compare(run, first, mine, true, roundFresh);
       return;
     }
     director.go(
@@ -382,7 +373,14 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
     );
   };
 
-  const compare = (run: Run, a: Result, b: Result, showBack: boolean) => {
+  const noticeFor = (pack: Pack, fresh: string[]): string | null => {
+    if (!fresh.length) return null;
+    const list = stampList(content.core, pack);
+    const names = fresh.map((id) => list.find((s) => s.id === id)?.name ?? id);
+    return `${names.length > 1 ? `${names.length} new stamps` : "New stamp"}: ${names[0]}. ${stampMemory(pack.id).size} of ${list.length}`;
+  };
+
+  const compare = (run: Run, a: Result, b: Result, showBack: boolean, roundFresh: string[] = []) => {
     const items: RunItem[] =
       run.scenario.level === "dice" && run.pack
         ? dealTrip(run.scenario.seed, content.core, run.pack, run.scenario.spicy).items
@@ -420,6 +418,15 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
         (n) => director.report("flipped", String(n)),
       ),
     );
+    if (run.pack) {
+      const fresh = [...roundFresh, ...earnStamps(run.pack.id, comparisonStamps(view.similarity), stampMemory(run.pack.id))];
+      director.report("stampsNew", fresh.join(","));
+      const notice = noticeFor(run.pack, fresh);
+      if (notice) {
+        director.toast(notice);
+        playStamp();
+      }
+    }
   };
 
   (window as unknown as { __textLog: typeof textLog }).__textLog = textLog;

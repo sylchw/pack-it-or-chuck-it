@@ -67,3 +67,35 @@ test.describe("reduced motion", () => {
     await stage.screenshot({ path: "playtest/demo-pack-calm.png" });
   });
 });
+
+test.describe("on a 360 px phone", () => {
+  test.use({ viewport: { width: 360, height: 640 } });
+  test("the tutorial card fits the screen", async ({ page }) => {
+    test.setTimeout(30000);
+    await page.goto("/?seed=4");
+    const stage = page.locator("#stage");
+    for (const key of ["ArrowRight", "ArrowDown", "ArrowLeft"]) {
+      await page.waitForTimeout(300);
+      await page.keyboard.press(key);
+    }
+    await expect(stage).toHaveAttribute("data-explain", "on");
+    const box = (await stage.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(360);
+    const lines = await page.evaluate(
+      () =>
+        new Promise<{ text: string; x: number; w: number }[]>((r) => {
+          const t = (window as unknown as { __textLog: { on: boolean; lines: { text: string; x: number; w: number }[] } }).__textLog;
+          t.lines = [];
+          t.on = true;
+          requestAnimationFrame(() => ((t.on = false), r(t.lines)));
+        }),
+    );
+    expect(lines.map((l) => l.text)).toContain("HOW IT WORKS");
+    for (const l of lines) {
+      expect(l.x, l.text).toBeGreaterThanOrEqual(0);
+      expect(l.x + l.w, l.text).toBeLessThanOrEqual(180);
+    }
+    await stage.screenshot({ path: "playtest/scoring-card-360.png" });
+  });
+});

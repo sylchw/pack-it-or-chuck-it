@@ -350,7 +350,7 @@ The old gap rows are gone with the judges. Real players have not been tested, so
 
 **The next round is one tap away.** From **Roll again** to the first item takes 5 seconds or less: the dice tumble, the trip appears in one sentence, and it starts.
 
-**Passport stamps.** Each pack has a passport with 18 stamps: 6 for destinations, 5 for verdicts and 7 special ones listed in `packs/core_items.md`. Finishing a round can earn several. Missing special stamps show as "???" with a dark outline. Progress is saved on that phone only, by stamp id, and the game still works if the browser refuses to save.
+**Passport stamps.** Each pack has a passport with 18 stamps: 6 for destinations, 5 for similarity (Pack separately, Healthy debate, Same wavelength, Same suitcase, and Twins at 100%), earned on the comparison screen, and 7 special ones listed in `packs/core_items.md`. Finishing a round can earn several. Missing special stamps show as "???" with a dark outline. Progress is saved on that phone only, by stamp id, and the game still works if the browser refuses to save.
 
 **Today's trip.** A title button gives everyone in the world the same roll for the day, so couples and followers can compare without sending a code first.
 
