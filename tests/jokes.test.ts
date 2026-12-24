@@ -7,6 +7,7 @@ const content = loadContent(`${__dirname}/../packs`);
 const lines = [
   ...content.core.tripItems,
   ...content.core.movingDay,
+  ...content.core.spicy,
   ...Object.values(content.packs).flatMap((p) => [...p.items, ...p.movingDay]),
 ].map((i) => i.line.text);
 
