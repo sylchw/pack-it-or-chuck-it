@@ -275,7 +275,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
       bonuses: r.cards,
     };
     const resultCode = encodeResult(run.scenarioCode, mine);
-    const view = resultsView(r, run.pack, extra.perfect);
+    const view = resultsView(r, run.pack, { outcome: extra.outcome, perfect: extra.perfect });
     let stampNotice: string | null = null;
     if (run.pack) {
       const t = extra.trip?.trip;
@@ -284,7 +284,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
         level: t ? "trip" : "movingDay",
         destination: t?.destination.id,
         domestic: t?.tags.includes("domestic"),
-        verdict: verdict(score(r.items.map((item, i) => ({ item, action: r.actions[i] })), { cards: r.cards, perfect: !!extra.perfect, forgive: view.forgive.length })),
+        verdict: verdict(score(r.items.map((item, i) => ({ item, action: r.actions[i] })), { cards: r.cards, perfect: !!extra.perfect })),
         bag: t?.bag,
         outcome: extra.outcome,
         perfect: extra.perfect,
@@ -306,7 +306,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
     stage.canvas.dataset.timeouts = String(r.timedOut.filter(Boolean).length);
     stage.canvas.dataset.resultCode = resultCode;
     stage.canvas.dataset.link = linkHash(run.scenarioCode, resultCode);
-    director.report("gap", String(view.gap));
+    director.report("fate", view.fate);
     if (run.earlier.length > 0) {
       const first = run.earlier[0];
       stage.canvas.dataset.link = linkHash(run.scenarioCode, encodeResult(run.scenarioCode, first), resultCode);
@@ -327,21 +327,22 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
           else if (b === "home") title();
           else if (b === "send") send(linkHash(run.scenarioCode, resultCode), run.scenarioCode);
           else {
-            const top = view.argued[0];
+            const top = view.picks[0];
             saveCard(
               {
-                heading: "THE GAP",
-                gap: view.gap,
-                label: view.title,
-                rows: [{ name: "", him: view.him, her: view.her }],
-                argument: top ? `${top.name}. ${top.line}` : "",
+                heading: "MY BAG",
+                big: view.fate,
+                label: extra.trip ? tripLine(extra.trip) : "Moving Day",
+                items: view.picks.map((p) => p.id),
+                facts: `PACKED ${view.counts.packed}  KEPT ${view.counts.kept}  CHUCKED ${view.counts.chucked}`,
+                argument: top ? `${top.name}: ${top.line} How alike do we pack?` : "How alike do we pack?",
                 address: location.host || "pack it or chuck it",
               },
               run.scenarioCode,
             );
           }
         },
-        extra.perfect,
+        { outcome: extra.outcome, perfect: extra.perfect },
         (st) => {
           director.report("reveal", st);
           playReveal(st);
@@ -379,9 +380,10 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
             saveCard(
               {
                 heading: "COUPLE GAP",
-                gap: view.coupleGap,
+                big: String(view.coupleGap),
                 label: view.coupleLabel,
-                rows: view.labels.map((name, i) => ({ name, ...view.scores[i] })),
+                items: [],
+                facts: "",
                 argument: worst?.text ?? "",
                 address: location.host || "pack it or chuck it",
               },

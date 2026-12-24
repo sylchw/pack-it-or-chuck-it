@@ -1,5 +1,5 @@
 import { drawSprite } from "./art/draw";
-import { drawCentered, drawWrapped, textWidth, drawText } from "./font";
+import { drawCentered, drawWrapped, textWidth } from "./font";
 import { PALETTE } from "./palette";
 
 export const CARD_W = 1080;
@@ -7,11 +7,14 @@ export const CARD_H = 1920;
 const SCALE = CARD_W / 180;
 
 export interface ShareCardView {
-  /** "THE GAP" for one player, "COUPLE GAP" for a head-to-head. */
+  /** "MY BAG" for one player, "ALIKE" for a comparison. */
   heading: string;
-  gap: number;
+  /** The biggest text: the bag's fate, or the similarity such as "72%". */
+  big: string;
   label: string;
-  rows: { name: string; him: number; her: number }[];
+  /** Up to three item pictures. */
+  items: string[];
+  facts: string;
   argument: string;
   address: string;
 }
@@ -24,25 +27,17 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, v: ShareCardView): 
   drawCentered(ctx, "or CHUCK IT", 28, PALETTE[8], 2);
 
   drawCentered(ctx, v.heading, 58, PALETTE[10], 2);
-  drawCentered(ctx, String(v.gap), 78, PALETTE[10], 6);
+  const bigScale = [6, 5, 4, 3, 2].find((s) => textWidth(v.big) * s <= 172) ?? 2;
+  drawCentered(ctx, v.big, 78, PALETTE[10], bigScale);
   drawWrapped(ctx, v.label, 6, 124, 168, PALETTE[7], "center");
 
-  drawSprite(ctx, "judge_him_pleased", 30, 148);
-  drawSprite(ctx, "judge_her_pleased", 118, 148);
-  drawText(ctx, "HIM", 32, 184, PALETTE[12], 2);
-  drawText(ctx, "HER", 120, 184, PALETTE[14], 2);
-  v.rows.forEach((r, i) => {
-    const y = 202 + i * 18;
-    if (v.rows.length > 1) drawText(ctx, r.name.slice(0, 2), 4, y, PALETTE[6], 2);
-    const him = String(r.him);
-    const her = String(r.her);
-    drawText(ctx, him, 48 - Math.floor((textWidth(him) * 2) / 2), y, PALETTE[7], 2);
-    drawText(ctx, her, 136 - Math.floor((textWidth(her) * 2) / 2), y, PALETTE[7], 2);
-  });
+  const shown = v.items.slice(0, 3);
+  shown.forEach((id, i) => drawSprite(ctx, id, Math.round(90 - (shown.length * 40) / 2 + i * 40 + 4), 146, 2));
+  drawCentered(ctx, v.facts, 184, PALETTE[6]);
 
-  const top = 202 + v.rows.length * 18 + 6;
+  const top = 198;
   ctx.fillStyle = PALETTE[5];
-  ctx.fillRect(6, top, 168, 302 - top - 6);
+  ctx.fillRect(6, top, 168, 296 - top);
   drawWrapped(ctx, v.argument, 10, top + 4, 160, PALETTE[7], "center");
 
   drawCentered(ctx, v.address, 306, PALETTE[10]);
