@@ -10,7 +10,9 @@ import { type Face, faceFor } from "../rules/reaction";
 import { isRush, type Level, Round } from "../rules/round";
 import type { Action } from "../rules/scoring";
 import { STAGE_W } from "../stage";
-import { actionButtonAt, drawActionButtons, drawBag, drawButton, inside, type Rect } from "../ui";
+import { actionButtonAt, drawActionButtons, drawBag, drawButton, inside, type Rect, reducedMotion } from "../ui";
+import { demoPose, drawDemo } from "./demo";
+import { drawScoringCard } from "./scoringCard";
 import type { Director, Scene } from "./scene";
 
 export interface RunItem {
@@ -57,6 +59,10 @@ const FLY_TO: Record<Action, { dx: number; dy: number }> = {
 export interface PlayOptions {
   /** Hint shown under the timer for the item at an index. */
   coach?: (index: number) => string;
+  /** The swipe to demonstrate on screen for the item at an index, if any. */
+  demo?: (index: number) => Action | null;
+  /** The item index that waits, untimed, behind the scoring card until its first swipe. */
+  explainAt?: number;
   onSkip?: () => void;
   /** Shown above the item for the first three items. */
   setupLine?: string;
@@ -130,6 +136,11 @@ export function playScene(
   let feedbackFrom: number | null = null;
   let feedbackCount = 0;
   let finishAt: number | null = null;
+  let explained = false;
+  const explaining = () => opts.explainAt === round.index && !explained && !round.done;
+  let demoIndex = -1;
+  let demoAt = 0;
+  const calm = reducedMotion();
   let joke: { judge: "HIM" | "HER"; text: string; until: number } | null = null;
   let jokeCount = 0;
   let streakUntil = 0;
@@ -201,7 +212,8 @@ export function playScene(
         announce();
       }
       const item = items[round.index];
-      const p = round.tick(now);
+      director.report("explain", explaining() ? "on" : explained ? "done" : "off");
+      const p = explaining() ? null : round.tick(now);
       if (p) {
         react(item, "KEEP", now, ITEM_X, ITEM_Y);
         scoreMeter(now);
@@ -230,6 +242,7 @@ export function playScene(
       if (!action || !gate.accepts(now)) return;
       const item = items[round.index];
       const d = e.type === "action" && e.via === "swipe" ? e.drag : undefined;
+      if (explaining()) explained = true;
       round.act(action, now);
       react(item, action, now, ITEM_X + (d?.dx ?? 0), ITEM_Y + Math.max(0, d?.dy ?? 0));
       scoreMeter(now);
@@ -265,7 +278,15 @@ export function playScene(
         const pop = flying ? Math.min(1, (now - flying.at) / 120) : 1;
         const size = Math.round(16 * (3 + pop));
         const off = Math.round((64 - size) / 2);
-        if (pop >= 1) drawSprite(ctx, item.id, ITEM_X + Math.round(d?.dx ?? 0), ITEM_Y + Math.max(0, Math.round(d?.dy ?? 0)), 4);
+        const demo = opts.demo?.(round.index) ?? null;
+        if (round.index !== demoIndex) {
+          demoIndex = round.index;
+          demoAt = now;
+          director.report("demo", demo ?? "none");
+        }
+        const pose = demo && !d && pop >= 1 ? demoPose(demo, now - demoAt, calm) : null;
+        if (pop >= 1)
+          drawSprite(ctx, item.id, ITEM_X + Math.round(d?.dx ?? pose?.ix ?? 0), ITEM_Y + Math.max(0, Math.round(d?.dy ?? pose?.iy ?? 0)), 4);
         else drawSprite(ctx, item.id, ITEM_X + off, ITEM_Y + off, 3);
         drawWrapped(ctx, item.name, 6, 156, STAGE_W - 12, PALETTE[7], "center");
         if (item.gold) {
@@ -282,7 +303,7 @@ export function playScene(
           ctx.fillRect(ITEM_X + 67, ITEM_Y - 4, 1, 72);
           drawCentered(ctx, "COUNTS DOUBLE", 167, PALETTE[10]);
         }
-        if (round.limit() !== null) {
+        if (round.limit() !== null && !explaining()) {
           const rush = isRush(level, round.index, items.length);
           if (rush && opts.rushLine && now >= rushUntil) drawWrapped(ctx, opts.rushLine, 10, 206, 160, PALETTE[8], "center");
           ctx.fillStyle = PALETTE[5];
@@ -356,7 +377,16 @@ export function playScene(
           );
         }
       }
+      if (explaining())
+        drawScoringCard(
+          ctx,
+          round.played.slice(0, 3).map((p, i) => ({ name: items[i].name, action: p.action, him: items[i].him, her: items[i].her, home: items[i].home })),
+        );
       drawActionButtons(ctx);
+      if (!round.done && !director.drag() && !flying) {
+        const demo = opts.demo?.(round.index) ?? null;
+        if (demo) drawDemo(ctx, demo, ITEM_X + 32, ITEM_Y + 32, now - demoAt, calm);
+      }
       if (opts.onSkip) drawButton(ctx, SKIP, "Skip", PALETTE[5]);
       if (feedbackFrom !== null) {
         feedbackCount++;

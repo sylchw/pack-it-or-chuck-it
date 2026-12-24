@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { loadContent } from "../src/content/load";
+import { SCORING_FOOTER, SCORING_RULES } from "../src/scenes/scoringCard";
 import { computeLayout } from "../src/stage";
 
 const W = 390;
@@ -36,7 +37,7 @@ test("every swipe reacts within 100 ms with its own sound, faces and a buzz", as
 });
 
 test("no numbers show during a run apart from item names", async ({ page }) => {
-  const allowed = new Set(["← THROW", "KEEP ↓", "PACK →", "SOUND", "MUTED", "Skip", "BONUS", "Bonus card!", "On fire!"]);
+  const allowed = new Set(["← THROW", "KEEP ↓", "PACK →", "SOUND", "MUTED", "Skip", "BONUS", "Bonus card!", "On fire!", "→", "↓", "←"]);
   const coaching = ["Swipe right to pack", "down to leave at mum's", "left to chuck", "Be quick. Quick swipes fill the meter.", "Faster!"];
   for (const key of ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowRight"]) {
     await page.evaluate(() => {
@@ -57,7 +58,9 @@ test("no numbers show during a run apart from item names", async ({ page }) => {
     const names = new Set([...content.core.movingDay, ...sg.movingDay].map((i) => i.name));
     const packText = [sg.setupLine, sg.actions.pack, sg.actions.keep, sg.actions.throw, sg.moments.rush_home, sg.moments.streak, "BONUS CARD", ...sg.bonuses.map((b) => b.text), ...[...content.core.movingDay, ...sg.movingDay].map((i) => i.line.text)];
     for (const line of new Set(lines)) {
-      if (allowed.has(line) || [...coaching, ...packText].some((c) => c.includes(line))) continue;
+      if (allowed.has(line) || [...coaching, ...packText, ...SCORING_RULES, "HOW THE JUDGES SCORE", SCORING_FOOTER].some((c) => c.includes(line))) continue;
+      if (/^HIM[+-] HER[+-]$/.test(line)) continue;
+      if (/^(packed|kept|chucked) /.test(line) && [...names].some((n) => line.replace(/^\w+ /, "").replace(/\.$/, "").length > 0 && n.startsWith(line.replace(/^\w+ /, "").replace(/\.$/, "")))) continue;
       const isName = [...names].some((n) => n === line || n.includes(line));
       expect(isName, `unexpected text on screen: "${line}"`).toBe(true);
     }
