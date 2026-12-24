@@ -24,5 +24,5 @@ export const RUSH_ANNOUNCE_MS = 800;
 export const CARD_POP_MS = 800;
 
 /** Weight already in each bag, in tenths of a kilogram ("the boring basics"). */
-export const BAG_BASICS_TENTHS: Record<7 | 20 | 30 | "backpack", number> = { 7: 20, 20: 125, 30: 225, backpack: 20 };
+export const BAG_BASICS_TENTHS: Record<7 | 20 | 30 | "backpack", number> = { 7: 20, 20: 125, 30: 225, backpack: 25 };
 export const FLOOR_MS = 10000;

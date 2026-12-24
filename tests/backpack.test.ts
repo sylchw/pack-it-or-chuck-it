@@ -17,8 +17,8 @@ describe("backpack only", () => {
     expect(limitTenths("backpack")).toBe(70);
   });
 
-  it("starts with 2 kg in it", () => {
-    expect(bagTenths("backpack", [])).toBe(20);
+  it("starts with 2.5 kg in it", () => {
+    expect(bagTenths("backpack", [])).toBe(25);
   });
 
   it("squashes clothes to half their weight, rounded down to whole tenths, and leaves other things alone", () => {
