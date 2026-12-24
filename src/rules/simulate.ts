@@ -4,7 +4,7 @@ import { drawMovingDay } from "./movingDay";
 import { int, type Rng } from "./random";
 import { type Action, ACTIONS, bestAction, gap, score } from "./scoring";
 import type { Bag } from "./trip";
-import { bagTenths, isOver } from "./weigh";
+import { bagTenths, isOver, limitTenths } from "./weigh";
 import { Meter } from "./meter";
 import { itemTime } from "./round";
 import { staffRemove, weighIn } from "./scale";
@@ -127,7 +127,7 @@ export function simEverything(seed: number, core: Core, pack: Pack, action: Acti
   const actions: Action[] = deal.items.map(() => action);
   if (action === "PACK" && staff) {
     const packed = deal.items.map((it, index) => ({ index, tenths: it.tenths, cloth: it.cloth }));
-    for (const i of staffRemove(deal.trip.bag, packed, [], deal.trip.bag * 10)) actions[i] = "THROW";
+    for (const i of staffRemove(deal.trip.bag, packed, [], limitTenths(deal.trip.bag))) actions[i] = "THROW";
   }
   const s = score(deal.items.map((item, k) => ({ item, action: actions[k] })));
   return { him: s.baseHim, her: s.baseHer };

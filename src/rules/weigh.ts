@@ -1,5 +1,5 @@
 import { BAG_BASICS_TENTHS } from "./constants";
-import type { Bag } from "./trip";
+import { type Bag, bagLimitKg } from "./trip";
 
 export interface Weighed {
   tenths: number;
@@ -11,7 +11,7 @@ export function bagTenths(bag: Bag, packed: readonly Weighed[]): number {
 }
 
 export function limitTenths(bag: Bag, allowanceKg = 0): number {
-  return (bag + allowanceKg) * 10;
+  return (bagLimitKg(bag) + allowanceKg) * 10;
 }
 
 export function isOver(bag: Bag, packed: readonly Weighed[], allowanceKg = 0): boolean {
