@@ -44,8 +44,8 @@ describe("content loader", () => {
 
   it("reads values, weights, overrides, tags and lines", () => {
     const passport = content.core.tripItems.find((i) => i.id === "passport")!;
-    expect(passport).toMatchObject({ tenths: 1, him: 10, her: 10, overrides: [{ tag: "domestic", him: -4, her: -4 }] });
-    expect(passport.line).toEqual({ judge: "HIM", text: "I thought you had it." });
+    expect(passport).toMatchObject({ tenths: 1, need: 10, split: false, overrides: [{ tag: "domestic", need: -4, split: false }] });
+    expect(passport.line).toEqual({ text: "I thought you had it." });
     const sg = content.packs.singapore;
     expect(sg.setupLine).toBe("BTO keys collected! Pack up your room at mum's.");
     expect(sg.actions).toEqual({ pack: "Bring to new flat", keep: "Leave at mum's", throw: "Chuck it" });
@@ -71,11 +71,13 @@ describe("content loader", () => {
     ["core_items.md", "| passport | Passport |", "| passport | Passport for the whole family |", "passport", "22"],
     ["core_items.md", "| | I thought you had it. |", "| | I thought you had it. I really really thought you had it. |", "passport", "54"],
     ["core_items.md", "| charger | Phone charger |", "| passport | Phone charger |", "passport", "more than once"],
-    ["core_items.md", "| 0.2 | 10 | 10 | | | Someone always borrows one by day two. |", "| 0.2 | 10 | 10 | | | |", "charger", "line is missing"],
+    ["core_items.md", "| 0.2 | 10 | | | | Someone always borrows one by day two. |", "| 0.2 | 10 | | | | |", "charger", "line is missing"],
+    ["core_items.md", "| 0.2 | 10 | | | | Someone always", "| 0.2 | 10 | maybe | | | Someone always", "charger", "split"],
     ["spicy.md", "| sp_oil | Massage oil | 0.3 | -2 |", "| sp_oil | Massage oil | 0.3 | 2 |", "sp_oil", "0 or below"],
     ["spicy.md", "| sp_dice | Naughty dice |", "| passport | Naughty dice |", "passport", "core trip item"],
     ["core_items.md", "| coat | Big warm coat | 4.0 |", "| coat | Big warm coat | heavy |", "coat", "kg"],
-    ["core_items.md", "cold 8/10", "snowy 8/10", "coat", "snowy"],
+    ["core_items.md", "| cold 10 |", "| snowy 10 |", "coat", "snowy"],
+    ["core_items.md", "| cold 10 |", "| cold 8/10 |", "coat", "cold 8 split"],
     ["singapore.md", "| pocket | pocket |", "| pocket | pickpocket |", "Bonus items, pocket", "effect"],
   ])("a broken %s fails naming the item (%s)", (file, from, to, id, hint) => {
     const msg = problems(brokenCopy(file, from, to));

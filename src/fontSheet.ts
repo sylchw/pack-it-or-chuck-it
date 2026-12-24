@@ -14,5 +14,5 @@ export function drawFontSheet(ctx: CanvasRenderingContext2D): void {
   y += LINE_H;
   drawText(ctx, "Empty suitcase in a suitcase", 6, y, PALETTE[10]);
   y += LINE_H * 2;
-  drawWrapped(ctx, "HIM: Cannot sleep without it. Don't tell anyone.", 6, y, STAGE_W - 12, PALETTE[12]);
+  drawWrapped(ctx, "Cannot sleep without it. Don't tell anyone.", 6, y, STAGE_W - 12, PALETTE[12]);
 }

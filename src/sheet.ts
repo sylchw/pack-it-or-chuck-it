@@ -8,7 +8,6 @@ import type { Stage } from "./stage";
 export function sheetIds(): string[] {
   const ids = [
     ...content.core.movingDay.map((i) => i.id),
-    ...["him", "her"].flatMap((w) => ["pleased", "shocked", "disgusted"].map((f) => `judge_${w}_${f}`)),
     ...Object.values(content.packs).flatMap((p) => p.movingDay.map((i) => i.id)),
     ...content.core.tripItems.map((i) => i.id),
     ...Object.values(content.packs).flatMap((p) => p.items.map((i) => i.id)),
@@ -33,10 +32,9 @@ export function runSheet(stage: Stage): void {
     ids.slice(page * perPage, (page + 1) * perPage).forEach((id, i) => {
       const x = 4 + (i % 2) * 88;
       const y = 16 + Math.floor(i / 2) * 72;
-      const judge = id.startsWith("judge_");
       ctx.fillStyle = PALETTE[5];
       ctx.fillRect(x, y, 84, 48);
-      drawSprite(ctx, id, x + 26, y + 8, judge ? 1 : 2);
+      drawSprite(ctx, id, x + 26, y + 8, 2);
       const ink = hasPicture(id) ? PALETTE[7] : PALETTE[14];
       drawText(ctx, id.slice(0, 14), x, y + 50, ink);
       if (id.length > 14) drawText(ctx, id.slice(14), x, y + 59, ink);

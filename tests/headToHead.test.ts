@@ -9,7 +9,7 @@ import { bothLine, CARD_H, CARD_Y, cardLines, drawHeadToHead } from "../src/scen
 
 const content = loadContent(`${__dirname}/../packs`);
 const items = drawMovingDay(11, content.core, content.packs.singapore).deck.map(runItem);
-const r = (actions: CodedAction[], bonuses = 0): Result => ({ player: "judge", actions, bonuses });
+const r = (actions: CodedAction[], bonuses = 0): Result => ({ player: "none", actions, bonuses });
 const all = (a: CodedAction) => Array(12).fill(a) as CodedAction[];
 const mixed = [0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2] as CodedAction[];
 

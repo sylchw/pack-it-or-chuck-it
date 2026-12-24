@@ -67,8 +67,8 @@ test("Home on results by keyboard", async ({ browser }) => {
 test("Home on the head-to-head by touch", async ({ browser }) => {
   const { page, tap, stage } = await open(browser, true);
   const sc = encodeScenario({ version: CONTENT_VERSION, pack: "singapore", level: "movingDay", seed: 12 });
-  const a = encodeResult(sc, { player: "him", actions: [0, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 0], bonuses: 0 });
-  const b = encodeResult(sc, { player: "her", actions: [2, 2, 1, 0, 2, 1, 0, 2, 1, 0, 2, 2], bonuses: 0 });
+  const a = encodeResult(sc, { player: "first", actions: [0, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 0], bonuses: 0 });
+  const b = encodeResult(sc, { player: "second", actions: [2, 2, 1, 0, 2, 1, 0, 2, 1, 0, 2, 2], bonuses: 0 });
   await page.goto(`/#${sc}-${a}-${b}`);
   await expect(stage).toHaveAttribute("data-scene", "headToHead");
   await stage.screenshot({ path: "playtest/home-h2h.png" });

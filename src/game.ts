@@ -41,7 +41,7 @@ import type { Stage } from "./stage";
 export const GAME_NAME = "Pack It or Chuck It";
 
 export function runItem(i: MovingDayItem): RunItem {
-  return { id: i.id, name: i.name, him: i.him, her: i.her, home: i.tags.includes("home"), line: i.line };
+  return { id: i.id, name: i.name, home: i.tags.includes("home"), line: i.line };
 }
 
 /** Where and how long, such as "Korea in winter, 10 days". */
@@ -296,7 +296,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
     const dumped = new Set(extra.dumped ?? []);
     const r: RunResult = { ...played, actions: played.actions.map((a, i) => (dumped.has(i) ? "THROW" : a)) };
     const mine: Result = {
-      player: "judge",
+      player: "none",
       actions: played.actions.map((a, i) => (dumped.has(i) ? 3 : CODED[a])),
       bonuses: r.cards,
     };

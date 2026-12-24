@@ -21,8 +21,8 @@ export interface Scenario {
 
 /** 0 PACK, 1 KEEP, 2 THROW, 3 packed then dumped. */
 export type CodedAction = 0 | 1 | 2 | 3;
-export type CodedPlayer = "judge" | "him" | "her";
-const PLAYERS: CodedPlayer[] = ["judge", "him", "her"];
+export type CodedPlayer = "none" | "first" | "second";
+const PLAYERS: CodedPlayer[] = ["none", "first", "second"];
 
 export interface Result {
   player: CodedPlayer;

@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { loadContent } from "../src/content/load";
 import { SCORING_FOOTER, SCORING_RULES, SCORING_TITLE } from "../src/scenes/scoringCard";
 import { REACTION_WORD } from "../src/scenes/play";
+import { DEMO_WORD } from "../src/scenes/demo";
 import { computeLayout } from "../src/stage";
 
 const W = 390;
@@ -38,7 +39,7 @@ test("every swipe reacts within 100 ms with its own sound, word and a buzz", asy
 });
 
 test("no numbers show during a run apart from item names", async ({ page }) => {
-  const allowed = new Set(["← THROW", "KEEP ↓", "PACK →", "SOUND", "MUTED", "Skip", "BONUS", "Bonus card!", "On fire!", "→", "↓", "←", ...Object.values(REACTION_WORD)]);
+  const allowed = new Set(["← THROW", "KEEP ↓", "PACK →", "SOUND", "MUTED", "Skip", "BONUS", "Bonus card!", "On fire!", "→", "↓", "←", ...Object.values(REACTION_WORD), ...Object.values(DEMO_WORD), "to pack it", "to keep it", "to chuck it"]);
   const coaching = ["Swipe right to pack", "down to leave at mum's", "left to chuck", "Be quick. Quick swipes fill the meter.", "Faster!"];
   for (const key of ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowRight"]) {
     await page.evaluate(() => {

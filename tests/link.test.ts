@@ -4,8 +4,8 @@ import { encodeResult, encodeScenario } from "../src/rules/codes";
 import { CONTENT_VERSION } from "../src/rules/constants";
 
 const sc = encodeScenario({ version: CONTENT_VERSION, pack: "singapore", level: "movingDay", seed: 77 });
-const first = encodeResult(sc, { player: "him", actions: [0, 1, 2], bonuses: 0 });
-const second = encodeResult(sc, { player: "her", actions: [2, 2, 2], bonuses: 1 });
+const first = encodeResult(sc, { player: "first", actions: [0, 1, 2], bonuses: 0 });
+const second = encodeResult(sc, { player: "second", actions: [2, 2, 2], bonuses: 1 });
 
 describe("parseLink", () => {
   it("is null with no hash", () => {
@@ -16,9 +16,9 @@ describe("parseLink", () => {
   it("reads a scenario with no, one or two results", () => {
     expect(parseLink(linkHash(sc))).toMatchObject({ ok: true, link: { scenarioCode: sc, results: [] } });
     const one = parseLink(linkHash(sc, first), 3);
-    expect(one).toMatchObject({ ok: true, link: { results: [{ player: "him", actions: [0, 1, 2] }] } });
+    expect(one).toMatchObject({ ok: true, link: { results: [{ player: "first", actions: [0, 1, 2] }] } });
     const two = parseLink(linkHash(sc, first, second), 3);
-    expect(two).toMatchObject({ ok: true, link: { results: [{ player: "him" }, { player: "her", bonuses: 1 }] } });
+    expect(two).toMatchObject({ ok: true, link: { results: [{ player: "first" }, { player: "second", bonuses: 1 }] } });
   });
 
   it("explains a bad code", () => {

@@ -90,7 +90,7 @@ describe("solo results", () => {
     const top = talkingPoints(r);
     expect(top).toHaveLength(3);
     expect(new Set(top.map((i) => r.actions[i])).size).toBe(Math.min(3, new Set(r.actions).size));
-    const flipped = items.map((it) => ({ ...it, him: -it.him, her: 10 - it.her }));
+    const flipped = items.map((it) => ({ ...it, name: `${it.name}!` }));
     expect(talkingPoints(run(mixed, flipped))).toEqual(top);
   });
 });

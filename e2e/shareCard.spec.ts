@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { decodePng } from "./png";
 import { H, tap, W } from "./helpers";
+import { HOST } from "./origin";
 
 test.use({ viewport: { width: W, height: H } });
 
@@ -22,7 +23,7 @@ test("Save card downloads a 1080x1920 picture of the result", async ({ page }) =
   const png = decodePng(readFileSync(path));
   expect([png.width, png.height]).toEqual([1080, 1920]);
   const view = JSON.parse((await stage.getAttribute("data-card-view"))!);
-  expect(view.address).toBe("127.0.0.1:5173");
+  expect(view.address).toBe(HOST);
   expect(view.argument.length).toBeGreaterThan(0);
   await expect(stage).toHaveAttribute("data-card-outcome", "downloaded");
   writeFileSync("playtest/share-card-view.json", JSON.stringify(view, null, 1));

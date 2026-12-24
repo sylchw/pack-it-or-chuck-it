@@ -8,8 +8,8 @@ export interface DealtItem {
   id: string;
   name: string;
   tenths: number;
-  him: number;
-  her: number;
+  need: number;
+  split: boolean;
   home: boolean;
   cloth: boolean;
   gold: boolean;
@@ -24,7 +24,7 @@ export interface Deal {
   bonuses: Bonus[];
 }
 
-const GROUP_ORDER: Group[] = ["home", "both", "hers", "his", "want"];
+const GROUP_ORDER: Group[] = ["home", "both", "split", "want"];
 export const BONUS_OFFERED = 3;
 
 function pick<T>(rng: Rng, xs: T[], n: number): T[] {
@@ -38,17 +38,17 @@ export const SPICY_ONE_IN = 3;
 export function dealTrip(seed: number, core: Core, pack: Pack, spicy = false): Deal {
   const rng = mulberry32(seed);
   const trip = rollTrip(rng, pack);
-  const groups: Record<Group, DealtItem[]> = { home: [], both: [], hers: [], his: [], want: [] };
+  const groups: Record<Group, DealtItem[]> = { home: [], both: [], split: [], want: [] };
   for (const item of [...core.tripItems, ...pack.items]) {
     const v = tripValues(item, trip.tags);
     const home = item.tags.includes("home");
-    const group = groupOf(home, v.him, v.her);
+    const group = groupOf(home, v);
     groups[group].push({
       id: item.id,
       name: item.name,
       tenths: packedTenths(trip.bag, item.tenths, item.tags.includes("cloth")),
-      him: v.him,
-      her: v.her,
+      need: v.need,
+      split: v.split,
       home,
       cloth: item.tags.includes("cloth"),
       gold: false,
@@ -59,9 +59,8 @@ export function dealTrip(seed: number, core: Core, pack: Pack, spicy = false): D
   const dealt = GROUP_ORDER.flatMap((g) => pick(rng, groups[g], DEAL_GROUPS[g]));
   const items = shuffle(rng, dealt);
 
-  const hers = items.filter((i) => i.group === "hers");
-  const his = items.filter((i) => i.group === "his");
-  const gold = trip.golden ? [...pick(rng, hers, 2), ...pick(rng, his, 2)] : [[...hers, ...his][int(rng, hers.length + his.length)]];
+  const split = items.filter((i) => i.group === "split");
+  const gold = trip.golden ? pick(rng, split, 4) : [split[int(rng, split.length)]];
   for (const g of gold) g.gold = true;
 
   const bonuses = pick(rng, pack.bonuses, BONUS_OFFERED);
@@ -74,7 +73,7 @@ export function dealTrip(seed: number, core: Core, pack: Pack, spicy = false): D
       const at = wants[int(rng, wants.length)];
       const v = tripValues(s, trip.tags);
       const tenths = packedTenths(trip.bag, s.tenths, cloth);
-      items[at] = { id: s.id, name: s.name, tenths, him: v.him, her: v.her, home: false, cloth, gold: false, group: "want", line: s.line, spicy: true };
+      items[at] = { id: s.id, name: s.name, tenths, need: v.need, split: false, home: false, cloth, gold: false, group: "want", line: s.line, spicy: true };
     }
   }
   return { trip, items, bonuses };

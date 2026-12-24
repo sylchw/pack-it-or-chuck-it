@@ -6,7 +6,7 @@ The exact rules. All numbers marked *tunable* live in one constants file.
 
 These rules come from the owner and override sections 1, 3, 8, 10 and 12 where they disagree. Sections 2, 4, 5, 6, 7, 9, 11 and 13 still apply, with the changes below.
 
-**No judges, no solo score.** There is no HIM or HER judge. The `HIM` and `HER` columns in `packs/` stay, renamed in meaning to *style A* and *style B*: two hidden packing styles used only to deal a mix of items people agree and disagree on (section 6) and to simulate players (section 12). They are never shown, named or scored. Jokes are shown without a speaker; the `HIM:` or `HER:` prefix on a line is dropped on screen. There is no player pick: the result code's player field is always 0.
+**No judges, no solo score.** There is no HIM or HER judge, and nothing in the game is tied to a gender. Each item in `packs/` has one **Need** value (how much people agree it is a need) and a **Split** flag (people often disagree about it). These are used only to deal a mix of agreed and split items (section 6) and to simulate players (section 12). They are never shown or scored. A solo run has no score at all; the only number is the similarity after two people have packed. The result code's player field is always 0.
 
 **After a solo run** the results screen shows, top to bottom: the bag's fate (`clear`, `saved`, `perfect` or `over`, with the pack's line), how many items were packed, kept and chucked, three of the player's swipes with their jokes, any new stamp, and the buttons **Send to a friend** (main), **Roll again**, **Save card** and **Home**. A short line says "Send this trip to a friend to see how alike you pack." No number appears that compares the player with anyone.
 
@@ -36,25 +36,25 @@ These rules come from the owner and override sections 1, 3, 8, 10 and 12 where t
 - The scenario code carries a spicy flag. With it set, about 1 trip in 3, decided by the seed, deals one spicy item in place of one "both want" item. The spicy item is drawn last, so trips without one keep the normal deal. Moving Day never has spicy items.
 - Opening a spicy code on a phone that has not confirmed 18+ asks the age question first. If the answer is No, show "This trip has an 18+ item. Ask for a different code." and go to the title.
 
-**Backpack only.** A new bag on the dice for budget airlines: one backpack under the seat, no overhead bin. Limit 7 kg, with 2.5 kg already in it (the backpack and its pump; tuned in 7.8). The vacuum pump squashes clothes: every `cloth` item counts half its weight, rounded down to whole tenths. The bag die becomes: 7 kg, backpack only, 20 kg, 20 kg, 20 kg, 30 kg. The dice say "Backpack only", and during the swipes the bag is labelled "Backpack".
+**Backpack only.** A new bag on the dice for budget airlines: one backpack under the seat, no overhead bin. Limit 7 kg, with 2.7 kg already in it (the backpack and its pump). The vacuum pump squashes clothes: every `cloth` item counts half its weight, rounded down to whole tenths. The bag die becomes: 7 kg, backpack only, 20 kg, 20 kg, 20 kg, 30 kg. The dice say "Backpack only", and during the swipes the bag is labelled "Backpack".
 
 **The tutorial** card after the three taught swipes explains the comparison instead of judges: there is no score yet, the scale still weighs the bag, quick swipes earn cards that can save it, and sending the trip to a friend shows how alike you pack.
 
-**Codes.** The content version goes up to 2, so codes from before the redesign show the older-version message. The scenario code keeps 35 bits: the seed becomes 23 bits and the freed bit is the spicy flag.
+**Codes.** The content version is 3 (2 for the redesign, 3 for Need and Split), so older codes show the older-version message. The scenario code keeps 35 bits: the seed becomes 23 bits and the freed bit is the spicy flag.
 
-**Balance (replaces the gap rows in section 12).** Two simulated players follow their own style's best action 80% of the time. A style A player and a style B player must average 35% to 65% similarity in every destination; two players of the same style must average 75% or more. The weight rows of section 12 (clear, saved, floor, perfect, cards by speed) still apply, with the backpack bag's floor rate between 35% and 65%.
+**Balance (replaces the gap rows in section 12).** Each simulated player has their own taste: for every split item, whether they are one of the people who want it. They follow their taste 80% of the time. Two players who disagree on every split item must average 35% to 65% similarity in every destination; two players who share a taste must average 75% or more. The weight rows of section 12 still apply, with the backpack bag's floor rate between 35% and 65%.
 
 ## 1. Flow
 
 1. **Title** → **Start: Moving Day** or **Skip to the dice**. Both show from the very first visit.
-2. **Player pick:** tap **Him**, **Her** or **Just judge me**. The phone remembers it for the next round, with a small button to change it.
+2. On the first visit, the age question (section 0).
 3. **Moving Day**, the tutorial, then its results.
 4. **Roll the dice** → 20 items → **taxi rush** on the last five → **the scale** → **airport floor** if overweight → **results**.
 5. **Share the code.** Your partner plays the same scenario, then sees the **head-to-head**.
 
 - **The dice are never locked.** Anyone who has not swiped before sees a one-screen swipe hint first.
 - After Moving Day has been finished or skipped once, **Roll the dice** becomes the main button on the title. Moving Day stays there as a smaller one, and can always be replayed and shared.
-- Opening a shared link goes to the player pick, then the swipe hint if needed, then the scenario.
+- Opening a shared link goes to the swipe hint if needed, then the scenario.
 
 **Moving Day teaches one thing at a time.** It has 12 fixed items, no weight and takes about 40 seconds.
 
@@ -72,7 +72,7 @@ There are no rerolls. A new roll is available after finishing, or by going back 
 
 | Moment | How often | Longest it may take |
 |---|---|---|
-| Swipe lands: thud, judges react | every item | 0.4 s, never delays the next item |
+| Swipe lands: thud and a reaction word | every item | 0.4 s, never delays the next item |
 | Streak: "on fire" | after 3 quick swipes in a row | overlaps play |
 | Bonus card earned | about 1 to 3 times a run | 0.8 s |
 | Gold item appears | once a trip, 4 times on a golden roll | overlaps play |
@@ -95,38 +95,11 @@ There are no rerolls. A new roll is available after finishing, or by going back 
 - If the timer runs out, the item counts as KEEP and earns no meter points.
 - Input is ignored for the first 250 ms of each item, so a double swipe cannot skip one. *Tunable.*
 
-## 3. Scoring (style values, see section 0)
+## 3. Item values
 
-Each item has a value from each judge, from -10 (pure want) to +10 (absolute need). Values are always even, so halves are whole numbers. `v` is that judge's value and `|v|` is its size without the sign.
+Each item has a **Need** from -10 (pure want) to +10 (absolute need), always even, and may be marked **Split**: people often disagree about it, so some pack it and others never would. Nothing decides which side is right, and nothing ties a side to a person. A value of 0 counts as a want. `home` items belong at home, so KEEP is the natural swipe for a home item someone needs.
 
-| Item type | Judge thinks | PACK | KEEP | THROW |
-|---|---|---|---|---|
-| Normal | need (v above 0) | +v | -v/2 | -v |
-| Normal | want (v below 0) | -\|v\| | +\|v\|/2 | +\|v\| |
-| `home` | treasure (v above 0) | -v/2 | +v | -v |
-| `home` | junk (v below 0) | -\|v\| | -\|v\|/2 | +\|v\| |
-
-**Judge's score** = 100 × (points from that judge) ÷ (sum of `|v|` for every item dealt), rounded, plus 5 for each bonus card earned, plus 10 for a perfect pack (section 7). Before those extras, it runs from -100 to 100.
-
-**Gold items** count double: double both the points and `|v|` for that item, for both judges.
-
-**The gap** = the difference between the HIM score and the HER score.
-
-Worked example, hair straightener (HIM -8, HER +8):
-
-| Swipe | HIM judge | HER judge |
-|---|---|---|
-| PACK | -8 | +8 |
-| KEEP | +4 | -4 |
-| THROW | +8 | -8 |
-
-Worked example, childhood teddy (`home`, HIM -4, HER +10):
-
-| Swipe | HIM judge | HER judge |
-|---|---|---|
-| PACK | -4 | -5 |
-| KEEP | -2 | +10 |
-| THROW | +4 | -10 |
+Need and Split are used only for dealing (section 6) and for the simulated players in the balance test (section 12). There is no solo score. Two players are compared by how alike their final swipes are (section 0).
 
 ## 4. Timer, streaks, bonus meter and bonus cards
 
@@ -144,14 +117,14 @@ Worked example, childhood teddy (`home`, HIM -4, HER +10):
 - Each swipe in a streak plays a slightly higher note, so a long streak sounds like it is building to something.
 - The taxi rush is announced with the pack's `rush_home` or `rush_trip` line, and the music speeds up.
 
-Each bonus card adds 5 to both judges' scores, which leaves the gap alone, and has one effect:
+Each bonus card has one effect:
 
 | Effect | What it does | When it is played |
 |---|---|---|
 | `pocket` | The heaviest packed item of 1 kg or less weighs nothing | On the scale |
 | `wear` | The heaviest packed `cloth` item weighs nothing | On the scale |
 | `allowance +N` | The weight limit goes up by N kg | On the scale |
-| `forgive` | For each judge, the swipe that cost the most points counts as 0 | During the score reveal |
+| `forgive` | The biggest disagreement in the comparison counts as a match | On the comparison |
 
 - Earned cards stay visible in the player's hand, face up, so they walk up to the scale hoping one will save them.
 - Each pack lists six bonus items. A dice run draws three of them, in seeded order, so both players are offered the same ones and only quick players earn them.
@@ -180,23 +153,22 @@ Sort the pool (core trip items plus pack items) into groups using the values for
 | Group | Rule | Deal |
 |---|---|---|
 | Home | has the `home` tag | 2 |
-| Both need | HIM and HER above 0 | 7 |
-| Hers | only HER above 0 | 4 |
-| His | only HIM above 0 | 4 |
-| Both want | neither above 0 | 3 |
+| Both need | not split, Need above 0 | 7 |
+| Split | marked Split | 8 |
+| Both want | not split, Need 0 or below | 3 |
 
-Then shuffle all 20. Do not swap this for a plain random draw. The 7 shared needs keep the judges believable, because everyone needs a passport. The 8 items they disagree on create the gap. Moving Day follows the same idea with 4 shared needs, 4 of his and 4 of hers.
+Then shuffle all 20. Do not swap this for a plain random draw. The 7 shared needs keep every deal believable, because everyone needs a passport. The 8 split items are where two people's packing differs. Moving Day follows the same idea with 4 shared needs and 8 split items.
 
-**Gold items:** pick 1 item from the Hers and His groups together. On a golden roll, pick 2 from each group. A gold item shimmers and says "COUNTS DOUBLE" when it appears. Moving Day has none.
+**Gold items:** pick 1 split item. On a golden roll, pick 4. A gold item shimmers and says "COUNTS DOUBLE" when it appears. Moving Day has none.
 
 ## 7. The scale and the airport floor
 
 | Bag | Limit | Already in the bag ("the boring basics") |
 |---|---|---|
 | 7 kg | 7 kg | 2 kg |
-| 20 kg | 20 kg | 12.5 kg |
-| 30 kg | 30 kg | 22.5 kg |
-| Backpack only | 7 kg | 2.5 kg (clothes count half) |
+| 20 kg | 20 kg | 13 kg |
+| 30 kg | 30 kg | 23 kg |
+| Backpack only | 7 kg | 2.7 kg (clothes count half) |
 
 The basics are *tunable*. They are set so that passing, being saved by a card and being sent to the floor are all likely.
 
@@ -211,7 +183,7 @@ The basics are *tunable*. They are set so that passing, being saved by a card an
 
 | Result | When | Line to show |
 |---|---|---|
-| Perfect pack | Passes with the settled weight less than 1 kg under the limit | `perfect`, and add 10 to both judges' scores |
+| Perfect pack | Passes with the settled weight less than 1 kg under the limit | `perfect` |
 | Saved | A card brought it under | `saved` |
 | Clear | Any other pass | `clear` |
 | Over | Still over after every card | `over`, with how many kg over |
@@ -224,35 +196,9 @@ A dumped item is scored as THROW. That is the joke: the thing you could not leav
 
 Work out bag weight fresh each time from what is currently packed. Add weights as whole tenths of a kilogram, so rounding cannot change a result between devices.
 
-## 8. Results screen (replaced by section 0)
+## 8. Results screen
 
-**The reveal comes first,** in up to 6 seconds, with a tap to skip to the end:
-
-1. HIM's score counts up or down to its final number, and his face changes with it.
-2. HER's score does the same.
-3. `forgive` cards flip and fix the scores.
-4. **THE GAP** slams in with the screen shake and the biggest sound in the game.
-5. The verdict title stamps on.
-
-**Then the full screen shows,** top to bottom:
-
-1. Verdict title from the active pack.
-2. The two judges with their scores, for example HIM 64 and HER -22.
-3. **THE GAP: 86**, the biggest text on the screen.
-4. "You pack 78% like HIM." Look only at items where the judges' best actions differ, then count how many swipes matched each. Leave the line out if none matched either.
-5. The three most argued-over swipes: largest difference between the points each judge gave. Show the item, the swipe and its line, said by the judge named in the pack.
-6. Any new passport stamp, with progress such as "7 of 18" (section 13).
-7. Buttons: **Send to partner**, **Roll again**, **Save card**. All three are reachable without scrolling.
-
-Verdict rules, first match wins. Use final scores:
-
-| Rule | When |
-|---|---|
-| BALANCED | both scores are 50 or more |
-| CHAOS | both scores are below 0 |
-| HIS | HIM score is ahead by 40 or more |
-| HERS | HER score is ahead by 40 or more |
-| MIDDLE | anything else |
+See section 0.
 
 ## 9. Share code
 
@@ -272,7 +218,7 @@ Written in Crockford base32 (no I, L, O or U), 5 bits per character, first field
 
 | Field | Bits | Notes |
 |---|---|---|
-| Player | 2 | 0 just judge me, 1 him, 2 her |
+| Player | 2 | Always 0. Kept so older code layouts still parse |
 | 20 actions | 40 | In dealt order. 0 PACK, 1 KEEP, 2 THROW, 3 packed then dumped. Fill unused slots with 0 |
 | Bonus items earned | 2 | 0 to 3 |
 | Checksum | 6 | Covers the scenario code too |
@@ -286,32 +232,17 @@ Written in Crockford base32 (no I, L, O or U), 5 bits per character, first field
 
 Gold items, golden rolls, perfect packs and which cards were played all follow from the seed, the actions and the number of cards earned, so they need no space in the code. To replay the weigh-in from a code, count actions 0 and 3 as packed. To score it, count action 3 as THROW.
 
-## 10. Head-to-head (replaced by section 0)
+## 10. Head-to-head
 
-Shown to the second player after they finish. Before that, say "Your partner has played. Their result is locked until you finish."
-
-1. **Couple gap:** the average of how far apart the two players are on the HIM score and on the HER score. Use the scores before the +5 and +10 extras, so being quick or lucky does not change how different the couple looks.
-
-| Couple gap | Label |
-|---|---|
-| 0 to 20 | Same brain |
-| 21 to 50 | Healthy debate |
-| 51 to 90 | Separate suitcases |
-| 91 or more | Separate flights |
-
-2. Both players' two scores, side by side.
-3. **Tonight's arguments:** up to five items they swiped differently, ranked by how much the points differ across both judges. For example: "Sunscreen. HIM: threw it. HER: packed it." Flip them over one at a time on tap, smallest disagreement first, so the couple can react to each one and the worst comes last.
-4. **Send it back:** a link with the second player's result, so the first player can see the same screen without replaying. The link holds both result codes: `/#scenario-first-second`.
-
-Label the players HIM and HER when one picked each. Otherwise use PLAYER 1 and PLAYER 2.
+See section 0.
 
 ## 11. Look, sound and tech
 
 **Screen:** a 180×320 pixel portrait stage, scaled up by whole device pixels with smoothing off. On a computer, the stage sits in the middle with a code-drawn room behind it.
 
-**Pictures:** every item is a 16×16 grid of characters in source, using one shared 16-colour palette, drawn at 4×. Judges are 32×32 with three faces: pleased, shocked, disgusted. An item with the same id in two packs shares one picture.
+**Pictures:** every item is a 16×16 grid of characters in source, using one shared 16-colour palette, drawn at 4×. An item with the same id in two packs shares one picture.
 
-**Swipe feedback:** within 100 ms of a swipe, the item flies off with a thud, splash or shelf clunk to match the action, and both judges in the top corners react for about 400 ms. Phones that support it also give a short buzz. Never show numbers during a run.
+**Swipe feedback:** within 100 ms of a swipe, the item flies off with a thud, splash or shelf clunk to match the action, and a reaction word shows for about 400 ms. Phones that support it also give a short buzz. Never show numbers during a run.
 
 **Text:** a 5×7 pixel font defined in source, about 30 characters per line. Text on share cards follows the same font.
 
@@ -327,24 +258,25 @@ Label the players HIM and HER when one picked each. Otherwise use PLAYER 1 and P
 
 ## 12. Balance test
 
-Two simulated players follow one style's best action 80% of the time and otherwise pick one of the other two at random. On the airport floor they dump what their style values least for its weight. Swipe times are random around 2.3 s for a slow player, 1.5 s for an average one and 1 s for a fast one, with half the players average and a quarter each slow and fast.
+Each simulated player has a taste (section 0) and follows it 80% of the time, otherwise picking one of the other two actions at random. On the airport floor they dump what they value least for its weight. Swipe times are random around 2.3 s for a slow player, 1.5 s for an average one and 1 s for a fast one, with half the players average and a quarter each slow and fast.
 
 These rules were simulated against the current item tables (task 7.8). Ranges cover all three packs.
 
 | Check | Simulated result | Automated test must show |
 |---|---|---|
-| Similarity, style A against style B, each destination, no cards | 56% to 59% | 35% to 65% |
-| Similarity, two players of the same style, no cards | 80% | 75% or more |
-| 20 and 30 kg bags, with cards: clear | 37% to 44% | 20% to 45% |
-| 20 and 30 kg bags, with cards: saved | 29% to 34% | 20% to 45% |
-| 20 and 30 kg bags, with cards: airport floor | 22% to 30% | 20% to 45% |
-| 7 kg bag, with cards: airport floor | 39% to 48% | 35% to 60% |
-| Backpack only, with cards: airport floor | 37% to 50% | 35% to 65% |
-| Perfect pack | 17% to 18% | 8% to 25% |
+| Similarity, players who disagree on every split item, each destination | 57% to 60% | 35% to 65% |
+| Similarity, players with their own random tastes | 68% to 70% | between the two rows around it |
+| Similarity, players who share a taste | 80% | 75% or more |
+| Swiping everything one way, against a simulated player | 46% to 57% | below 60% |
+| 20 and 30 kg bags, with cards: clear | 35% to 41% | 20% to 45% |
+| 20 and 30 kg bags, with cards: saved | 31% to 33% | 20% to 45% |
+| 20 and 30 kg bags, with cards: airport floor | 26% to 32% | 20% to 45% |
+| 7 kg bag, with cards: airport floor | 42% to 49% | 35% to 60% |
+| Backpack only, with cards: airport floor | 37% to 48% | 35% to 65% |
+| Perfect pack | 16% to 17% | 8% to 25% |
 | Bonus cards per trip: slow, average, fast | 0.9, 1.9, 2.6 | each speed earns more than the one before |
-| Pack, keep or throw everything | -34 to 23 with either style | below 35 |
 
-The old gap rows are gone with the judges. Real players have not been tested, so expect to tune values after the first playtests.
+The old gap rows are gone with the judges, and no row uses a gendered value. Real players have not been tested, so expect to tune values after the first playtests.
 
 ## 13. Reasons to go again
 

@@ -36,18 +36,17 @@ describe("dealTrip", () => {
     }
   });
 
-  it("picks 1 gold item from Hers and His, or 2 from each on a golden roll", () => {
+  it("picks 1 gold item from the split items, or 4 on a golden roll", () => {
     let golden = 0;
     for (let seed = 0; seed < 2000; seed++) {
       const d = dealTrip(seed, content.core, content.packs.singapore);
       const gold = d.items.filter((i) => i.gold);
       if (d.trip.golden) {
         golden++;
-        expect(gold.filter((i) => i.group === "hers")).toHaveLength(2);
-        expect(gold.filter((i) => i.group === "his")).toHaveLength(2);
+        expect(gold.filter((i) => i.group === "split")).toHaveLength(4);
       } else {
         expect(gold).toHaveLength(1);
-        expect(["hers", "his"]).toContain(gold[0].group);
+        expect(gold[0].group).toBe("split");
       }
     }
     expect(golden).toBeGreaterThan(0);

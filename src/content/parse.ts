@@ -1,4 +1,4 @@
-import { DEAL_GROUPS, MOMENT_IDS, MOVING_DAY_GROUPS, NAME_MAX, PACK_IDS, TEXT_MAX, VERDICT_RULES } from "./limits.ts";
+import { DEAL_GROUPS, MOMENT_IDS, MOVING_DAY_GROUPS, NAME_MAX, PACK_IDS, TEXT_MAX } from "./limits.ts";
 import { groupOf, lengthTags, tripValues } from "../rules/values.ts";
 import type {
   Bonus,
@@ -7,7 +7,6 @@ import type {
   Core,
   Destination,
   ItemTag,
-  Judge,
   Line,
   MovingDayItem,
   Override,
@@ -16,7 +15,6 @@ import type {
   Stamp,
   TripItem,
   TripTag,
-  VerdictRule,
 } from "./types.ts";
 
 export class ContentError extends Error {
@@ -85,13 +83,17 @@ class Checker {
   }
 
   line(where: string, raw: string): Line {
-    const m = /^(?:(HIM|HER): )?(.+)$/.exec(raw);
-    if (!m) {
+    if (!raw) {
       this.fail(where, "line is missing");
-      return { judge: "HIM", text: raw };
+      return { text: raw };
     }
     this.text(where, "line", raw, TEXT_MAX);
-    return { judge: (m[1] ?? "HIM") as Judge, text: m[2] };
+    return { text: raw };
+  }
+
+  split(where: string, raw: string): boolean {
+    if (raw !== "" && raw !== "yes") this.fail(where, `split "${raw}" must be "yes" or empty`);
+    return raw === "yes";
   }
 
   id(where: string, raw: string): string {
@@ -114,13 +116,13 @@ class Checker {
   overrides(where: string, raw: string): Override[] {
     if (!raw) return [];
     return raw.split(",").map((part) => {
-      const m = /^([a-z]+) (-?\d+)\/(-?\d+)$/.exec(part.trim());
+      const m = /^([a-z]+) (-?\d+)( split)?$/.exec(part.trim());
       if (!m) {
-        this.fail(where, `override "${part.trim()}" must look like "cold 8/-4"`);
-        return { tag: "hot" as TripTag, him: 0, her: 0 };
+        this.fail(where, `override "${part.trim()}" must look like "cold 8" or "cold 8 split"`);
+        return { tag: "hot" as TripTag, need: 0, split: false };
       }
       const [tag] = this.tripTags(where, m[1]);
-      return { tag, him: this.value(where, "override HIM", m[2]), her: this.value(where, "override HER", m[3]) };
+      return { tag, need: this.value(where, "override Need", m[2]), split: !!m[3] };
     });
   }
 
@@ -168,15 +170,15 @@ function section(c: Checker, secs: Section[], heading: string): Section {
 }
 
 function tripItems(c: Checker, s: Section): TripItem[] {
-  if (!c.columns(s.heading, s.rows, ["id", "Name", "kg", "HIM", "HER", "Overrides", "Tags", "Line"])) return [];
+  if (!c.columns(s.heading, s.rows, ["id", "Name", "kg", "Need", "Split", "Overrides", "Tags", "Line"])) return [];
   return s.rows.map((r) => {
     const w = `${s.heading}, ${r.id || "(no id)"}`;
     return {
       id: c.id(w, r.id),
       name: c.text(w, "name", r.Name, NAME_MAX),
       tenths: c.tenths(w, r.kg),
-      him: c.value(w, "HIM", r.HIM),
-      her: c.value(w, "HER", r.HER),
+      need: c.value(w, "Need", r.Need),
+      split: c.split(w, r.Split),
       overrides: c.overrides(w, r.Overrides),
       tags: c.itemTags(w, r.Tags),
       line: c.line(w, r.Line),
@@ -185,14 +187,14 @@ function tripItems(c: Checker, s: Section): TripItem[] {
 }
 
 function movingDayItems(c: Checker, s: Section): MovingDayItem[] {
-  if (!c.columns(s.heading, s.rows, ["id", "Name", "HIM", "HER", "Tags", "Line"])) return [];
+  if (!c.columns(s.heading, s.rows, ["id", "Name", "Need", "Split", "Tags", "Line"])) return [];
   return s.rows.map((r) => {
     const w = `${s.heading}, ${r.id || "(no id)"}`;
     return {
       id: c.id(w, r.id),
       name: c.text(w, "name", r.Name, NAME_MAX),
-      him: c.value(w, "HIM", r.HIM),
-      her: c.value(w, "HER", r.HER),
+      need: c.value(w, "Need", r.Need),
+      split: c.split(w, r.Split),
       tags: c.itemTags(w, r.Tags),
       line: c.line(w, r.Line),
     };
@@ -236,7 +238,7 @@ export function parseSpicy(md: string, core: Core, file = "packs/spicy.md"): { i
     const w = `Spicy items, ${i.id}`;
     if (coreIds.has(i.id)) c.fail(w, "id is already used by a core trip item");
     if (i.tags.includes("home")) c.fail(w, "cannot be a home item");
-    if (i.him > 0 || i.her > 0) c.fail(w, "HIM and HER must be 0 or below");
+    if (i.need > 0 || i.split) c.fail(w, "Need must be 0 or below and Split empty");
     if (i.overrides.length) c.fail(w, "cannot have overrides");
   }
   if (items.length < 6) c.fail("Spicy items", `has ${items.length} items, expected at least 6`);
@@ -297,17 +299,11 @@ export function parsePack(md: string, file: string): { pack: Pack; problems: str
     for (const r of mSec.rows) moments[r.id] = c.text(`${mSec.heading}, ${r.id}`, "text", r.Text, TEXT_MAX);
   for (const m of MOMENT_IDS) if (!(m in moments)) c.fail(mSec.heading, `moment "${m}" is missing`);
 
-  const vSec = section(c, secs, "Verdict titles");
-  const verdicts = {} as Record<VerdictRule, string>;
-  if (c.columns(vSec.heading, vSec.rows, ["Rule", "Title"]))
-    for (const r of vSec.rows) verdicts[r.Rule as VerdictRule] = c.text(`${vSec.heading}, ${r.Rule}`, "title", r.Title, TEXT_MAX);
-  for (const v of VERDICT_RULES) if (!(v in verdicts)) c.fail(vSec.heading, `verdict "${v}" is missing`);
-
   c.unique("Dice: where and how long", destinations.map((d) => d.id));
   c.unique("Bonus items", bonuses.map((b) => b.id));
 
   return {
-    pack: { id, setupLine: setup, actions, movingDay, destinations, items, bonuses, moments, verdicts },
+    pack: { id, setupLine: setup, actions, movingDay, destinations, items, bonuses, moments },
     problems: c.problems,
   };
 }
@@ -322,10 +318,10 @@ export function crossCheck(core: Core, pack: Pack, file: string): string[] {
   for (const i of pack.movingDay) if (mdIds.has(i.id)) c.fail(`Moving Day (tutorial), ${i.id}`, "id is already used by a core Moving Day item");
 
   const deck = [...core.movingDay, ...pack.movingDay];
-  const md = { both: 0, his: 0, hers: 0 };
+  const md = { both: 0, split: 0 };
   for (const i of deck) {
-    const g = groupOf(false, i.him, i.her);
-    if (g === "both" || g === "his" || g === "hers") md[g]++;
+    const g = groupOf(false, i);
+    if (g === "both" || g === "split") md[g]++;
   }
   for (const [g, n] of Object.entries(MOVING_DAY_GROUPS))
     if (md[g as keyof typeof md] !== n)
@@ -335,10 +331,10 @@ export function crossCheck(core: Core, pack: Pack, file: string): string[] {
   for (const d of pack.destinations) {
     d.days.forEach((days, li) => {
       const tags = [...d.tags, ...lengthTags(days)];
-      const count = { home: 0, both: 0, hers: 0, his: 0, want: 0 };
+      const count = { home: 0, both: 0, split: 0, want: 0 };
       for (const item of pool) {
         const v = tripValues(item, tags);
-        count[groupOf(item.tags.includes("home"), v.him, v.her)]++;
+        count[groupOf(item.tags.includes("home"), v)]++;
       }
       for (const [g, need] of Object.entries(DEAL_GROUPS))
         if (count[g as keyof typeof count] < need)

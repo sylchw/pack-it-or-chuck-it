@@ -17,8 +17,6 @@ import type { Director, Scene } from "./scene";
 export interface RunItem {
   id: string;
   name: string;
-  him: number;
-  her: number;
   home: boolean;
   gold?: boolean;
   line: MovingDayItem["line"];

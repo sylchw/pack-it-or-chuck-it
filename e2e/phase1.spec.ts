@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { computeLayout } from "../src/stage";
+import { ORIGIN } from "./origin";
 
 
 const sizes = [
@@ -30,7 +31,7 @@ for (const s of sizes) {
       page.on("pageerror", (e) => errors.push(e.message));
       page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
       page.on("request", (r) => {
-        if (!r.url().startsWith("http://127.0.0.1:5173/")) outside.push(r.url());
+        if (!r.url().startsWith(`${ORIGIN}/`)) outside.push(r.url());
       });
 
       const l = computeLayout(s.width, s.height, 1);

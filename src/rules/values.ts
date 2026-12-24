@@ -1,26 +1,18 @@
-import type { TripItem, TripTag } from "../content/types.ts";
+import type { TripItem, TripTag, Value } from "../content/types.ts";
 
-export type Group = "home" | "both" | "hers" | "his" | "want";
+export type Group = "home" | "both" | "split" | "want";
 
-/** Item values for a trip, applying overrides in listed order so the last match wins. */
-export function tripValues(item: TripItem, tags: readonly TripTag[]): { him: number; her: number } {
-  let him = item.him;
-  let her = item.her;
-  for (const o of item.overrides) {
-    if (tags.includes(o.tag)) {
-      him = o.him;
-      her = o.her;
-    }
-  }
-  return { him, her };
+/** Item value for a trip, applying overrides in listed order so the last match wins. */
+export function tripValues(item: TripItem, tags: readonly TripTag[]): Value {
+  let v: Value = { need: item.need, split: item.split };
+  for (const o of item.overrides) if (tags.includes(o.tag)) v = { need: o.need, split: o.split };
+  return v;
 }
 
-export function groupOf(home: boolean, him: number, her: number): Group {
+export function groupOf(home: boolean, v: Value): Group {
   if (home) return "home";
-  if (him > 0 && her > 0) return "both";
-  if (her > 0) return "hers";
-  if (him > 0) return "his";
-  return "want";
+  if (v.split) return "split";
+  return v.need > 0 ? "both" : "want";
 }
 
 export function lengthTags(days: number): TripTag[] {
