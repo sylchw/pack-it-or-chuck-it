@@ -1,5 +1,7 @@
 import type { Core, Pack } from "../content/types";
-import { type DealtItem, dealTrip } from "./deal";
+import type { CodedAction, Result } from "./codes";
+import { type Deal, type DealtItem, dealTrip } from "./deal";
+import { compare } from "./headToHead";
 import { drawMovingDay } from "./movingDay";
 import { int, type Rng } from "./random";
 import { type Action, ACTIONS, bestAction, gap, score } from "./scoring";
@@ -55,6 +57,38 @@ export function simMovingDay(rng: Rng, seed: number, core: Core, pack: Pack, fol
     return { item: { him: i.him, her: i.her, home }, action: simAction(rng, i[follow], home) };
   });
   return gap(score(swipes));
+}
+
+const CODE: Record<Action, CodedAction> = { PACK: 0, KEEP: 1, THROW: 2 };
+
+/** One player's final swipes with no cards; on the floor they dump what their style values least per kg (coded 3). */
+export function simSwipes(rng: Rng, deal: Deal, follow: Follow): CodedAction[] {
+  const actions: CodedAction[] = deal.items.map((i) => CODE[simAction(rng, i[follow], i.home)]);
+  const packed = () => deal.items.filter((_, k) => actions[k] === 0);
+  if (!isOver(deal.trip.bag, packed())) return actions;
+  const order = deal.items
+    .map((item, k) => ({ item, k }))
+    .filter(({ k }) => actions[k] === 0)
+    .sort((a, b) => a.item[follow] / a.item.tenths - b.item[follow] / b.item.tenths);
+  for (const { k } of order) {
+    if (!isOver(deal.trip.bag, packed())) break;
+    actions[k] = 3;
+  }
+  return actions;
+}
+
+export interface SimPair {
+  bag: Bag;
+  destination: string;
+  similarity: number;
+}
+
+/** Two simulated players pack the same deal; the comparison screen's similarity. */
+export function simPair(rng: Rng, seed: number, core: Core, pack: Pack, a: Follow, b: Follow): SimPair {
+  const deal = dealTrip(seed, core, pack);
+  const ra: Result = { player: "judge", actions: simSwipes(rng, deal, a), bonuses: 0 };
+  const rb: Result = { player: "judge", actions: simSwipes(rng, deal, b), bonuses: 0 };
+  return { bag: deal.trip.bag, destination: deal.trip.destination.id, similarity: compare(deal.items, ra, rb, 0).similarity };
 }
 
 export type Speed = "slow" | "average" | "fast";

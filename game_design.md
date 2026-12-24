@@ -36,7 +36,7 @@ These rules come from the owner and override sections 1, 3, 8, 10 and 12 where t
 - The scenario code carries a spicy flag. With it set, about 1 trip in 3, decided by the seed, deals one spicy item in place of one "both want" item. The spicy item is drawn last, so trips without one keep the normal deal. Moving Day never has spicy items.
 - Opening a spicy code on a phone that has not confirmed 18+ asks the age question first. If the answer is No, show "This trip has an 18+ item. Ask for a different code." and go to the title.
 
-**Backpack only.** A new bag on the dice for budget airlines: one backpack under the seat, no overhead bin. Limit 7 kg, with 2 kg already in it (the backpack and its pump). The vacuum pump squashes clothes: every `cloth` item counts half its weight, rounded down to whole tenths. The bag die becomes: 7 kg, backpack only, 20 kg, 20 kg, 20 kg, 30 kg. The dice say "Backpack only", and during the swipes the bag is labelled "Backpack".
+**Backpack only.** A new bag on the dice for budget airlines: one backpack under the seat, no overhead bin. Limit 7 kg, with 2.5 kg already in it (the backpack and its pump; tuned in 7.8). The vacuum pump squashes clothes: every `cloth` item counts half its weight, rounded down to whole tenths. The bag die becomes: 7 kg, backpack only, 20 kg, 20 kg, 20 kg, 30 kg. The dice say "Backpack only", and during the swipes the bag is labelled "Backpack".
 
 **The tutorial** card after the three taught swipes explains the comparison instead of judges: there is no score yet, the scale still weighs the bag, quick swipes earn cards that can save it, and sending the trip to a friend shows how alike you pack.
 
@@ -196,7 +196,7 @@ Then shuffle all 20. Do not swap this for a plain random draw. The 7 shared need
 | 7 kg | 7 kg | 2 kg |
 | 20 kg | 20 kg | 12.5 kg |
 | 30 kg | 30 kg | 22.5 kg |
-| Backpack only | 7 kg | 2 kg (clothes count half) |
+| Backpack only | 7 kg | 2.5 kg (clothes count half) |
 
 The basics are *tunable*. They are set so that passing, being saved by a card and being sent to the floor are all likely.
 
@@ -327,25 +327,24 @@ Label the players HIM and HER when one picked each. Otherwise use PLAYER 1 and P
 
 ## 12. Balance test
 
-Two simulated players follow one judge's best action 80% of the time and otherwise pick one of the other two at random. On the airport floor they dump what their judge values least for its weight. Swipe times are random around 2.3 s for a slow player, 1.5 s for an average one and 1 s for a fast one, with half the players average and a quarter each slow and fast.
+Two simulated players follow one style's best action 80% of the time and otherwise pick one of the other two at random. On the airport floor they dump what their style values least for its weight. Swipe times are random around 2.3 s for a slow player, 1.5 s for an average one and 1 s for a fast one, with half the players average and a quarter each slow and fast.
 
-These rules were simulated against the current item tables. Ranges cover all three packs.
+These rules were simulated against the current item tables (task 7.8). Ranges cover all three packs.
 
 | Check | Simulated result | Automated test must show |
 |---|---|---|
-| Average gap, 7 kg bag, no cards | 48 to 66 | 45 or more |
-| Average gap, 20 and 30 kg bags, no cards | 60 to 73 | 55 or more |
-| Average gap for each destination, all bags and both players | 62 to 69 | 50 or more |
-| Average gap in Moving Day | 83 to 89 | 60 or more |
-| 20 and 30 kg bags, with cards: clear | 28% to 36% | 20% to 45% |
-| 20 and 30 kg bags, with cards: saved | 34% to 38% | 20% to 45% |
-| 20 and 30 kg bags, with cards: airport floor | 27% to 35% | 20% to 45% |
-| 7 kg bag, with cards: airport floor | 42% to 51% | 35% to 60% |
-| Perfect pack | 14% to 18% | 8% to 25% |
-| Bonus cards per trip: slow, average, fast | 1.0, 1.9, 2.7 | each speed earns more than the one before |
-| Pack, keep or throw everything | -34 to 24 with either judge | below 35 |
+| Similarity, style A against style B, each destination, no cards | 56% to 59% | 35% to 65% |
+| Similarity, two players of the same style, no cards | 80% | 75% or more |
+| 20 and 30 kg bags, with cards: clear | 37% to 44% | 20% to 45% |
+| 20 and 30 kg bags, with cards: saved | 29% to 34% | 20% to 45% |
+| 20 and 30 kg bags, with cards: airport floor | 22% to 30% | 20% to 45% |
+| 7 kg bag, with cards: airport floor | 39% to 48% | 35% to 60% |
+| Backpack only, with cards: airport floor | 37% to 50% | 35% to 65% |
+| Perfect pack | 17% to 18% | 8% to 25% |
+| Bonus cards per trip: slow, average, fast | 0.9, 1.9, 2.6 | each speed earns more than the one before |
+| Pack, keep or throw everything | -34 to 23 with either style | below 35 |
 
-Real couples have not been tested, so expect to tune values after the first playtests.
+The old gap rows are gone with the judges. Real players have not been tested, so expect to tune values after the first playtests.
 
 ## 13. Reasons to go again
 
