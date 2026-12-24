@@ -6,6 +6,7 @@ import { CONTENT_VERSION } from "../src/rules/constants";
 import { dealTrip } from "../src/rules/deal";
 import { floorCell } from "../src/scenes/floor";
 import { H, tap, W } from "./helpers";
+import { ORIGIN } from "./origin";
 
 const content = loadContent(`${process.cwd()}/packs`);
 const SEEDS = [11, 4242, 777777, 0x2bcdef, 31337];
@@ -79,36 +80,36 @@ test("the same codes deal the same 20 items in the same order in this browser", 
 
 test("roll, scale, floor, results and head-to-head", async ({ browser }) => {
   test.setTimeout(120000);
-  const him = await freshPage(browser);
-  await him.goto("/");
-  await tap(him, 90, 236);
-  await tap(him, 90, 134);
-  await tap(him, 90, 200);
-  await through(him, () => "ArrowRight", "him");
-  const s1 = him.locator("#stage");
+  const first = await freshPage(browser);
+  await first.goto("/");
+  await tap(first, 90, 236);
+  await tap(first, 90, 134);
+  await tap(first, 90, 200);
+  await through(first, () => "ArrowRight", "first");
+  const s1 = first.locator("#stage");
   await expect(s1).toHaveAttribute("data-scene", "results");
   await expect(s1).toHaveAttribute("data-reveal", "done", { timeout: 8000 });
-  await s1.screenshot({ path: "playtest/phase3-him-4-results.png" });
-  await tap(him, 90, 284);
+  await s1.screenshot({ path: "playtest/phase3-first-4-results.png" });
+  await tap(first, 90, 284);
   await expect(s1).toHaveAttribute("data-share-outcome", "shared");
-  const link = await him.evaluate(() => (window as unknown as { __shared: ShareData[] }).__shared.at(-1)!.url!);
+  const link = await first.evaluate(() => (window as unknown as { __shared: ShareData[] }).__shared.at(-1)!.url!);
   const trip = await s1.getAttribute("data-trip");
 
-  const her = await freshPage(browser);
-  await her.goto(link);
-  const s2 = her.locator("#stage");
+  const second = await freshPage(browser);
+  await second.goto(link);
+  const s2 = second.locator("#stage");
   await expect(s2).toHaveAttribute("data-scene", "hint");
-  await tap(her, 90, 200);
+  await tap(second, 90, 200);
   await expect(s2).toHaveAttribute("data-trip", trip!);
-  await through(her, (i) => (i % 2 ? "ArrowLeft" : "ArrowDown"), "her");
+  await through(second, (i) => (i % 2 ? "ArrowLeft" : "ArrowDown"), "second");
   await expect(s2).toHaveAttribute("data-scene", "headToHead");
   await expect(s2).toHaveAttribute("data-labels", "Them,You");
-  await s2.screenshot({ path: "playtest/phase3-her-5-head-to-head.png" });
+  await s2.screenshot({ path: "playtest/phase3-second-5-head-to-head.png" });
 });
 
 test("redesign: an adult's spicy trip, opened on a fresh phone, reaches the comparison in under 3 minutes", async ({ browser }) => {
   test.setTimeout(180000);
-  const adult = { cookies: [], origins: [{ origin: "http://127.0.0.1:5173", localStorage: [{ name: "pic.adult", value: "yes" }, { name: "pic.spicy", value: "1" }] }] };
+  const adult = { cookies: [], origins: [{ origin: ORIGIN, localStorage: [{ name: "pic.adult", value: "yes" }, { name: "pic.spicy", value: "1" }] }] };
   const share = async (ctx: Awaited<ReturnType<Browser["newContext"]>>) =>
     ctx.addInitScript(() => {
       const w = window as unknown as { __shared: ShareData[] };

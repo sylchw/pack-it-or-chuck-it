@@ -5,14 +5,14 @@ const item = (index: number, kg: number, cloth = false): PackedItem => ({ index,
 
 describe("the scale", () => {
   it("passes exactly on the limit and is a perfect pack", () => {
-    // 20 kg bag has 12.5 kg of basics.
-    const w = weighIn(20, [item(0, 5), item(1, 2.5)], []);
+    // 20 kg bag has 13 kg of basics.
+    const w = weighIn(20, [item(0, 5), item(1, 2)], []);
     expect(w).toMatchObject({ outcome: "clear", perfect: true, tenths: 200, limit: 200, overTenths: 0 });
   });
 
   it("is clear but not perfect 1 kg or more under", () => {
-    expect(weighIn(20, [item(0, 6.5)], [])).toMatchObject({ outcome: "clear", perfect: false, tenths: 190 });
-    expect(weighIn(20, [item(0, 6.6)], [])).toMatchObject({ outcome: "clear", perfect: true, tenths: 191 });
+    expect(weighIn(20, [item(0, 6)], [])).toMatchObject({ outcome: "clear", perfect: false, tenths: 190 });
+    expect(weighIn(20, [item(0, 6.1)], [])).toMatchObject({ outcome: "clear", perfect: true, tenths: 191 });
   });
 
   it("just under the limit passes", () => {
@@ -37,13 +37,13 @@ describe("cards at the scale", () => {
   });
 
   it("wear makes the heaviest cloth item weigh nothing", () => {
-    const w = weighIn(20, [item(0, 4, true), item(1, 2, true), item(2, 2.5)], [{ kind: "wear" }]);
+    const w = weighIn(20, [item(0, 4, true), item(1, 2, true), item(2, 2)], [{ kind: "wear" }]);
     expect(w.plays[0].item).toBe(0);
     expect(w).toMatchObject({ outcome: "saved", tenths: 170 });
   });
 
   it("allowance raises the limit", () => {
-    const w = weighIn(30, [item(0, 9), item(1, 2.5)], [{ kind: "allowance", kg: 5 }]);
+    const w = weighIn(30, [item(0, 9), item(1, 2)], [{ kind: "allowance", kg: 5 }]);
     expect(w).toMatchObject({ outcome: "saved", limit: 350, tenths: 340 });
   });
 

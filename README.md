@@ -1,6 +1,6 @@
 # Pack It or Chuck It
 
-A pixel-art packing game for phone and computer browsers. Two judges, HIM and HER, score every swipe, and the gap between them is the point. Everything (art, font, sound) is drawn by code. There is no server.
+A pixel-art packing game for phone and computer browsers. Two friends pack the same trip separately, then see how alike they pack. Nobody gets a solo score. Everything (art, font, sound) is drawn by code. There is no server.
 
 ## Run it
 
@@ -21,7 +21,7 @@ npm run check
 npm run e2e
 ```
 
-`npm run check` runs the type check, the unit tests (rules, balance, launch rules), the build and a no-network playthrough. `npm run e2e` plays the whole game in Chromium and WebKit and saves screenshots to `playtest/`.
+`npm run check` runs the type check, the unit tests (rules, balance, launch rules), the build and a no-network playthrough. `npm run e2e` plays the whole game in Chromium and WebKit and saves screenshots to `playtest/`. If port 5173 is taken by another project, set `PW_PORT=5180` (or any free port) for both.
 
 ## Change a joke
 

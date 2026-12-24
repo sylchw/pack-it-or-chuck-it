@@ -1,39 +1,53 @@
 import { describe, expect, it } from "vitest";
 import { loadContent } from "../src/content/load";
 import { mulberry32 } from "../src/rules/random";
-import { type Follow, pickSpeed, simEverything, simPair, simTripFull } from "../src/rules/simulate";
+import { type Pairing, pickSpeed, simOneWay, simPair, simTripFull } from "../src/rules/simulate";
 
 const content = loadContent(`${__dirname}/../packs`);
 const RUNS = 4000;
 const avg = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 
-/** Two simulated players on the same deal, each following their own style 80% of the time. */
-function pairs(packId: keyof typeof content.packs, a: Follow, b: Follow, salt: number) {
+/** Two simulated players on the same deal, each following their own taste 80% of the time. */
+function pairs(packId: keyof typeof content.packs, pairing: Pairing, salt: number) {
   const rng = mulberry32(salt + packId.length);
-  return Array.from({ length: RUNS }, (_, n) => simPair(rng, (n * 2654435761 + salt) & 0x7fffff, content.core, content.packs[packId], a, b));
+  return Array.from({ length: RUNS }, (_, n) => simPair(rng, (n * 2654435761 + salt) & 0x7fffff, content.core, content.packs[packId], pairing));
 }
 
 describe.each(["singapore", "aussie", "aussie_asian"] as const)("balance, similarity: %s", (packId) => {
-  const mixed = pairs(packId, "him", "her", 1000);
-  const sameA = pairs(packId, "him", "him", 2000);
-  const sameB = pairs(packId, "her", "her", 3000);
+  const opposite = pairs(packId, "opposite", 1000);
+  const random = pairs(packId, "random", 3000);
+  const shared = pairs(packId, "shared", 2000);
   const report: string[] = [];
 
-  it("a style A and a style B player average 35% to 65% in every destination", () => {
+  it("two players who disagree on every split item average 35% to 65% in every destination", () => {
     for (const d of content.packs[packId].destinations) {
-      const s = avg(mixed.filter((x) => x.destination === d.id).map((x) => x.similarity));
+      const s = avg(opposite.filter((x) => x.destination === d.id).map((x) => x.similarity));
       report.push(`${d.id} ${s.toFixed(0)}%`);
       expect(s, d.id).toBeGreaterThanOrEqual(35);
       expect(s, d.id).toBeLessThanOrEqual(65);
     }
   });
 
-  it("two players of the same style average 75% or more", () => {
-    const a = avg(sameA.map((x) => x.similarity));
-    const b = avg(sameB.map((x) => x.similarity));
-    report.push(`same A ${a.toFixed(0)}%, same B ${b.toFixed(0)}%`);
-    expect(a).toBeGreaterThanOrEqual(75);
-    expect(b).toBeGreaterThanOrEqual(75);
+  it("two players with their own random tastes land between the two", () => {
+    const s = avg(random.map((x) => x.similarity));
+    report.push(`random tastes ${s.toFixed(0)}%`);
+    expect(s).toBeGreaterThan(avg(opposite.map((x) => x.similarity)));
+    expect(s).toBeLessThan(avg(shared.map((x) => x.similarity)));
+  });
+
+  it("two players who share a taste average 75% or more", () => {
+    const s = avg(shared.map((x) => x.similarity));
+    report.push(`shared taste ${s.toFixed(0)}%`);
+    expect(s).toBeGreaterThanOrEqual(75);
+  });
+
+  it("swiping everything one way averages below 60% against a real player", () => {
+    const rng = mulberry32(9);
+    for (const a of ["PACK", "KEEP", "THROW"] as const) {
+      const s = avg(Array.from({ length: 600 }, (_, n) => simOneWay(rng, (n * 40503 + 11) & 0x7fffff, content.core, content.packs[packId], a)));
+      report.push(`all ${a} ${s.toFixed(0)}%`);
+      expect(s, a).toBeLessThan(60);
+    }
     console.log(`${packId}: ${report.join(", ")}`);
   });
 });
@@ -42,7 +56,7 @@ describe.each(["singapore", "aussie", "aussie_asian"] as const)("balance, with c
   const pack = content.packs[packId];
   const rng = mulberry32(5000 + packId.length);
   const r = Array.from({ length: RUNS }, (_, n) =>
-    simTripFull(rng, (n * 2246822519 + 7) & 0xffffff, content.core, pack, n % 2 ? "him" : "her", pickSpeed(rng)),
+    simTripFull(rng, (n * 2246822519 + 7) & 0xffffff, content.core, pack, pickSpeed(rng)),
   );
   const share = (xs: { outcome: string }[], o: string) => xs.filter((x) => x.outcome === o).length / xs.length;
   const big = r.filter((x) => x.bag === 20 || x.bag === 30);
@@ -88,19 +102,7 @@ describe.each(["singapore", "aussie", "aussie_asian"] as const)("balance, with c
     report.push(`cards ${slow.toFixed(1)}/${average.toFixed(1)}/${fast.toFixed(1)}`);
     expect(average).toBeGreaterThan(slow);
     expect(fast).toBeGreaterThan(average);
-  });
-
-  it("packing, keeping or throwing everything averages below 35 with either judge", () => {
-    for (const a of ["PACK", "KEEP", "THROW"] as const) {
-      const s = Array.from({ length: 600 }, (_, n) => simEverything((n * 40503 + 11) & 0xffffff, content.core, pack, a));
-      const him = avg(s.map((x) => x.him));
-      const her = avg(s.map((x) => x.her));
-      report.push(`all ${a} ${him.toFixed(0)}/${her.toFixed(0)}`);
-      expect(him, `${a} HIM`).toBeLessThan(35);
-      expect(her, `${a} HER`).toBeLessThan(35);
-    }
-    const staff = Array.from({ length: 600 }, (_, n) => simEverything((n * 40503 + 11) & 0xffffff, content.core, pack, "PACK", true));
-    report.push(`all PACK with staff ${avg(staff.map((x) => x.him)).toFixed(0)}/${avg(staff.map((x) => x.her)).toFixed(0)}`);
     console.log(`${packId} with cards: ${report.join(", ")}`);
   });
+
 });

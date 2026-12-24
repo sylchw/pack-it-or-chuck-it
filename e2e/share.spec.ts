@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { computeLayout } from "../src/stage";
+import { ORIGIN } from "./origin";
 
 const W = 390;
 const H = 844;
@@ -32,7 +33,7 @@ test("Send to partner uses the share menu where it exists", async ({ page }) => 
   await expect(stage).toHaveAttribute("data-share-outcome", "shared");
   const shared = await page.evaluate(() => (window as unknown as { __shared: ShareData[] }).__shared);
   expect(shared).toHaveLength(1);
-  expect(shared[0].url).toBe(`http://127.0.0.1:5173/${link}`);
+  expect(shared[0].url).toBe(`${ORIGIN}/${link}`);
   expect(shared[0].text).toContain(code);
 });
 
@@ -60,6 +61,6 @@ test("Send to partner copies the link when there is no share menu, and the code 
   await tap(page, 90, 284);
   await expect(stage).toHaveAttribute("data-share-outcome", "copied");
   await expect(stage).toHaveAttribute("data-toast", "Link copied. Send it!");
-  expect(await page.evaluate(() => (window as unknown as { __copied: string[] }).__copied)).toEqual([`http://127.0.0.1:5173/${link}`]);
+  expect(await page.evaluate(() => (window as unknown as { __copied: string[] }).__copied)).toEqual([`${ORIGIN}/${link}`]);
   await stage.screenshot({ path: "playtest/send-copied.png" });
 });

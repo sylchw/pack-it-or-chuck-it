@@ -8,7 +8,7 @@ Nobody gets a score alone. On your own you see what you packed and whether it go
 
 1. A second player goes from opening a link to seeing the comparison in under 3 minutes.
 2. The same code gives the same items in the same order on every device.
-3. Simulated players with different packing styles average a similarity between 35% and 65% in every destination, and two players with the same style average 75% or more (the test is described in `game_design.md`, section 12).
+3. Simulated players who disagree on every split item average a similarity between 35% and 65% in every destination, and two players who share a taste average 75% or more (the test is described in `game_design.md`, section 12).
 4. It plays fully by touch, mouse or keyboard, from a 360px-wide phone to a 1440px-wide desktop.
 5. The repo has no image, audio or font files, and the running game makes no network requests beyond loading itself.
 6. The share card makes sense to someone who has never seen the game.

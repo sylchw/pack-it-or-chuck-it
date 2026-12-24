@@ -1,37 +1,34 @@
-export type Judge = "HIM" | "HER";
 export type TripTag = "hot" | "cold" | "domestic" | "short" | "long";
 export type ItemTag = "cloth" | "home";
 export type PackId = "singapore" | "aussie" | "aussie_asian";
-export type VerdictRule = "BALANCED" | "CHAOS" | "HIS" | "HERS" | "MIDDLE";
 
 export interface Line {
-  judge: Judge;
   text: string;
 }
 
-export interface Override {
-  tag: TripTag;
-  him: number;
-  her: number;
+/** How much people agree an item is a need, and whether people often disagree about it. */
+export interface Value {
+  need: number;
+  split: boolean;
 }
 
-export interface TripItem {
+export interface Override extends Value {
+  tag: TripTag;
+}
+
+export interface TripItem extends Value {
   id: string;
   name: string;
   /** Weight in whole tenths of a kilogram. */
   tenths: number;
-  him: number;
-  her: number;
   overrides: Override[];
   tags: ItemTag[];
   line: Line;
 }
 
-export interface MovingDayItem {
+export interface MovingDayItem extends Value {
   id: string;
   name: string;
-  him: number;
-  her: number;
   tags: ItemTag[];
   line: Line;
 }
@@ -72,7 +69,6 @@ export interface Pack {
   items: TripItem[];
   bonuses: Bonus[];
   moments: Record<string, string>;
-  verdicts: Record<VerdictRule, string>;
 }
 
 export interface Core {

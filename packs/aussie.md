@@ -11,12 +11,12 @@
 - **Setup line:** "Lease is up. Your mate's ute is out the front."
 - **PACK** = In the ute. **KEEP** = Mum's garage. **THROW** = Chuck it.
 
-| id | Name | HIM | HER | Tags | Line |
+| id | Name | Need | Split | Tags | Line |
 |---|---|---|---|---|---|
-| l1_esky | Esky | 10 | 4 | | First thing in, first thing out. |
-| l1_uggs | Ugg boots | 4 | 10 | | Borrowed from whoever is out. Never returned. |
-| l1_blownthongs | Thongs with a blowout | 6 | -10 | home | Bread clip. Good as new. |
-| l1_wristbands | Festival wristbands | -6 | 6 | home | That one is from 2014. Be careful. |
+| l1_esky | Esky | 8 | | | First thing in, first thing out. |
+| l1_uggs | Ugg boots | 8 | | | Borrowed from whoever is out. Never returned. |
+| l1_blownthongs | Thongs with a blowout | 6 | yes | home | Bread clip. Good as new. |
+| l1_wristbands | Festival wristbands | 6 | yes | home | That one is from 2014. Be careful. |
 
 ## Dice: where and how long
 
@@ -31,24 +31,24 @@
 
 ## Pack items
 
-| id | Name | kg | HIM | HER | Overrides | Tags | Line |
+| id | Name | kg | Need | Split | Overrides | Tags | Line |
 |---|---|---|---|---|---|---|---|
-| mozzie | Mozzie spray | 0.4 | 2 | 10 | cold -6/-4 | | They only bite one of you. The other sleeps fine. |
-| spread | Tube of yeast spread | 0.3 | 6 | 4 | | | Their toast is not our toast. |
-| sunnies | 4 pairs of sunnies | 0.6 | -8 | 8 | | | Different faces need different frames. |
-| faketan | Fake tan | 0.5 | -8 | 8 | | | The sheets were white when we got here. |
-| linen | Full linen wardrobe | 3.0 | -8 | 8 | cold -10/-4 | cloth | Creased before we left the driveway. |
-| bigbottle | 2-litre drink bottle | 1.0 | -4 | 8 | | | We have stopped at every toilet. |
-| wheatbag | Wheat bag | 1.5 | -6 | 6 | hot -8/-4 | | Cold feet are why someone needs it. |
-| thongs | Thongs, only shoes | 0.5 | 10 | -4 | cold 6/-10 | cloth | These are the good thongs. |
-| servosunnies | Servo sunnies | 0.1 | 10 | -6 | | | Twelve bucks. Never lost a pair. |
-| briefs | Tiny swim briefs | 0.1 | 6 | -10 | cold -4/-10 | cloth | There are families here. |
-| smallesky | Small esky | 3.5 | 8 | -8 | | | It counts as a carry-on, apparently. |
-| flanno | Flanno | 0.8 | 8 | -4 | | cloth | Jacket, blanket, formal wear. |
-| stubby | Stubby holder | 0.1 | 8 | -4 | | | From Dazza's wedding. Sentimental. |
-| footy | Footy | 0.6 | 6 | -6 | | | Eight blokes found in an hour. Guaranteed. |
-| beachtent | Pop-up beach tent | 3.0 | -4 | -2 | | | It has never gone back in the bag. |
-| trophy | Under-12s footy trophy | 0.8 | 8 | -6 | | home | Most Improved. Still is. |
+| mozzie | Mozzie spray | 0.4 | 6 | | cold -4 | | They only bite one of you. The other sleeps fine. |
+| spread | Tube of yeast spread | 0.3 | 6 | | | | Their toast is not our toast. |
+| sunnies | 4 pairs of sunnies | 0.6 | 8 | yes | | | Different faces need different frames. |
+| faketan | Fake tan | 0.5 | 8 | yes | | | The sheets were white when we got here. |
+| linen | Full linen wardrobe | 3.0 | 8 | yes | cold -6 | cloth | Creased before we left the driveway. |
+| bigbottle | 2-litre drink bottle | 1.0 | 8 | yes | | | We have stopped at every toilet. |
+| wheatbag | Wheat bag | 1.5 | 6 | yes | hot -6 | | Cold feet are why someone needs it. |
+| thongs | Thongs, only shoes | 0.5 | 10 | yes | cold 6 split | cloth | These are the good thongs. |
+| servosunnies | Servo sunnies | 0.1 | 10 | yes | | | Twelve bucks. Never lost a pair. |
+| briefs | Tiny swim briefs | 0.1 | 6 | yes | cold -6 | cloth | There are families here. |
+| smallesky | Small esky | 3.5 | 8 | yes | | | It counts as a carry-on, apparently. |
+| flanno | Flanno | 0.8 | 8 | yes | | cloth | Jacket, blanket, formal wear. |
+| stubby | Stubby holder | 0.1 | 8 | yes | | | From Dazza's wedding. Sentimental. |
+| footy | Footy | 0.6 | 6 | yes | | | Eight blokes found in an hour. Guaranteed. |
+| beachtent | Pop-up beach tent | 3.0 | -2 | | | | It has never gone back in the bag. |
+| trophy | Under-12s footy trophy | 0.8 | 8 | yes | | home | Most Improved. Still is. |
 
 ## Bonus items
 
@@ -74,13 +74,3 @@
 | over | Bag is overweight | Yeah, nah. Open it up. |
 | perfect | Perfect pack | Bang on. Didn't even weigh it. |
 | staff | Airport floor time runs out | Time's up. We'll pick for you. |
-
-## Verdict titles
-
-| Rule | Title |
-|---|---|
-| BALANCED | Yeah nah, actually impressive |
-| CHAOS | Should not be left alone with a bag |
-| HIS | Two shirts and a dream |
-| HERS | Paid for three checked bags |
-| MIDDLE | She'll be right, probably |

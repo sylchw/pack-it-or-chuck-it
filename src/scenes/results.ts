@@ -32,13 +32,14 @@ export interface ResultsView {
   picks: { id: string; name: string; action: Action; line: string }[];
 }
 
-/** The three swipes most likely to split two people: items whose two styles disagree most. */
+/** Three of the player's own swipes to talk about: the gold item first, then one of each swipe, in deal order. */
 export function talkingPoints(r: RunResult, count = 3): number[] {
-  return r.items
-    .map((it, i) => ({ i, d: Math.abs(it.him - it.her) * (it.gold ? 2 : 1) }))
-    .sort((a, b) => b.d - a.d || a.i - b.i)
-    .slice(0, count)
-    .map((x) => x.i);
+  const out: number[] = [];
+  const add = (i: number) => i >= 0 && !out.includes(i) && out.length < count && out.push(i);
+  add(r.items.findIndex((it) => it.gold));
+  for (const a of ["PACK", "THROW", "KEEP"] as const) add(r.actions.indexOf(a));
+  for (let i = 0; i < r.items.length; i++) add(i);
+  return out;
 }
 
 export function resultsView(r: RunResult, pack?: Pack, fate?: { outcome?: Outcome; perfect?: boolean }): ResultsView {

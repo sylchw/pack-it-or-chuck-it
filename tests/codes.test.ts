@@ -14,14 +14,14 @@ import {
 import { CONTENT_VERSION } from "../src/rules/constants";
 import { drawMovingDay } from "../src/rules/movingDay";
 import { mulberry32, int } from "../src/rules/random";
-import { type Action, score } from "../src/rules/scoring";
+import type { Action } from "../src/rules/scoring";
 
 const content = loadContent(`${__dirname}/../packs`);
 const ACT: Action[] = ["PACK", "KEEP", "THROW", "THROW"];
 
 function scoreFrom(sc: Scenario, actions: CodedAction[]) {
   const deck = drawMovingDay(sc.seed, content.core, content.packs.singapore).deck.map(runItem);
-  return score(deck.map((item, i) => ({ item, action: ACT[actions[i]] })));
+  return deck.map((item, i) => `${item.id}:${ACT[actions[i]]}`);
 }
 
 describe("scenario code", () => {
@@ -73,7 +73,7 @@ describe("scenario code", () => {
 describe("result code", () => {
   it("is 10 characters", () => {
     const sc = encodeScenario({ version: CONTENT_VERSION, pack: "singapore", level: "movingDay", seed: 9 });
-    expect(encodeResult(sc, { player: "her", actions: [0, 1, 2, 3], bonuses: 2 })).toMatch(/^[0-9A-HJKMNP-TV-Z]{10}$/);
+    expect(encodeResult(sc, { player: "second", actions: [0, 1, 2, 3], bonuses: 2 })).toMatch(/^[0-9A-HJKMNP-TV-Z]{10}$/);
   });
 
   it("1,000 random runs survive a round trip with the same scores", () => {
@@ -81,7 +81,7 @@ describe("result code", () => {
     for (let n = 0; n < 1000; n++) {
       const sc: Scenario = { version: CONTENT_VERSION, pack: "singapore", level: "movingDay", seed: int(rng, 0x800000) };
       const actions = Array.from({ length: 12 }, () => int(rng, 3) as CodedAction);
-      const player = (["judge", "him", "her"] as const)[int(rng, 3)];
+      const player = (["none", "first", "second"] as const)[int(rng, 3)];
       const bonuses = int(rng, 3);
       const sCode = encodeScenario(sc);
       const rCode = encodeResult(sCode, { player, actions, bonuses });
@@ -97,14 +97,14 @@ describe("result code", () => {
   it("keeps all 20 actions including packed-then-dumped", () => {
     const sc = encodeScenario({ version: CONTENT_VERSION, pack: "singapore", level: "dice", seed: 5 });
     const actions = Array.from({ length: 20 }, (_, i) => (i % 4) as CodedAction);
-    const r = decodeResult(sc, encodeResult(sc, { player: "him", actions, bonuses: 3 }));
-    expect(r).toEqual({ ok: true, result: { player: "him", actions, bonuses: 3 } });
+    const r = decodeResult(sc, encodeResult(sc, { player: "first", actions, bonuses: 3 }));
+    expect(r).toEqual({ ok: true, result: { player: "first", actions, bonuses: 3 } });
   });
 
   it("checksum covers the scenario code too", () => {
     const a = encodeScenario({ version: CONTENT_VERSION, pack: "singapore", level: "movingDay", seed: 100 });
     const b = encodeScenario({ version: CONTENT_VERSION, pack: "singapore", level: "movingDay", seed: 101 });
-    const r = encodeResult(a, { player: "him", actions: [0, 0, 1], bonuses: 0 });
+    const r = encodeResult(a, { player: "first", actions: [0, 0, 1], bonuses: 0 });
     expect(decodeResult(a, r).ok).toBe(true);
     expect(decodeResult(b, r)).toEqual({ ok: false, error: "checksum" });
   });

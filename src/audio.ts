@@ -138,11 +138,11 @@ export function playRush(): void {
   setTimeout(() => tone(330, 330, 200, "square", 0.12), 180);
 }
 
-/** Score reveal: ticks while scores count, a flip for forgive cards, the biggest slam for the gap. */
+/** Reveal sounds: a count tick, a flip for forgive cards, a slam for the big moment. */
 export function playReveal(step: string): void {
   momentsHeard.add("reveal");
   if (muted || !ctx) return;
-  if (step === "him" || step === "her") tone(step === "him" ? 300 : 360, step === "him" ? 600 : 720, 900, "square", 0.05);
+  if (step === "count") tone(300, 600, 900, "square", 0.05);
   else if (step === "forgive") tone(600, 900, 150, "triangle", 0.12);
   else if (step === "gap") {
     tone(70, 30, 600, "sawtooth", 0.4);
