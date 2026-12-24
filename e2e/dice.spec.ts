@@ -25,8 +25,6 @@ test("a first-time visitor reaches the dice without playing Moving Day", async (
   const stage = page.locator("#stage");
   await expect(stage).toHaveAttribute("data-scene", "title");
   await tap(page, 90, 236);
-  await expect(stage).toHaveAttribute("data-scene", "pick");
-  await tap(page, 90, 134);
   await expect(stage).toHaveAttribute("data-scene", "hint");
   await tap(page, 90, 200);
   await expect(stage).toHaveAttribute("data-scene", "dice");
@@ -60,7 +58,6 @@ test("there is no way to choose or reroll: tapping only skips the tumble, and th
 
   await page.goto(`/#${code}`);
   await page.reload();
-  await tap(page, 90, 134);
   await expect(stage).toHaveAttribute("data-scene", "hint");
   await tap(page, 90, 200);
   await expect(stage).toHaveAttribute("data-scene", "dice");

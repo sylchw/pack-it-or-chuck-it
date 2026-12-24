@@ -97,13 +97,11 @@ test("roll, scale, floor, results and head-to-head", async ({ browser }) => {
   const her = await freshPage(browser);
   await her.goto(link);
   const s2 = her.locator("#stage");
-  await expect(s2).toHaveAttribute("data-scene", "pick");
-  await tap(her, 90, 170);
   await expect(s2).toHaveAttribute("data-scene", "hint");
   await tap(her, 90, 200);
   await expect(s2).toHaveAttribute("data-trip", trip!);
   await through(her, (i) => (i % 2 ? "ArrowLeft" : "ArrowDown"), "her");
   await expect(s2).toHaveAttribute("data-scene", "headToHead");
-  await expect(s2).toHaveAttribute("data-labels", "HIM,HER");
+  await expect(s2).toHaveAttribute("data-labels", "PLAYER 1,PLAYER 2");
   await s2.screenshot({ path: "playtest/phase3-her-5-head-to-head.png" });
 });

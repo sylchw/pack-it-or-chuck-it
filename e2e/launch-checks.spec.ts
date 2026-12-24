@@ -81,10 +81,8 @@ test("a second player on a 360 px phone goes from the link to the head-to-head i
   const second = await device(browser, 360, 740, true);
   const t0 = Date.now();
   await second.page.goto(link);
-  await expect(second.stage).toHaveAttribute("data-scene", "pick");
-  await second.page.waitForTimeout(1500);
-  await second.tap(90, 170);
   await expect(second.stage).toHaveAttribute("data-scene", "hint");
+  await second.page.waitForTimeout(1500);
   await second.page.waitForTimeout(2000);
   await second.tap(90, 200);
   await playTripBy(second, 700, true);

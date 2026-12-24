@@ -9,7 +9,7 @@ async function openCode(browser: Browser, code: string) {
   const page = await (await browser.newContext({ viewport: { width: W, height: H } })).newPage();
   await page.goto(`/#${code}`);
   const stage = page.locator("#stage");
-  await expect(stage).toHaveAttribute("data-scene", "pick");
+  await expect(stage).toHaveAttribute("data-scene", "hint");
   await tap(page, 90, 134);
   await tap(page, 90, 200);
   await expect(stage).toHaveAttribute("data-scene", "dice");

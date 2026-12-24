@@ -87,7 +87,7 @@ Set this to `singapore`, `aussie` or `aussie_asian`. Everything before task 1.13
 From the owner on 2026-12-24. The rules are in `game_design.md` section 0. These change scores, deals and codes on purpose, so old codes stop opening.
 
 - [x] **7.1 Codes v2.** Content version 2, the spicy flag, a 23-bit seed. *Done when:* 1,000 random v2 codes round-trip, a v1 code shows the older-version message, and 90% of single-character mistakes are still caught.
-- [ ] **7.2 No judges in play.** Remove the judge faces and the player pick. Each swipe still gets an instant reaction: fly-off, sound, buzz and a short word such as "Packed!". Jokes show without a speaker. *Done when:* no "HIM" or "HER" text or judge picture appears from the title to the end of a run, and swipe feedback still starts within 100 ms.
+- [x] **7.2 No judges in play.** Remove the judge faces and the player pick. Each swipe still gets an instant reaction: fly-off, sound, buzz and a short word such as "Packed!". Jokes show without a speaker. *Done when:* no "HIM" or "HER" text or judge picture appears from the title to the end of a run, and swipe feedback still starts within 100 ms.
 - [ ] **7.3 Solo results without a score.** The screen in section 0. *Done when:* no score, gap or percentage shows, nothing is cut off at 360 px, and Send to a friend is the main button.
 - [ ] **7.4 The comparison.** Similarity, its label, both-packed and both-chucked counts, the arguments flipping one at a time, `forgive` cards, You and Them labels, the share card and the sent-back link. *Done when:* tests cover the scoring rules and every label band, and a two-player Playwright run goes from link to comparison and back.
 - [ ] **7.5 Backpack only.** The new bag face, its 2 kg start and the vacuum rule for clothes. *Done when:* tests cover the half-weight rule and the dice can land it, and its trips reach the scale and floor.
@@ -151,6 +151,8 @@ From the beta test on 2026-12-24. "Simulated" means the section 12 players on th
 ## Log
 
 Newest first: date, task, what changed.
+
+- 2026-12-24, 7.2: No judges in play. The judge faces and the Him/Her/Just judge me pick are gone; links go straight to the swipe hint (with the locked notice) or the trip. Each swipe still gets the fly-off, sound and buzz, plus a big "PACKED!", "KEPT" or "CHUCKED!" word for 0.4 s; jokes show in a plain bubble with no speaker; the title shows a passport, golf clubs and skincare instead of judges; the tutorial card now explains there is no score until a friend plays. Playwright checks no HIM, HER or judge text on the title, during a 20-item trip or in Moving Day, and feedback still starts within 100 ms. Head-to-head labels read PLAYER 1 and PLAYER 2 until 7.4.
 
 - 2026-12-24, 7.1: Codes v2: content version 2, seeds are 23 bits and the freed bit is the spicy flag (optional on `Scenario`, decoded only when set). Tests round-trip 1,000 random spicy codes and the 0 and max seeds, refuse a real v1 code with the older-version message, and still catch 97.2% of single-character mistakes. Today's trip seed is now the first 23 bits.
 

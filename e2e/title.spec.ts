@@ -13,9 +13,6 @@ test("a new player reaches the first item in two taps", async ({ page }) => {
   await expect(stage).toHaveAttribute("data-scene", "title");
   await stage.screenshot({ path: "playtest/title.png" });
   await tap(page, 90, 208);
-  await expect(stage).toHaveAttribute("data-scene", "pick");
-  await stage.screenshot({ path: "playtest/pick.png" });
-  await tap(page, 90, 134);
   await expect(stage).toHaveAttribute("data-scene", "play");
   await stage.screenshot({ path: "playtest/coach-1.png" });
 });

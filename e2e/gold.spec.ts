@@ -15,7 +15,7 @@ async function open(browser: Browser, width: number, height: number) {
   const page = await (await browser.newContext({ viewport: { width, height } })).newPage();
   await page.goto(`/#${code}`);
   const stage = page.locator("#stage");
-  await expect(stage).toHaveAttribute("data-scene", "pick");
+  await expect(stage).toHaveAttribute("data-scene", "hint");
   return { page, stage };
 }
 

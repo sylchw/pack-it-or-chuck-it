@@ -33,16 +33,13 @@ test("opening a partner's link: pick, hint, the same scenario, and their result 
   const second = await (await browser.newContext({ viewport: { width: W, height: H } })).newPage();
   await second.goto(`/${link}`);
   const stage2 = second.locator("#stage");
-  await expect(stage2).toHaveAttribute("data-scene", "pick");
+  await expect(stage2).toHaveAttribute("data-scene", "hint");
   await second.evaluate(() => {
     const t = (window as unknown as { __textLog: Log }).__textLog;
     t.lines = [];
     t.on = true;
   });
   await second.waitForTimeout(100);
-  await second.locator("#stage").screenshot({ path: "playtest/link-pick.png" });
-  await tap(second, 90, 170);
-  await expect(stage2).toHaveAttribute("data-scene", "hint");
   await second.locator("#stage").screenshot({ path: "playtest/link-hint.png" });
   await tap(second, 90, 200);
   await expect(stage2).toHaveAttribute("data-scene", "play");
@@ -72,8 +69,6 @@ test("a returning player skips the hint, and a bad link explains itself", async 
   await page.goto(`/#${code}`);
   await page.reload();
   const stage = page.locator("#stage");
-  await expect(stage).toHaveAttribute("data-scene", "pick");
-  await tap(page, 90, 134);
   await expect(stage).toHaveAttribute("data-scene", "play");
 
   const bad = code!.slice(0, 6) + (code![6] === "Z" ? "Y" : "Z");
@@ -96,14 +91,12 @@ test("the second player sees the head-to-head and flips the arguments one at a t
   const second = await (await browser.newContext({ viewport: { width: W, height: H } })).newPage();
   await second.goto(`/${link}`);
   const stage = second.locator("#stage");
-  await expect(stage).toHaveAttribute("data-scene", "pick");
-  await tap(second, 90, 170);
   await expect(stage).toHaveAttribute("data-scene", "hint");
   await tap(second, 90, 200);
   await expect(stage).toHaveAttribute("data-scene", "play");
   await play(second, Array(12).fill("ArrowLeft"));
   await expect(stage).toHaveAttribute("data-scene", "headToHead");
-  await expect(stage).toHaveAttribute("data-labels", "HIM,HER");
+  await expect(stage).toHaveAttribute("data-labels", "PLAYER 1,PLAYER 2");
   await expect(stage).toHaveAttribute("data-arguments", "5");
   await stage.screenshot({ path: "playtest/h2h-closed.png" });
   for (let i = 1; i <= 5; i++) {
@@ -129,8 +122,6 @@ test("the first player opens the link sent back and sees the same head-to-head w
   const second = await (await browser.newContext({ viewport: { width: W, height: H } })).newPage();
   await second.goto(`/${link}`);
   const s2 = second.locator("#stage");
-  await expect(s2).toHaveAttribute("data-scene", "pick");
-  await tap(second, 90, 134);
   await expect(s2).toHaveAttribute("data-scene", "hint");
   await tap(second, 90, 200);
   await play(second, [...twelve].reverse());
@@ -150,6 +141,6 @@ test("the first player opens the link sent back and sees the same head-to-head w
   expect(await s1.getAttribute("data-couple-gap")).toBe(want.gap);
   expect(await s1.getAttribute("data-labels")).toBe(want.labels);
   expect(await s1.getAttribute("data-arguments")).toBe(want.args);
-  expect(want.labels).toBe("HER,HIM");
+  expect(want.labels).toBe("PLAYER 1,PLAYER 2");
   await s1.screenshot({ path: "playtest/h2h-sent-back.png" });
 });

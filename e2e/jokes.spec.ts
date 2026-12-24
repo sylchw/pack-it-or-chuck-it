@@ -5,7 +5,7 @@ import { H, tap, W } from "./helpers";
 test.use({ viewport: { width: W, height: H } });
 const content = loadContent(`${process.cwd()}/packs`);
 const lineOf = new Map(
-  [...content.core.tripItems, ...content.packs.singapore.items].map((i) => [i.id, `${i.line.judge}: ${i.line.text}`]),
+  [...content.core.tripItems, ...content.packs.singapore.items].map((i) => [i.id, i.line.text]),
 );
 
 type Line = { text: string; y: number; h: number };
@@ -26,6 +26,9 @@ test("a trip shows each item's joke after every swipe and time-out, above the ne
   test.setTimeout(90000);
   await page.goto("/");
   const stage = page.locator("#stage");
+  await expect(stage).toHaveAttribute("data-scene", "title");
+  const titleText = (await frame(page)).map((l) => l.text).join(" ");
+  expect(titleText).not.toMatch(/\bHIM\b|\bHER\b|Him|Her|judge/);
   await tap(page, 90, 236);
   await tap(page, 90, 134);
   await tap(page, 90, 200);
@@ -50,6 +53,7 @@ test("a trip shows each item's joke after every swipe and time-out, above the ne
     expect(drawn.length, `joke for item ${i + 1} is not on screen`).toBeGreaterThan(0);
     for (const l of drawn) expect(l.y + l.h, l.text).toBeLessThanOrEqual(80);
     for (const l of lines) expect(l.text, "a weight or score appeared").not.toMatch(/\d+\.\d|^-?\d+$/);
+    for (const l of lines) expect(l.text, "a judge appeared").not.toMatch(/\bHIM\b|\bHER\b/);
     if (i !== 6) expect(Number(await stage.getAttribute("data-feedback-ms"))).toBeLessThan(100);
     if (i === 6) await stage.screenshot({ path: "playtest/joke-after-timeout.png" });
     if (i === 3) await stage.screenshot({ path: "playtest/joke-after-swipe.png" });

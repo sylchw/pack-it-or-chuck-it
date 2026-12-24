@@ -41,7 +41,7 @@ test("a typed code works in lower case with O/0 and I/1 mix-ups", async ({ page 
   await page.locator("#stage").screenshot({ path: "playtest/code-entry.png" });
   await page.keyboard.press("Enter");
   const stage = page.locator("#stage");
-  await expect(stage).toHaveAttribute("data-scene", "pick");
+  await expect(stage).toHaveAttribute("data-scene", "hint");
   await expect(stage).toHaveAttribute("data-entered-code", code);
   await expect(page.locator("#code-input")).toHaveCount(0);
 });
