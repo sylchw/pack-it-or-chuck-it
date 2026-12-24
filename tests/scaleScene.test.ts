@@ -25,7 +25,7 @@ const allowance: Bonus = { id: "friend", effect: { kind: "allowance", kg: 5 }, t
 
 describe("cards at the scale, on screen", () => {
   it("pocket rescues the bag and shows the saved line", () => {
-    const t = endText([item(0, 6), item(1, 0.5)], [pocket]);
+    const t = endText([item(0, 5), item(1, 0.5)], [pocket]);
     expect(t).toContain("SAVED LINE");
     expect(t.join(" ")).toContain("Into the jacket pocket");
     expect(t.join(" ")).toContain("Socks weighs nothing");
@@ -48,7 +48,7 @@ describe("cards at the scale, on screen", () => {
   });
 
   it("an unsaved bag shows the over line and the kg over", () => {
-    const t = endText([item(0, 9)], [pocket]);
+    const t = endText([item(0, 8)], [pocket]);
     expect(t).toContain("OVER LINE");
     expect(t).toContain("3.0 kg over");
   });

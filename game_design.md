@@ -193,9 +193,10 @@ Then shuffle all 20. Do not swap this for a plain random draw. The 7 shared need
 
 | Bag | Limit | Already in the bag ("the boring basics") |
 |---|---|---|
-| 7 kg | 7 kg | 1 kg |
-| 20 kg | 20 kg | 12 kg |
-| 30 kg | 30 kg | 22 kg |
+| 7 kg | 7 kg | 2 kg |
+| 20 kg | 20 kg | 12.5 kg |
+| 30 kg | 30 kg | 22.5 kg |
+| Backpack only | 7 kg | 2 kg (clothes count half) |
 
 The basics are *tunable*. They are set so that passing, being saved by a card and being sent to the floor are all likely.
 

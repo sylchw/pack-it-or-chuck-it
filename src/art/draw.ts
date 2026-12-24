@@ -1,11 +1,12 @@
 import { PALETTE } from "../palette.ts";
 import { CORE_SPRITES_1 } from "./core1.ts";
 import { CORE_SPRITES_2 } from "./core2.ts";
+import { CORE_SPRITES_3 } from "./core3.ts";
 import { SINGAPORE_SPRITES } from "./singapore.ts";
 import { SPICY_SPRITES } from "./spicy.ts";
 import { SPRITES as BASE_SPRITES } from "./sprites.ts";
 
-export const SPRITES: Record<string, readonly string[]> = { ...BASE_SPRITES, ...CORE_SPRITES_1, ...CORE_SPRITES_2, ...SINGAPORE_SPRITES, ...SPICY_SPRITES };
+export const SPRITES: Record<string, readonly string[]> = { ...BASE_SPRITES, ...CORE_SPRITES_1, ...CORE_SPRITES_2, ...CORE_SPRITES_3, ...SINGAPORE_SPRITES, ...SPICY_SPRITES };
 
 /** Ids whose picture is shared with another id. */
 export const PICTURE_ALIAS: Record<string, string> = {

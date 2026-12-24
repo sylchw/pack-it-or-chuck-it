@@ -44,7 +44,7 @@ test("the trip line shows on every swipe of a trip", async ({ page }) => {
   for (let i = 0; i < 19; i++) {
     const texts = (await frame(page)).map((l) => l.text);
     expect(texts).toContain(line);
-    expect(texts).toContain(`${bag} kg`);
+    expect(texts).toContain(bag === "backpack" ? "Backpack" : `${bag} kg`);
     await page.waitForTimeout(280);
     await page.keyboard.press("ArrowLeft");
   }
