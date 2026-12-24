@@ -55,6 +55,8 @@ test("the game still works with browser storage turned off", async ({ page }) =>
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
+  await expect(page.locator("#stage")).toHaveAttribute("data-scene", "age");
+  await tap(page, 90, 208);
   await moving(page);
   expect(errors).toEqual([]);
 });

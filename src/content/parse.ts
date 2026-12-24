@@ -85,13 +85,13 @@ class Checker {
   }
 
   line(where: string, raw: string): Line {
-    const m = /^(HIM|HER): (.+)$/.exec(raw);
+    const m = /^(?:(HIM|HER): )?(.+)$/.exec(raw);
     if (!m) {
-      this.fail(where, `line "${raw}" must start with "HIM: " or "HER: "`);
+      this.fail(where, "line is missing");
       return { judge: "HIM", text: raw };
     }
     this.text(where, "line", raw, TEXT_MAX);
-    return { judge: m[1] as Judge, text: m[2] };
+    return { judge: (m[1] ?? "HIM") as Judge, text: m[2] };
   }
 
   id(where: string, raw: string): string {
@@ -223,7 +223,24 @@ export function parseCore(md: string, file = "packs/core_items.md"): { core: Cor
   c.unique("Moving Day shared items (tutorial)", md1.map((i) => i.id));
   c.unique("Special passport stamps", stamps.map((s) => s.id));
   if (md1.length !== 8) c.fail("Moving Day shared items (tutorial)", `has ${md1.length} items, expected 8`);
-  return { core: { tripItems: trip, movingDay: md1, stamps }, problems: c.problems };
+  return { core: { tripItems: trip, movingDay: md1, stamps, spicy: [] }, problems: c.problems };
+}
+
+/** Reads packs/spicy.md. Each item must be a want for both styles, so it can take a "want" item's place. */
+export function parseSpicy(md: string, core: Core, file = "packs/spicy.md"): { items: TripItem[]; problems: string[] } {
+  const c = new Checker(file);
+  const items = tripItems(c, section(c, sections(md), "Spicy items"));
+  c.unique("Spicy items", items.map((i) => i.id));
+  const coreIds = new Set(core.tripItems.map((i) => i.id));
+  for (const i of items) {
+    const w = `Spicy items, ${i.id}`;
+    if (coreIds.has(i.id)) c.fail(w, "id is already used by a core trip item");
+    if (i.tags.includes("home")) c.fail(w, "cannot be a home item");
+    if (i.him > 0 || i.her > 0) c.fail(w, "HIM and HER must be 0 or below");
+    if (i.overrides.length) c.fail(w, "cannot have overrides");
+  }
+  if (items.length < 6) c.fail("Spicy items", `has ${items.length} items, expected at least 6`);
+  return { items, problems: c.problems };
 }
 
 export function parsePack(md: string, file: string): { pack: Pack; problems: string[] } {
@@ -300,6 +317,7 @@ export function crossCheck(core: Core, pack: Pack, file: string): string[] {
   const c = new Checker(file);
   const coreIds = new Set(core.tripItems.map((i) => i.id));
   for (const i of pack.items) if (coreIds.has(i.id)) c.fail(`Pack items, ${i.id}`, "id is already used by a core trip item");
+  for (const i of pack.items) if (core.spicy.some((s) => s.id === i.id)) c.fail(`Pack items, ${i.id}`, "id is already used by a spicy item");
   const mdIds = new Set(core.movingDay.map((i) => i.id));
   for (const i of pack.movingDay) if (mdIds.has(i.id)) c.fail(`Moving Day (tutorial), ${i.id}`, "id is already used by a core Moving Day item");
 
@@ -334,10 +352,15 @@ export function crossCheck(core: Core, pack: Pack, file: string): string[] {
 }
 
 /** Parses and checks all content. Throws ContentError naming every problem. */
-export function parseContent(files: { core: string; packs: Record<string, string> }): Content {
+export function parseContent(files: { core: string; packs: Record<string, string>; spicy?: string }): Content {
   const problems: string[] = [];
   const { core, problems: cp } = parseCore(files.core);
   problems.push(...cp);
+  if (files.spicy !== undefined) {
+    const sp = parseSpicy(files.spicy, core);
+    problems.push(...sp.problems);
+    core.spicy = sp.items;
+  }
   const packs = {} as Record<PackId, Pack>;
   for (const [file, md] of Object.entries(files.packs)) {
     const { pack, problems: pp } = parsePack(md, file);

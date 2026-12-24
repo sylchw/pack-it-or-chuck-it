@@ -34,6 +34,8 @@ import { playScene, type RunItem, type RunResult } from "./scenes/play";
 import { resultsScene, resultsView } from "./scenes/results";
 import type { Director, Scene } from "./scenes/scene";
 import { titleScene } from "./scenes/title";
+import { askScene } from "./scenes/ask";
+import { ageAsked, isAdult, setAdult, setSpicy, SPICY_REFUSED, spicyOn } from "./age";
 import { loadSetting, saveSetting } from "./settings";
 import type { Stage } from "./stage";
 
@@ -135,9 +137,31 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
     });
   };
 
-  const freshRun = (level: Scenario["level"], seed = newSeed()): Run => {
-    const scenario: Scenario = { version: CONTENT_VERSION, pack: opts.pack?.id ?? "none", level, seed };
+  const freshRun = (level: Scenario["level"], seed = newSeed(), spicy = false): Run => {
+    const scenario: Scenario = { version: CONTENT_VERSION, pack: opts.pack?.id ?? "none", level, seed, ...(spicy ? { spicy: true } : {}) };
     return { scenario, scenarioCode: encodeScenario(scenario), pack: opts.pack, earlier: [] };
+  };
+
+  /** First visit: are you 18 or older, then do you want spicy items. No keeps spicy off. */
+  const askAge = (then: () => void, offerSpicy = true) =>
+    director.go(
+      askScene("age", "Are you 18 or older?", "Yes", "No", (yes) => {
+        setAdult(yes);
+        if (!yes || !offerSpicy) return then();
+        director.go(
+          askScene("spicyAsk", "Turn on spicy items? Cheeky couples' things, nothing explicit.", "Yes", "Not now", (on) => {
+            setSpicy(on);
+            then();
+          }),
+        );
+      }),
+    );
+
+  /** A spicy code on a phone that has not confirmed 18+ asks first. */
+  const openLink = (run: Run) => {
+    const go = () => (run.earlier.length >= 2 ? compare(run, run.earlier[0], run.earlier[1], false) : fromLink(run));
+    if (!run.scenario.spicy || isAdult()) return go();
+    askAge(() => (isAdult() ? go() : director.go(notYetScene(SPICY_REFUSED, title, true))), false);
   };
 
   const today = () => {
@@ -150,12 +174,15 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
 
   const title = () =>
     director.go(
-      titleScene(movingDayDone(), null, (b) => {
+      titleScene(movingDayDone(), isAdult() ? spicyOn() : null, (b) => {
         if (b === "movingDay") start(freshRun("movingDay"));
         else if (b === "dice") dice();
         else if (b === "code") enterCode();
         else if (b === "today") today();
-        else if (b === "passport") {
+        else if (b === "spicy") {
+          setSpicy(!spicyOn());
+          title();
+        } else if (b === "passport") {
           if (opts.pack) director.go(passportScene(stampList(content.core, opts.pack), stampMemory(opts.pack.id), title));
         }
       }),
@@ -172,8 +199,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
           if (!link.ok) return link.message;
           const run: Run = { scenario: link.link.scenario, scenarioCode: link.link.scenarioCode, pack: packFor(link.link.scenario), earlier: link.link.results };
           director.report("enteredCode", run.scenarioCode);
-          if (run.earlier.length >= 2) compare(run, run.earlier[0], run.earlier[1], false);
-          else fromLink(run);
+          openLink(run);
           return null;
         },
         title,
@@ -183,14 +209,14 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
   const dice = () => {
     markMovingDayDone();
     if (!opts.pack) return director.go(notYetScene("No pack is chosen yet. Set ACTIVE_PACK in tasks.md.", title, true));
-    if (loadSetting("swiped") === "1") roll(freshRun("dice"));
-    else director.go(hintScene(false, () => roll(freshRun("dice"))));
+    if (loadSetting("swiped") === "1") roll(freshRun("dice", newSeed(), spicyOn()));
+    else director.go(hintScene(false, () => roll(freshRun("dice", newSeed(), spicyOn()))));
   };
 
   const roll = (run: Run) => {
     if (!run.pack) return director.go(notYetScene("This code needs a pack this version does not have.", title, true));
     const pack = run.pack;
-    const deal = dealTrip(run.scenario.seed, content.core, pack);
+    const deal = dealTrip(run.scenario.seed, content.core, pack, run.scenario.spicy);
     stage.canvas.dataset.scenarioCode = run.scenarioCode;
     stage.canvas.dataset.trip = `${deal.trip.destination.id},${deal.trip.days},${deal.trip.bag},${deal.trip.golden ? 1 : 0}`;
     stage.canvas.dataset.deck = deal.items.map((i) => i.id).join(",");
@@ -359,7 +385,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
   const compare = (run: Run, a: Result, b: Result, showBack: boolean) => {
     const items: RunItem[] =
       run.scenario.level === "dice" && run.pack
-        ? dealTrip(run.scenario.seed, content.core, run.pack).items
+        ? dealTrip(run.scenario.seed, content.core, run.pack, run.scenario.spicy).items
         : drawMovingDay(run.scenario.seed, content.core, run.pack).deck.map(runItem);
     const r0 = replay(content.core, run.pack, run.scenario, a);
     const r1 = replay(content.core, run.pack, run.scenario, b);
@@ -401,14 +427,14 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
   const link = parseLink(opts.hash ?? "");
   if (link && link.ok) {
     const run: Run = { scenario: link.link.scenario, scenarioCode: link.link.scenarioCode, pack: packFor(link.link.scenario), earlier: link.link.results };
-    if (run.earlier.length >= 2) compare(run, run.earlier[0], run.earlier[1], false);
-    else fromLink(run);
+    openLink(run);
   } else if (link && !link.ok) {
     director.go(notYetScene(link.message, title, true));
   } else if (opts.seed !== undefined) {
     const scenario: Scenario = { version: CONTENT_VERSION, pack: opts.pack?.id ?? "none", level: "movingDay", seed: opts.seed };
     start({ scenario, scenarioCode: encodeScenario(scenario), pack: opts.pack, earlier: [] });
-  } else title();
+  } else if (!ageAsked()) askAge(title);
+  else title();
 
   const frame = (now: number) => {
     scene.update?.(now);

@@ -79,6 +79,8 @@ export interface Core {
   tripItems: TripItem[];
   movingDay: MovingDayItem[];
   stamps: Stamp[];
+  /** 18+ items from packs/spicy.md, dealt only on spicy codes. */
+  spicy: TripItem[];
 }
 
 export interface Content {
