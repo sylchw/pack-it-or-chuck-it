@@ -30,7 +30,7 @@ describe("content loader", () => {
   const content = loadContent(PACKS);
 
   it("loads all four files", () => {
-    expect(content.core.tripItems.length).toBe(42);
+    expect(content.core.tripItems.length).toBe(54);
     expect(content.core.movingDay.length).toBe(8);
     expect(content.core.stamps.length).toBe(7);
     expect(Object.keys(content.packs).sort()).toEqual(["aussie", "aussie_asian", "singapore"]);
@@ -54,12 +54,24 @@ describe("content loader", () => {
     expect(content.core.tripItems.find((i) => i.id === "gamingpc")!.tags).toEqual(["home"]);
   });
 
+  it("no item name or joke mentions a gender (task 7.7)", () => {
+    const banned = /\b(he|she|him|her|his|hers|husband|wife)\b/i;
+    const all = [
+      ...content.core.tripItems,
+      ...content.core.movingDay,
+      ...content.core.spicy,
+      ...Object.values(content.packs).flatMap((p) => [...p.items, ...p.movingDay]),
+    ];
+    const hits = all.filter((i) => banned.test(i.name) || banned.test(i.line.text)).map((i) => i.id);
+    expect(hits).toEqual([]);
+  });
+
   it.each([
     ["singapore.md", "| golf | Golf clubs | 9.0 | 8 |", "| golf | Golf clubs | 9.0 | 7 |", "golf", "even"],
     ["core_items.md", "| passport | Passport |", "| passport | Passport for the whole family |", "passport", "22"],
-    ["core_items.md", "HIM: I thought you had it.", "HIM: I thought you had it. I really really thought you had it.", "passport", "54"],
+    ["core_items.md", "| | I thought you had it. |", "| | I thought you had it. I really really thought you had it. |", "passport", "54"],
     ["core_items.md", "| charger | Phone charger |", "| passport | Phone charger |", "passport", "more than once"],
-    ["core_items.md", "| 0.2 | 10 | 10 | | | HER: He will borrow mine by day two. |", "| 0.2 | 10 | 10 | | | |", "charger", "line is missing"],
+    ["core_items.md", "| 0.2 | 10 | 10 | | | Someone always borrows one by day two. |", "| 0.2 | 10 | 10 | | | |", "charger", "line is missing"],
     ["spicy.md", "| sp_oil | Massage oil | 0.3 | -2 |", "| sp_oil | Massage oil | 0.3 | 2 |", "sp_oil", "0 or below"],
     ["spicy.md", "| sp_dice | Naughty dice |", "| passport | Naughty dice |", "passport", "core trip item"],
     ["core_items.md", "| coat | Big warm coat | 4.0 |", "| coat | Big warm coat | heavy |", "coat", "kg"],

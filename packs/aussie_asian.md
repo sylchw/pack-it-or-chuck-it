@@ -13,10 +13,10 @@
 
 | id | Name | HIM | HER | Tags | Line |
 |---|---|---|---|---|---|
-| l1_ricecooker | Rice cooker | 10 | 10 | | HER: It gets the front seat. |
-| l1_bagofbags | Bag of plastic bags | -6 | 8 | home | HER: These are perfectly good bags. |
-| l1_figurines | Anime figurines | 10 | -8 | | HIM: They are collectables. |
-| l1_guestslippers | Slippers for guests | 4 | 10 | | HER: Nobody wears shoes in my house. |
+| l1_ricecooker | Rice cooker | 10 | 10 | | It gets the front seat. |
+| l1_bagofbags | Bag of plastic bags | -6 | 8 | home | These are perfectly good bags. |
+| l1_figurines | Anime figurines | 10 | -8 | | They are collectables. |
+| l1_guestslippers | Slippers for guests | 4 | 10 | | Nobody wears shoes in my house. |
 
 ## Dice: where and how long
 
@@ -33,22 +33,22 @@
 
 | id | Name | kg | HIM | HER | Overrides | Tags | Line |
 |---|---|---|---|---|---|---|---|
-| noodles | 5 instant noodles | 0.5 | 8 | 4 | | | HIM: Hotel kettle. Midnight. Perfect. |
-| chillioil | Jar of chilli oil | 0.7 | 8 | 4 | | | HIM: Plane food needs help. |
-| auntygifts | Gifts for every aunty | 4.0 | -8 | 10 | | | HER: If one gets one, they all get one. |
-| relvitamins | Vitamins for relatives | 3.0 | -6 | 8 | | | HER: Half this bag is fish oil. |
-| emptybag | Empty suitcase inside | 3.0 | -10 | 8 | short -10/4 | | HER: It is empty now. |
-| flask | Flask of hot water | 1.0 | -6 | 8 | | | HER: Cold water is why you are sick. |
-| houseslippers | House slippers | 0.4 | -4 | 8 | | cloth | HER: Have you seen hotel carpet? |
-| masks | 20 sheet masks | 0.8 | -8 | 8 | | | HIM: I opened the door and screamed. |
-| tissue | 10 tissue packets | 0.3 | 2 | 10 | | | HER: You will thank me at the toilets. |
-| camera | Camera and 3 lenses | 3.5 | 8 | -6 | | | HER: 900 photos. None of me. |
-| foam | Foam for figurines | 0.5 | 6 | -8 | | | HIM: They have to survive the flight home. |
-| badminton | Badminton racquet | 0.4 | 8 | -6 | | | HIM: You never know who will want a game. |
-| thongs | Thongs, only shoes | 0.5 | 10 | -4 | cold 6/-10 | cloth | HIM: These are my good thongs. |
-| mahjong | Mahjong set | 3.5 | -4 | -6 | | | HER: There are only two of us. |
-| minicooker | Mini rice cooker | 2.5 | -6 | -4 | long 2/4 | | HIM: I am fairly sure they have rice. |
-| pianocerts | Piano certificates | 0.3 | -4 | 6 | | home | HER: Grade 8. I have not played since. |
+| noodles | 5 instant noodles | 0.5 | 8 | 4 | | | Hotel kettle. Midnight. Perfect. |
+| chillioil | Jar of chilli oil | 0.7 | 8 | 4 | | | Plane food needs help. |
+| auntygifts | Gifts for every aunty | 4.0 | -8 | 10 | | | If one gets one, they all get one. |
+| relvitamins | Vitamins for relatives | 3.0 | -6 | 8 | | | Half this bag is fish oil. |
+| emptybag | Empty suitcase inside | 3.0 | -10 | 8 | short -10/4 | | It is empty now. |
+| flask | Flask of hot water | 1.0 | -6 | 8 | | | Cold water is why you are sick. |
+| houseslippers | House slippers | 0.4 | -4 | 8 | | cloth | Have you seen hotel carpet? |
+| masks | 20 sheet masks | 0.8 | -8 | 8 | | | I opened the door and screamed. |
+| tissue | 10 tissue packets | 0.3 | 2 | 10 | | | You will thank me at the toilets. |
+| camera | Camera and 3 lenses | 3.5 | 8 | -6 | | | 900 photos. None of me. |
+| foam | Foam for figurines | 0.5 | 6 | -8 | | | They have to survive the flight home. |
+| badminton | Badminton racquet | 0.4 | 8 | -6 | | | You never know who will want a game. |
+| thongs | Thongs, only shoes | 0.5 | 10 | -4 | cold 6/-10 | cloth | These are my good thongs. |
+| mahjong | Mahjong set | 3.5 | -4 | -6 | | | There are only two of us. |
+| minicooker | Mini rice cooker | 2.5 | -6 | -4 | long 2/4 | | I am fairly sure they have rice. |
+| pianocerts | Piano certificates | 0.3 | -4 | 6 | | home | Grade 8. I have not played since. |
 
 ## Bonus items
 
@@ -66,7 +66,7 @@
 | id | When | Text |
 |---|---|---|
 | rush_home | Last 3 Moving Day items | Dad has started the car. Dad is early. |
-| rush_trip | Last 5 trip items | Dad is driving you. He's already outside. |
+| rush_trip | Last 5 trip items | Dad is driving you. Dad is already outside. |
 | streak | Streak starts | Fast hands. Mum is proud. |
 | golden | Golden roll lands | Lucky number! Golden roll! |
 | clear | Bag passes the scale | Through. Now go and buy snacks. |
