@@ -95,7 +95,7 @@ From the owner on 2026-12-24. The rules are in `game_design.md` section 0. These
 - [x] **7.7 More and fairer items.** Rewrite any joke that relies on gender ("He will borrow mine") so it is about the habit, and add at least 12 new core items across more kinds of things, such as a safety whistle, each with a joke and a picture. *Done when:* the content checks pass and no line or name mentions he, she, him, her, husband or wife.
 - [x] **7.8 Balance test v2.** The similarity rows in section 0. *Done when:* every row passes for all three packs, including the backpack floor rate.
 - [x] **7.9 Tutorial and stamps.** The new tutorial card, and the four similarity stamps plus Twins in place of the verdict stamps. *Done when:* the card fits at 360 px and all 18 stamps can be earned.
-- [ ] **7.10 Redesign playthrough.** Two players, Chromium and WebKit, a spicy code on a fresh phone. *Done when:* link to comparison takes under 3 minutes and the north star launch items are measured again.
+- [x] **7.10 Redesign playthrough.** Two players, Chromium and WebKit, a spicy code on a fresh phone. *Done when:* link to comparison takes under 3 minutes and the north star launch items are measured again.
 
 ### Beta test fixes
 
@@ -151,6 +151,8 @@ From the beta test on 2026-12-24. "Simulated" means the section 12 players on th
 ## Log
 
 Newest first: date, task, what changed.
+
+- 2026-12-25, 7.10: Redesign playthrough, and the launch items measured again. (1) Link to comparison: a second player on a 360 px touch phone takes 31 s; a fresh phone opening an adult's spicy link answers the age question and reaches the comparison in 11 s in both Chromium and WebKit (target under 3 min). (2) The same five codes deal the same 20 items in the same order in Chromium and WebKit. (3) Simulated style A against style B averages 56% to 59% in every destination of every pack, same style 80% (section 12). (4) Full play by mouse at 360×640 and 1440×900, by touch and by keyboard still passes. (5) `npm run check` still fails on asset files and outside requests; none found. (6) Share cards: the comparison card reads "ALIKE 74% Same wavelength" with the worst argument; the solo card's big word on Moving Day is just "DONE", which is worth watching in the first playtests. (7) Roll again to first item: 3.3 s (target 5). (8) Is the owner's. The new phase3 test checks the comparison text has no HIM, HER, judge or score.
 
 - 2026-12-25, 7.9: Tutorial and stamps. The five verdict stamps are gone; the comparison screen now earns one of Pack separately, Healthy debate, Same wavelength or Same suitcase, plus Twins at 100%, still 18 stamps per pack. Solo rounds earn only destination and special stamps, and the second player's round stamps and comparison stamp share one notice. Unit tests: every band edge, Twins, and that all 18 stamps in all three packs can be earned. Playwright: the two-player link run earns a similarity stamp with a notice, the solo stamp run earns Hands of lightning, and the HOW IT WORKS card fits a 360×640 phone with every line inside the stage.
 
