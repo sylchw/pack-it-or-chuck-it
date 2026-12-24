@@ -16,7 +16,7 @@ test("the first three Moving Day items show a hand swiping right, down and left"
     await page.waitForTimeout(400);
     const b = await stage.screenshot();
     expect(a.equals(b), `the ${order[i]} demo is not moving`).toBe(false);
-    if (i === 0) await stage.screenshot({ path: "playtest/demo-pack.png" });
+    await stage.screenshot({ path: `playtest/demo-${order[i].toLowerCase()}.png` });
     await page.keyboard.press(i === 0 ? "ArrowLeft" : "ArrowRight");
     await page.waitForTimeout(300);
   }
