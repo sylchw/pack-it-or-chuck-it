@@ -13,6 +13,7 @@ import { coachLine } from "./rules/coaching";
 import { CONTENT_VERSION } from "./rules/constants";
 import { drawMovingDay } from "./rules/movingDay";
 import { dealTrip, type Deal } from "./rules/deal";
+import { spicySeed } from "./rules/spicySeed";
 import { bagLabel, isRide, RIDE_BAGS } from "./rules/trip";
 import { weighIn } from "./rules/scale";
 import { replay } from "./rules/replay";
@@ -160,6 +161,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
         director.go(
           askScene("spicyAsk", "Turn on spicy items? Cheeky couples' things, nothing explicit.", "Yes", "Not now", (on) => {
             setSpicy(on);
+            saveSetting("spicyLast", "");
             then();
           }),
         );
@@ -194,6 +196,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
           title();
         } else if (b === "spicy") {
           setSpicy(!spicyOn());
+          saveSetting("spicyLast", "");
           title();
         } else if (b === "passport") {
           const p = homePack();
@@ -223,8 +226,16 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
   const dice = () => {
     markMovingDayDone();
     if (!homePack()) return director.go(notYetScene("No pack is chosen yet. Set ACTIVE_PACK in tasks.md.", title, true));
-    if (loadSetting("swiped") === "1") roll(freshRun("dice", newSeed(), spicyOn()));
-    else director.go(hintScene(false, () => roll(freshRun("dice", newSeed(), spicyOn()))));
+    const run = () => {
+      if (!spicyOn()) return freshRun("dice", newSeed());
+      const pack = homePack()!;
+      const has = (seed: number) => dealTrip(seed, content.core, pack, true).items.some((i) => i.spicy);
+      const seed = spicySeed(newSeed, has, loadSetting("spicyLast") === "1");
+      saveSetting("spicyLast", has(seed) ? "1" : "0");
+      return freshRun("dice", seed, true);
+    };
+    if (loadSetting("swiped") === "1") roll(run());
+    else director.go(hintScene(false, () => roll(run())));
   };
 
   const roll = (run: Run) => {

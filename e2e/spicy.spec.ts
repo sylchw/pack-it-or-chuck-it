@@ -56,6 +56,9 @@ test("first visit asks the age, then spicy; the title switch and new dice codes 
   const code = (await stage.getAttribute("data-scenario-code"))!;
   const sc = decodeScenario(code);
   expect(sc.ok && sc.scenario.spicy).toBe(true);
+  const spicyIds = new Set(content.core.spicy.map((i) => i.id));
+  const firstDeck = (await stage.getAttribute("data-deck"))!.split(",");
+  expect(firstDeck.some((id) => spicyIds.has(id)), "the first spicy game has a spicy item").toBe(true);
 
   await page.goto("/");
   await expect(stage).toHaveAttribute("data-scene", "title");

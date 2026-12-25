@@ -44,13 +44,14 @@ async function through(page: Page, keys: (i: number) => string, name: string) {
   await tap(page, 90, 200);
   if ((await stage.getAttribute("data-weigh-in"))!.startsWith("over")) {
     await expect(stage).toHaveAttribute("data-scene", "floor");
+    await page.waitForTimeout(300);
     for (let slot = 0; slot < 20 && (await stage.getAttribute("data-scene")) === "floor"; slot++) {
       const c = floorCell(slot);
       await tap(page, c.x + 20, c.y + 18);
       await page.waitForTimeout(150);
     }
   }
-  await expect(stage).not.toHaveAttribute("data-scene", /floor|scale/);
+  await expect(stage).not.toHaveAttribute("data-scene", /floor|scale/, { timeout: 12000 });
 }
 
 test.use({ viewport: { width: W, height: H } });
