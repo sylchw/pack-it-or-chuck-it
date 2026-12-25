@@ -56,3 +56,31 @@ describe("spicy deals", () => {
     }
   });
 });
+
+describe("spicy rolls on a phone with spicy on", () => {
+  it("the first game has a spicy item and no two games in a row go without, in every pack", async () => {
+    const { spicySeed } = await import("../src/rules/spicySeed");
+    const { mulberry32 } = await import("../src/rules/random");
+    for (const id of PACK_IDS) {
+      const pack = content.packs[id];
+      const has = (seed: number) => dealTrip(seed, content.core, pack, true).items.some((i) => i.spicy);
+      let total = 0;
+      let games = 0;
+      for (let player = 0; player < 200; player++) {
+        const rng = mulberry32(player + 1);
+        const next = () => Math.floor(rng() * 0x800000);
+        let last = false;
+        for (let g = 0; g < 10; g++) {
+          const seed = spicySeed(next, has, g === 0 ? false : last);
+          const now = has(seed);
+          if (g === 0) expect(now, `${id} player ${player} first game`).toBe(true);
+          if (g > 0) expect(now || last, `${id} player ${player} game ${g}`).toBe(true);
+          last = now;
+          total += now ? 1 : 0;
+          games++;
+        }
+      }
+      expect(total / games).toBeGreaterThanOrEqual(0.5);
+    }
+  });
+});

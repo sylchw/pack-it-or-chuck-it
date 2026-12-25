@@ -23,6 +23,7 @@ test("no weight, total or warning appears before the scale, and the bag grows wi
   await tap(page, 90, 100);
   await expect(stage).toHaveAttribute("data-scene", "play");
   const bag = (await stage.getAttribute("data-trip"))!.split(",")[2];
+  const bagText = ({ car_small: "2 bags", car: "3 bags", car_xl: "5 bags", backpack: "Backpack" } as Record<string, string>)[bag] ?? `${bag} kg`;
 
   await page.evaluate(() => {
     const t = (window as unknown as { __textLog: Log }).__textLog;
@@ -45,9 +46,9 @@ test("no weight, total or warning appears before the scale, and the bag grows wi
     ...[...packContent.core.tripItems, ...packContent.packs.singapore.items].map((i) => i.line.text),
   ];
   for (const line of lines) {
-    if (line === `${bag} kg`) continue;
+    if (line === bagText) continue;
     if (bonusText.some((t) => t.includes(line))) continue;
     expect(line, `"${line}" gives the weight away`).not.toMatch(/\bkg\b|\d+\.\d|heavy|over|weigh|total|limit/i);
   }
-  expect(lines).toContain(`${bag} kg`);
+  expect(lines).toContain(bagText);
 });
