@@ -200,7 +200,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
           title();
         } else if (b === "passport") {
           const p = homePack();
-          if (p) director.go(passportScene(stampList(content.core, p), stampMemory(p.id), title));
+          if (p) director.go(passportScene(stampList(content.core, p), stampMemory(p.id), title, director.report));
         }
       }),
     );

@@ -115,3 +115,45 @@ describe("stamp notice", () => {
     }
   });
 });
+
+describe("stamp clues (task 5.18)", () => {
+  it("every stamp has a clue that fits its panel and never names a locked stamp", async () => {
+    const { clueLines } = await import("../src/scenes/passport");
+    const { textWidth } = await import("../src/font");
+    for (const p of Object.values(content.packs))
+      for (const s of stampList(content.core, p)) {
+        expect(s.how.length, s.id).toBeGreaterThan(8);
+        expect(s.how, s.id).not.toBe("Get this verdict");
+        if (s.id.startsWith("dest_")) expect(s.how.toLowerCase(), s.id).not.toContain(s.name.toLowerCase());
+        const lines = clueLines(s.how);
+        expect(lines.length, s.id).toBeLessThanOrEqual(4);
+        for (const l of lines) expect(textWidth(l), l).toBeLessThanOrEqual(148);
+      }
+  });
+
+  it("tapping a locked stamp shows its clue, tapping again closes it, and owned stamps show no clue", () => {
+    const p = content.packs.singapore;
+    const list = stampList(content.core, p);
+    const reports: [string, string][] = [];
+    const scene = passportScene(list, new Set([list[1].id]), () => undefined, (k, v) => reports.push([k, v]));
+    const ctx = { fillStyle: "", fillRect: () => undefined } as unknown as CanvasRenderingContext2D;
+    const tapCell = (i: number) => {
+      const c = stampCell(i);
+      scene.input?.({ type: "tap", x: c.x + 10, y: c.y + 10 }, 0);
+    };
+    tapCell(1);
+    expect(reports).toEqual([]);
+    tapCell(0);
+    expect(reports.at(-1)).toEqual(["clue", list[0].id]);
+    textLog.lines = [];
+    textLog.on = true;
+    scene.draw(ctx, 0);
+    textLog.on = false;
+    const shown = textLog.lines.map((l) => l.text);
+    expect(shown).toContain("HOW TO EARN IT");
+    expect(shown).not.toContain(list[0].name);
+    tapCell(5);
+    expect(reports.at(-1)).toEqual(["clue", ""]);
+    expect(scene.focusables!().length).toBe(list.length + 1);
+  });
+});

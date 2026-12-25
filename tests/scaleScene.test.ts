@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Bonus } from "../src/content/types";
 import { textLog } from "../src/font";
 import { weighIn, type PackedItem } from "../src/rules/scale";
-import { scaleDuration, scaleScene } from "../src/scenes/scale";
+import { CARD_TOP, scaleDuration, scaleScene, VERDICT_Y } from "../src/scenes/scale";
 
 const ctx = { fillStyle: "", fillRect: () => undefined } as unknown as CanvasRenderingContext2D;
 const lines = { clear: "CLEAR LINE", saved: "SAVED LINE", over: "OVER LINE", perfect: "PERFECT LINE" };
@@ -73,8 +73,8 @@ describe("bonus cards say what they do (task 5.17)", () => {
         textLog.on = false;
         const all = textLog.lines.map((l) => l.text).join(" ");
         expect(all, card.id).toContain(effectLine(card.effect).split(" ")[0]);
-        const cardLines = textLog.lines.filter((l) => l.y >= 198 && l.y < 248);
-        for (const l of cardLines) expect(l.y + l.h, l.text).toBeLessThanOrEqual(247);
+        const cardLines = textLog.lines.filter((l) => l.y >= CARD_TOP && l.y < VERDICT_Y);
+        for (const l of cardLines) expect(l.y + l.h, l.text).toBeLessThanOrEqual(VERDICT_Y - 4);
         for (const l of textLog.lines) expect(l.x + l.w, l.text).toBeLessThanOrEqual(180);
       }
   });

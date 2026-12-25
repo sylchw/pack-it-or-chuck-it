@@ -65,16 +65,19 @@ export function dealTrip(seed: number, core: Core, pack: Pack, spicy = false): D
 
   const bonuses = pick(rng, pack.bonuses, BONUS_OFFERED);
   // Drawn last, so a trip without a spicy item deals exactly like a plain code.
+  // A spicy trip always has one adult toy, and half the time one other spicy item too.
   if (spicy && core.spicy.length && int(rng, SPICY_ONE_IN) === 0) {
-    const wants = items.flatMap((it, i) => (it.group === "want" ? [i] : []));
-    const s = core.spicy[int(rng, core.spicy.length)];
-    const cloth = s.tags.includes("cloth");
-    if (wants.length) {
-      const at = wants[int(rng, wants.length)];
+    const wants = shuffle(rng, items.flatMap((it, i) => (it.group === "want" ? [i] : [])));
+    const toys = core.spicy.filter((x) => x.tags.includes("toy"));
+    const others = core.spicy.filter((x) => !x.tags.includes("toy"));
+    const picks = [toys[int(rng, toys.length)], ...(rng() < 0.5 ? [others[int(rng, others.length)]] : [])];
+    picks.forEach((s, k) => {
+      if (k >= wants.length) return;
+      const cloth = s.tags.includes("cloth");
       const v = tripValues(s, trip.tags);
       const tenths = packedTenths(trip.bag, s.tenths, cloth);
-      items[at] = { id: s.id, name: s.name, tenths, need: v.need, split: false, home: false, cloth, gold: false, group: "want", line: s.line, spicy: true };
-    }
+      items[wants[k]] = { id: s.id, name: s.name, tenths, need: v.need, split: false, home: false, cloth, gold: false, group: "want", line: s.line, spicy: true };
+    });
   }
   return { trip, items, bonuses };
 }
