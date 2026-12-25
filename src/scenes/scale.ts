@@ -1,7 +1,8 @@
 import type { Bonus } from "../content/types";
-import { drawCentered, drawWrapped } from "../font";
+import { drawCentered, drawWrapped, LINE_H } from "../font";
 import { PALETTE } from "../palette";
 import type { WeighIn } from "../rules/scale";
+import { effectLine } from "../rules/cardText";
 import { type Bag, bagsFor, carryRating, isRide, KG_PER_BAG } from "../rules/trip";
 import { drawBag } from "../ui";
 import type { Scene } from "./scene";
@@ -115,11 +116,12 @@ export function scaleScene(
         drawCentered(ctx, ride ? `${bagsFor(Math.max(0, shown))} bags, ${carryRating(Math.max(0, shown)).toUpperCase()}` : over ? "OVER" : "UNDER", 190, over ? PALETTE[8] : PALETTE[11]);
       if (played > 0 && w.plays[played - 1]) {
         const p = w.plays[played - 1];
-        drawWrapped(ctx, cards[p.card]?.text ?? "Bonus card!", 10, 200, 160, PALETTE[10], "center");
-        if (p.item !== undefined) drawWrapped(ctx, `${names[p.item] ?? "It"} weighs nothing`, 10, 222, 160, PALETTE[7], "center");
+        let y = 198 + drawWrapped(ctx, cards[p.card]?.text ?? "Bonus card!", 4, 198, 172, PALETTE[10], "center") * LINE_H;
+        y += drawWrapped(ctx, effectLine(p.effect, ride), 4, y, 172, PALETTE[7], "center") * LINE_H;
+        if (p.item !== undefined) drawWrapped(ctx, `${names[p.item] ?? "It"} weighs nothing`, 4, y, 172, PALETTE[6], "center");
       }
       if (ph === "verdict") {
-        const y = 244;
+        const y = 248;
         if (w.outcome === "over") {
           drawWrapped(ctx, lines.over, 10, y, 160, PALETTE[8], "center");
           drawCentered(ctx, ride ? `${bagsFor(w.tenths) - bagsFor(w.limit)} too many bags` : `${kg(w.overTenths)} over`, y + 22, PALETTE[8], ride ? 1 : 2);

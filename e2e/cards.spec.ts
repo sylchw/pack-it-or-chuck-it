@@ -2,6 +2,8 @@ import { type Browser, expect, test } from "@playwright/test";
 import { encodeScenario } from "../src/rules/codes";
 import { CARD_POP_MS, CONTENT_VERSION } from "../src/rules/constants";
 import { H, tap, W } from "./helpers";
+import { loadContent } from "../src/content/load";
+import { effectLine } from "../src/rules/cardText";
 
 test.use({ viewport: { width: W, height: H } });
 
@@ -47,6 +49,10 @@ test("two players with the same code are offered the same cards, and quick swipe
       }),
   );
   expect(shown).toContain("BONUS CARD");
+  const sg = loadContent(`${process.cwd()}/packs`).packs.singapore;
+  const card = sg.bonuses.find((x) => x.id === offered!.split(",")[0])!;
+  expect(shown.join(" ")).toContain(effectLine(card.effect).split(" ").slice(0, 2).join(" "));
+  for (const b of sg.bonuses) expect(effectLine(b.effect)).not.toMatch(/\d/);
   await a.stage.screenshot({ path: "playtest/bonus-card.png" });
 });
 
