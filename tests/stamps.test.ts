@@ -21,11 +21,11 @@ describe("passport stamps", () => {
     (globalThis as unknown as { localStorage: MemoryStorage }).localStorage = new MemoryStorage();
   });
 
-  it("has 18 stamps in every pack: 6 destinations, 5 similarity, 7 special", () => {
+  it("has 20 stamps in every pack: 8 destinations, 5 similarity, 7 special", () => {
     for (const p of Object.values(content.packs)) {
       const s = stampList(content.core, p);
-      expect(s).toHaveLength(18);
-      expect(new Set(s.map((x) => x.id)).size).toBe(18);
+      expect(s).toHaveLength(20);
+      expect(new Set(s.map((x) => x.id)).size).toBe(20);
       expect(s.filter((x) => x.id.startsWith("alike_")).map((x) => x.name)).toEqual(["Pack separately", "Healthy debate", "Same wavelength", "Same suitcase", "Twins"]);
     }
   });
@@ -110,7 +110,7 @@ describe("stamp notice", () => {
     const { wrap } = await import("../src/font");
     for (const p of Object.values(content.packs)) {
       const longest = stampList(content.core, p).reduce((a, b) => (b.name.length > a.name.length ? b : a));
-      const text = `18 new stamps: ${longest.name}. 18 of 18`;
+      const text = `20 new stamps: ${longest.name}. 20 of 20`;
       expect(wrap(text, 164).length, text).toBeLessThanOrEqual(3);
     }
   });

@@ -25,30 +25,30 @@ const allowance: Bonus = { id: "friend", effect: { kind: "allowance", kg: 5 }, t
 
 describe("cards at the scale, on screen", () => {
   it("pocket rescues the bag and shows the saved line", () => {
-    const t = endText([item(0, 5), item(1, 0.5)], [pocket]);
+    const t = endText([item(0, 4.5), item(1, 0.5)], [pocket]);
     expect(t).toContain("SAVED LINE");
     expect(t.join(" ")).toContain("Into the jacket pocket");
     expect(t.join(" ")).toContain("Socks weighs nothing");
   });
 
   it("wear rescues the bag and shows the saved line", () => {
-    expect(endText([item(0, 2, true), item(1, 5)], [wear])).toContain("SAVED LINE");
+    expect(endText([item(0, 2, true), item(1, 4.5)], [wear])).toContain("SAVED LINE");
   });
 
   it("allowance rescues the bag and shows the saved line", () => {
-    const t = endText([item(0, 9)], [allowance]);
+    const t = endText([item(0, 8.5)], [allowance]);
     expect(t).toContain("SAVED LINE");
     expect(t).toContain("Limit 12.0 kg");
   });
 
   it("a card is not played while the bag is under, so the clear line shows", () => {
-    const t = endText([item(0, 2)], [pocket]);
+    const t = endText([item(0, 1.5)], [pocket]);
     expect(t).toContain("CLEAR LINE");
     expect(t.join(" ")).not.toContain("jacket pocket");
   });
 
   it("an unsaved bag shows the over line and the kg over", () => {
-    const t = endText([item(0, 8)], [pocket]);
+    const t = endText([item(0, 7.5)], [pocket]);
     expect(t).toContain("OVER LINE");
     expect(t).toContain("3.0 kg over");
   });

@@ -17,8 +17,8 @@ describe("backpack only", () => {
     expect(limitTenths("backpack")).toBe(70);
   });
 
-  it("starts with 2.7 kg in it", () => {
-    expect(bagTenths("backpack", [])).toBe(27);
+  it("starts with 3.5 kg in it", () => {
+    expect(bagTenths("backpack", [])).toBe(35);
   });
 
   it("squashes clothes to half their weight, rounded down to whole tenths, and leaves other things alone", () => {
@@ -28,11 +28,11 @@ describe("backpack only", () => {
     expect(packedTenths(20, 15, true)).toBe(15);
   });
 
-  it("the dice land it about 1 roll in 6", () => {
-    const n = 6000;
-    const hits = Array.from({ length: n }, (_, s) => rollTrip(mulberry32(s), sg).bag).filter((b) => b === "backpack").length;
-    expect(hits / n).toBeGreaterThan(0.13);
-    expect(hits / n).toBeLessThan(0.2);
+  it("the dice land it about 1 flight in 6", () => {
+    const flights = Array.from({ length: 6000 }, (_, s) => rollTrip(mulberry32(s), sg)).filter((t) => !t.destination.tags.includes("ride"));
+    const hits = flights.filter((t) => t.bag === "backpack").length;
+    expect(hits / flights.length).toBeGreaterThan(0.13);
+    expect(hits / flights.length).toBeLessThan(0.2);
   });
 
   it("deals clothes at half weight on backpack trips, and its trips can pass, be saved or go to the floor", () => {

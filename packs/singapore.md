@@ -22,12 +22,14 @@
 
 | id | Face | Trip tags | Length A | Length B |
 |---|---|---|---|---|
-| batam | Batam by ferry | hot | 2 days | 3 days |
+| batam | Batam by ferry | hot, ride | 2 days | 3 days |
 | bali | Bali | hot | 3 days | 1 week |
 | bangkok | Bangkok | hot | 3 days | 5 days |
 | korea | Korea in winter | cold | 1 week | 10 days |
 | japan | Japan in winter | cold | 1 week | 2 weeks |
 | europe | Europe in December | cold | 2 weeks | 3 weeks |
+| malacca | Malacca by coach | hot, ride | 2 days | 4 days |
+| perth | Perth | hot | 4 days | 1 week |
 
 ## Pack items
 
@@ -48,6 +50,10 @@
 | mahjong | Mahjong set | 3.5 | -4 | | | | There are only two of us. |
 | minicooker | Mini rice cooker | 2.5 | -4 | | long 4 | | They have rice there, right? |
 | medals | Primary school medals | 0.5 | 6 | yes | | home | Second place. Out of many. |
+| raincoat | Foldable raincoat | 0.3 | 6 | | cold 8 | cloth | Umbrella cannot save you in Perth. |
+| coachpillow | Coach pillow | 0.4 | 6 | yes | ride 8 split | | Sleep in the coach like a boss. |
+| snacks | Box of snacks | 1.2 | 6 | yes | ride 8 split | | Kiasu. Hungry before the checkpoint. |
+| album | Family photo album | 1.5 | 6 | yes | | home | Mum cried when I took it out. |
 
 ## Bonus items
 

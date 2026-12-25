@@ -1,6 +1,6 @@
-export type TripTag = "hot" | "cold" | "domestic" | "short" | "long";
+export type TripTag = "hot" | "cold" | "domestic" | "short" | "long" | "ride";
 export type ItemTag = "cloth" | "home";
-export type PackId = "singapore" | "aussie" | "aussie_asian";
+export type PackId = "singapore" | "aussie";
 
 export interface Line {
   text: string;

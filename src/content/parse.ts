@@ -31,7 +31,7 @@ interface Section {
   text: string;
 }
 
-const TRIP_TAGS: TripTag[] = ["hot", "cold", "domestic", "short", "long"];
+const TRIP_TAGS: TripTag[] = ["hot", "cold", "domestic", "short", "long", "ride"];
 const ITEM_TAGS: ItemTag[] = ["cloth", "home"];
 
 function sections(md: string): Section[] {
@@ -278,7 +278,7 @@ export function parsePack(md: string, file: string): { pack: Pack; problems: str
         };
       })
     : [];
-  if (destinations.length !== 6) c.fail(dSec.heading, `has ${destinations.length} destinations, expected 6`);
+  if (destinations.length !== 8) c.fail(dSec.heading, `has ${destinations.length} destinations, expected 8`);
 
   const items = tripItems(c, section(c, secs, "Pack items"));
 

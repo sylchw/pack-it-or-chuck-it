@@ -29,14 +29,14 @@ function problems(dir: string): string {
 describe("content loader", () => {
   const content = loadContent(PACKS);
 
-  it("loads all four files", () => {
-    expect(content.core.tripItems.length).toBe(54);
+  it("loads the core, spicy and pack files", () => {
+    expect(content.core.tripItems.length).toBe(74);
     expect(content.core.movingDay.length).toBe(8);
     expect(content.core.stamps.length).toBe(7);
-    expect(Object.keys(content.packs).sort()).toEqual(["aussie", "aussie_asian", "singapore"]);
+    expect(Object.keys(content.packs).sort()).toEqual(["aussie", "singapore"]);
     for (const p of Object.values(content.packs)) {
       expect(p.movingDay).toHaveLength(4);
-      expect(p.destinations).toHaveLength(6);
+      expect(p.destinations).toHaveLength(8);
       expect(p.bonuses).toHaveLength(6);
       expect(p.items.length).toBeGreaterThan(0);
     }

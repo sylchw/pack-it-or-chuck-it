@@ -28,6 +28,8 @@
 | tassie | Tassie in winter | cold, domestic | 4 days | 1 week |
 | japan | Japan ski trip | cold | 1 week | 2 weeks |
 | europe | Europe in summer | hot | 2 weeks | 4 weeks |
+| byron | Byron Bay road trip | hot, domestic, ride | 3 days | 1 week |
+| spirit | Spirit of Tasmania | cold, domestic, ride | 4 days | 1 week |
 
 ## Pack items
 
@@ -48,6 +50,12 @@
 | stubby | Stubby holder | 0.1 | 8 | yes | | | From Dazza's wedding. Sentimental. |
 | footy | Footy | 0.6 | 6 | yes | | | Eight blokes found in an hour. Guaranteed. |
 | beachtent | Pop-up beach tent | 3.0 | -2 | | | | It has never gone back in the bag. |
+| surfboard | Surfboard | 4.0 | -2 | | ride 8 | | Wax is still on it from 2019. |
+| jerrycan | Jerry can of fuel | 2.0 | 2 | | ride 8 | | Servo was 200 ks back. Trust the can. |
+| snags | Snags and sauce | 1.2 | 6 | yes | | | Sausage sizzle on the roadside. Obviously. |
+| roadmap | Paper road map | 0.3 | 2 | | ride 6 | | No reception past Coffs. |
+| campchair | Fold-up camp chair | 2.5 | 4 | yes | ride 8 split | | One chair is always broken. It is yours. |
+| homepillow | Pillow from home | 0.6 | 8 | yes | | home | Hotel ones feel like sleeping on a sandwich. |
 | trophy | Under-12s footy trophy | 0.8 | 8 | yes | | home | Most Improved. Still is. |
 
 ## Bonus items

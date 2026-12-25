@@ -69,6 +69,26 @@ How to read the tables:
 | notebook | Travel notebook | 0.4 | 4 | yes | | | Blank on day one. Blank on day ten. |
 | playcards | Deck of playing cards | 0.2 | -2 | | | | Three cards missing since the airport. |
 | flipflops | Flip-flops | 0.6 | -2 | | hot 4 | cloth | Loud on every tile floor. |
+| sanitiser | Hand sanitiser | 0.2 | 8 | | | | Smells like a hospital with a lemon. |
+| lipbalm | Lip balm | 0.1 | 6 | | cold 8 | | Found in three pockets, none of them mine. |
+| rainjacket | Rain jacket | 0.6 | 6 | | hot 2, domestic 4 | cloth | It only rains when it is in the bag. |
+| bugspray | Insect repellent | 0.3 | 6 | | hot 8 | | The bugs have read the label too. |
+| laundrybag | Laundry bag | 0.2 | 6 | | long 8 | | Where the clean and dirty meet. |
+| tripsnacks | Snacks for the trip | 0.8 | 6 | | ride 8 | | Gone before the car leaves the driveway. |
+| neckpillow | Travel pillow | 0.4 | 8 | yes | long 10 split | | Looks like a lifebuoy, sleeps like a plank. |
+| eyemask | Eye mask | 0.1 | 6 | yes | | | Sleeps through the snacks, the landing, everything. |
+| sparephone | Spare phone | 0.2 | 6 | yes | | | One for photos, one for panic. |
+| sunglasses | Sunglasses | 0.1 | 8 | yes | hot 10 split, cold 4 split | cloth | Cool on the face, lost by lunch. |
+| hairdryer | Hairdryer | 0.8 | 6 | yes | | | The hotel one has the strength of a sigh. |
+| planeslippers | Slippers for the plane | 0.3 | 6 | yes | long 8 split | cloth | Soft feet at 35,000 feet. |
+| kettle | Travel kettle | 0.9 | 6 | yes | | | Boils water and starts arguments about plugs. |
+| tripod | Phone tripod | 0.5 | 6 | yes | | | Tiny legs, huge ambitions. |
+| packcubes | Packing cubes | 0.6 | 8 | yes | long 10 split | | Neat cubes, then it all comes out anyway. |
+| handfan | Hand fan | 0.1 | 6 | yes | hot 8 split | | Pure arm workout, zero breeze. |
+| reusablebag | Reusable shopping bag | 0.2 | -2 | | | | Still folded, still feeling smug. |
+| miniumbrella | Mini umbrella | 0.4 | -2 | | domestic 0 | | Folds small, inverts big. |
+| selfiestick | Selfie stick | 0.3 | -4 | | | | Reach for greatness, or the ceiling fan. |
+| buckethat | Bucket hat | 0.2 | -2 | | hot 2 | cloth | Shade for the head, shame for the photos. |
 ## Moving Day shared items (tutorial)
 
 Moving Day has no scale, so there is no kg column. These 8 plus 4 from the active pack make the 12-item deck.

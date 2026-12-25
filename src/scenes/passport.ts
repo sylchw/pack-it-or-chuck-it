@@ -7,7 +7,7 @@ import type { Scene } from "./scene";
 const BACK: Rect = { x: 50, y: 303, w: 80, h: 15 };
 
 export function stampCell(i: number): Rect {
-  return { x: 4 + (i % 2) * 87, y: 30 + Math.floor(i / 2) * 30, w: 85, h: 29 };
+  return { x: 4 + (i % 2) * 87, y: 28 + Math.floor(i / 2) * 27, w: 85, h: 26 };
 }
 
 export const STAMP_LINE_H = 8;

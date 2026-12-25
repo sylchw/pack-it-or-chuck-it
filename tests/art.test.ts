@@ -22,10 +22,10 @@ describe("sprites", () => {
 });
 
 describe("pack pictures", () => {
-  it("every Singapore trip item and Moving Day item has a picture", async () => {
+  it("every trip item and Moving Day item in every pack has a picture", async () => {
     const { loadContent } = await import("../src/content/load");
-    const sg = loadContent(`${__dirname}/../packs`).packs.singapore;
-    const missing = [...sg.items, ...sg.movingDay].map((i) => i.id).filter((id) => !hasPicture(id));
+    const packs = Object.values(loadContent(`${__dirname}/../packs`).packs);
+    const missing = packs.flatMap((p) => [...p.items, ...p.movingDay].map((i) => `${p.id}:${i.id}`)).filter((k) => !hasPicture(k.split(":")[1]));
     expect(missing).toEqual([]);
   });
 

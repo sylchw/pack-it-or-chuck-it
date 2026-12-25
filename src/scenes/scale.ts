@@ -2,6 +2,7 @@ import type { Bonus } from "../content/types";
 import { drawCentered, drawWrapped } from "../font";
 import { PALETTE } from "../palette";
 import type { WeighIn } from "../rules/scale";
+import { type Bag, bagsFor, carryRating, isRide, KG_PER_BAG } from "../rules/trip";
 import { drawBag } from "../ui";
 import type { Scene } from "./scene";
 
@@ -27,6 +28,14 @@ export function climbing(t: number, w: WeighIn): number {
   return Math.round(w.startTenths * eased);
 }
 
+/** Lines for a ride trip, where the driver counts the bags. */
+export const RIDE_LINES = {
+  clear: "The boot shuts first try.",
+  over: "The driver opens the boot and sighs.",
+  perfect: "Every bag fits. Not one gap.",
+  staff: "The driver is leaving. We'll pick for you.",
+};
+
 export interface ScaleLines {
   clear: string;
   saved: string;
@@ -43,7 +52,9 @@ export function scaleScene(
   names: Record<number, string>,
   done: () => void,
   onSound: (s: string) => void,
+  bag: Bag = 20,
 ): Scene {
+  const ride = isRide(bag);
   let at: number | null = null;
   let finished = false;
   const total = scaleDuration(w);
@@ -76,7 +87,7 @@ export function scaleScene(
       }
       ctx.fillStyle = PALETTE[1];
       ctx.fillRect(0, 0, 180, 320);
-      drawCentered(ctx, "THE SCALE", 16, PALETTE[10], 2);
+      drawCentered(ctx, ride ? "THE BOOT" : "THE SCALE", 16, PALETTE[10], 2);
 
       let shown = w.startTenths;
       let limit = w.plays.length ? w.limit - w.plays.reduce((s, p) => s + (p.effect.kind === "allowance" ? p.effect.kg * 10 : 0), 0) : w.limit;
@@ -87,7 +98,7 @@ export function scaleScene(
         shown = w.plays[played - 1].tenthsAfter;
         limit = w.plays[played - 1].limitAfter;
       }
-      drawCentered(ctx, `Limit ${kg(limit)}`, 40, PALETTE[6]);
+      drawCentered(ctx, ride ? `Ride takes ${Math.round(limit / (KG_PER_BAG * 10))} bags` : `Limit ${kg(limit)}`, 40, PALETTE[6]);
 
       const drop = t < 200 ? Math.round((1 - t / 200) * -30) : 0;
       drawBag(ctx, 90, 150 + drop, packed);
@@ -100,7 +111,8 @@ export function scaleScene(
 
       const over = shown > limit;
       drawCentered(ctx, kg(Math.max(0, shown)), 166, over ? PALETTE[8] : PALETTE[11], 2);
-      if (ph !== "climb") drawCentered(ctx, over ? "OVER" : "UNDER", 190, over ? PALETTE[8] : PALETTE[11]);
+      if (ph !== "climb")
+        drawCentered(ctx, ride ? `${bagsFor(Math.max(0, shown))} bags, ${carryRating(Math.max(0, shown)).toUpperCase()}` : over ? "OVER" : "UNDER", 190, over ? PALETTE[8] : PALETTE[11]);
       if (played > 0 && w.plays[played - 1]) {
         const p = w.plays[played - 1];
         drawWrapped(ctx, cards[p.card]?.text ?? "Bonus card!", 10, 200, 160, PALETTE[10], "center");
@@ -110,7 +122,7 @@ export function scaleScene(
         const y = 244;
         if (w.outcome === "over") {
           drawWrapped(ctx, lines.over, 10, y, 160, PALETTE[8], "center");
-          drawCentered(ctx, `${kg(w.overTenths)} over`, y + 22, PALETTE[8], 2);
+          drawCentered(ctx, ride ? `${bagsFor(w.tenths) - bagsFor(w.limit)} too many bags` : `${kg(w.overTenths)} over`, y + 22, PALETTE[8], ride ? 1 : 2);
         } else {
           drawWrapped(ctx, w.outcome === "saved" ? lines.saved : lines.clear, 10, y, 160, PALETTE[11], "center");
           if (w.perfect) drawWrapped(ctx, lines.perfect, 10, y + 22, 160, PALETTE[10], "center");
