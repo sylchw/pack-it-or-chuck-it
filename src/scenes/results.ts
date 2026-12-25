@@ -7,7 +7,7 @@ import { drawButton, inside, type Rect } from "../ui";
 import type { RunResult } from "./play";
 import type { Scene } from "./scene";
 
-export type ResultsButton = "send" | "again" | "save" | "home";
+export type ResultsButton = "send" | "compare" | "again" | "save" | "home";
 
 export const RESULTS_BUTTONS: { id: ResultsButton; label: string; rect: Rect; fill: string }[] = [
   { id: "send", label: "Send to a friend", rect: { x: 4, y: 276, w: 172, h: 18 }, fill: PALETTE[3] },
@@ -17,6 +17,13 @@ export const RESULTS_BUTTONS: { id: ResultsButton; label: string; rect: Rect; fi
 ];
 
 export const INVITE = "Send this trip to a friend to see how alike you pack.";
+/** For the second player: both have packed, so the main button opens the comparison. */
+export const COMPARE_INVITE = "You have both packed this trip now.";
+export const COMPARE_LABEL = "How alike are we?";
+
+function buttons(compare: boolean): typeof RESULTS_BUTTONS {
+  return compare ? [{ ...RESULTS_BUTTONS[0], id: "compare", label: COMPARE_LABEL }, ...RESULTS_BUTTONS.slice(1)] : RESULTS_BUTTONS;
+}
 
 const SWIPE_WORD: Record<Action, string> = { PACK: "PACK", KEEP: "KEEP", THROW: "CHUCK" };
 const SWIPE_ARROW: Record<Action, string> = { PACK: "→", KEEP: "↓", THROW: "←" };
@@ -64,7 +71,7 @@ export function resultsView(r: RunResult, pack?: Pack, fate?: { outcome?: Outcom
 
 export const REVEAL_MS = 600;
 
-export function drawResults(ctx: CanvasRenderingContext2D, v: ResultsView, code?: string, t = REVEAL_MS): void {
+export function drawResults(ctx: CanvasRenderingContext2D, v: ResultsView, code?: string, t = REVEAL_MS, compare = false): void {
   ctx.fillStyle = PALETTE[1];
   ctx.fillRect(0, 0, 180, 320);
   const k = Math.min(1, t / REVEAL_MS);
@@ -88,9 +95,9 @@ export function drawResults(ctx: CanvasRenderingContext2D, v: ResultsView, code?
     drawText(ctx, a.name, 40, y, PALETTE[7]);
     drawWrapped(ctx, a.line, 40, y + LINE_H, 136, PALETTE[12]);
   });
-  drawWrapped(ctx, INVITE, 6, 218, 168, PALETTE[10], "center");
-  for (const b of RESULTS_BUTTONS) drawButton(ctx, b.rect, b.id === "send" && code ? "" : b.label, b.fill);
-  if (code) {
+  drawWrapped(ctx, compare ? COMPARE_INVITE : INVITE, 6, 218, 168, PALETTE[10], "center");
+  for (const b of buttons(compare)) drawButton(ctx, b.rect, b.id === "send" && code ? "" : b.label, b.fill);
+  if (code && !compare) {
     const send = RESULTS_BUTTONS[0].rect;
     drawText(ctx, "Send to a friend", send.x + 6, send.y + 5, PALETTE[7]);
     drawText(ctx, code, send.x + send.w - 6 - textWidth(code), send.y + 5, PALETTE[10]);
@@ -104,20 +111,22 @@ export function resultsScene(
   on: (b: ResultsButton) => void,
   fate?: { outcome?: Outcome; perfect?: boolean },
   onStep: (step: string) => void = () => undefined,
+  compare = false,
 ): Scene {
   const view = resultsView(r, pack, fate);
+  const list = buttons(compare);
   let at: number | null = null;
   let last = "";
   return {
     name: "results",
-    focusables: () => RESULTS_BUTTONS.map((b) => b.rect),
+    focusables: () => list.map((b) => b.rect),
     input(e, now) {
       if (e.type !== "tap" || at === null) return;
       if (now - at < REVEAL_MS) {
         at = now - REVEAL_MS;
         return;
       }
-      const b = RESULTS_BUTTONS.find((x) => inside(x.rect, e.x, e.y));
+      const b = list.find((x) => inside(x.rect, e.x, e.y));
       if (b) on(b.id);
     },
     draw(ctx, now) {
@@ -128,7 +137,7 @@ export function resultsScene(
         last = step;
         onStep(step);
       }
-      drawResults(ctx, view, code, t);
+      drawResults(ctx, view, code, t, compare);
     },
   };
 }

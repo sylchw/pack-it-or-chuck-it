@@ -5,7 +5,7 @@ import { decodeScenario, encodeScenario } from "../src/rules/codes";
 import { CONTENT_VERSION } from "../src/rules/constants";
 import { dealTrip } from "../src/rules/deal";
 import { floorCell } from "../src/scenes/floor";
-import { H, tap, W } from "./helpers";
+import { H, tap, W, openComparison } from "./helpers";
 import { ORIGIN } from "./origin";
 
 const content = loadContent(`${process.cwd()}/packs`);
@@ -103,7 +103,7 @@ test("roll, scale, floor, results and head-to-head", async ({ browser }) => {
   await tap(second, 90, 200);
   await expect(s2).toHaveAttribute("data-trip", trip!);
   await through(second, (i) => (i % 2 ? "ArrowLeft" : "ArrowDown"), "second");
-  await expect(s2).toHaveAttribute("data-scene", "headToHead");
+  await openComparison(second);
   await expect(s2).toHaveAttribute("data-labels", "Them,You");
   await s2.screenshot({ path: "playtest/phase3-second-5-head-to-head.png" });
 });
@@ -144,7 +144,7 @@ test("redesign: an adult's spicy trip, opened on a fresh phone, reaches the comp
   await expect(s2).toHaveAttribute("data-scene", "hint");
   await tap(second, 90, 200);
   await through(second, (i) => (i % 2 ? "ArrowLeft" : "ArrowDown"), "spicy-second");
-  await expect(s2).toHaveAttribute("data-scene", "headToHead");
+  await openComparison(second);
   const seconds = (Date.now() - t0) / 1000;
   console.log(`Fresh phone, spicy link to comparison: ${seconds.toFixed(0)} s`);
   expect(seconds).toBeLessThan(180);

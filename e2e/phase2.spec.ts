@@ -1,6 +1,7 @@
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { computeLayout } from "../src/stage";
 import { ORIGIN, ORIGIN_RE } from "./origin";
+import { openComparison } from "./helpers";
 
 type Log = { on: boolean; lines: { text: string }[] };
 
@@ -81,7 +82,7 @@ test("two players: link to head-to-head and back", async ({ browser }) => {
   expect(seen.join(" ")).toContain("Your partner has played.");
   for (const t of seen) expect(t).not.toMatch(/^-?\d+$|THE GAP|COUPLE GAP|% like/);
   await second.play(secondSwipes.slice(11));
-  await expect(second.stage).toHaveAttribute("data-scene", "headToHead");
+  await openComparison(second.page, (x, y) => second.tap(x, y));
   await expect(second.stage).toHaveAttribute("data-labels", "Them,You");
   const args = Number(await second.stage.getAttribute("data-arguments"));
   expect(args).toBeGreaterThan(0);
