@@ -367,19 +367,16 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
     stage.canvas.dataset.resultCode = resultCode;
     stage.canvas.dataset.link = linkHash(run.scenarioCode, resultCode);
     director.report("fate", view.fate);
-    if (run.earlier.length > 0) {
-      const first = run.earlier[0];
-      stage.canvas.dataset.link = linkHash(run.scenarioCode, encodeResult(run.scenarioCode, first), resultCode);
-      compare(run, first, mine, true, roundFresh);
-      return;
-    }
+    const second = run.earlier.length > 0;
+    if (second) stage.canvas.dataset.link = linkHash(run.scenarioCode, encodeResult(run.scenarioCode, run.earlier[0]), resultCode);
     director.go(
       resultsScene(
         r,
         run.pack,
         run.scenarioCode,
         (b) => {
-          if (b === "again") dice();
+          if (b === "compare") compare(run, run.earlier[0], mine, true, roundFresh);
+          else if (b === "again") dice();
           else if (b === "home") title();
           else if (b === "send") send(linkHash(run.scenarioCode, resultCode), run.scenarioCode);
           else {
@@ -402,11 +399,12 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
         (st) => {
           director.report("reveal", st);
           playReveal(st);
-          if (st === "done" && stampNotice) {
+          if (st === "done" && stampNotice && !second) {
             director.toast(stampNotice);
             playStamp();
           }
         },
+        second,
       ),
     );
   };

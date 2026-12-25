@@ -1,6 +1,7 @@
 import { type Browser, expect, test } from "@playwright/test";
 import { floorCell } from "../src/scenes/floor";
 import { computeLayout } from "../src/stage";
+import { openComparison } from "./helpers";
 
 async function device(browser: Browser, width: number, height: number, touch = false) {
   const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch });
@@ -86,7 +87,7 @@ test("a second player on a 360 px phone goes from the link to the head-to-head i
   await second.page.waitForTimeout(2000);
   await second.tap(90, 200);
   await playTripBy(second, 700, true);
-  await expect(second.stage).toHaveAttribute("data-scene", "headToHead", { timeout: 10000 });
+  await openComparison(second.page, (x, y) => second.tap(x, y));
   const seconds = (Date.now() - t0) / 1000;
   console.log(`Link to head-to-head: ${seconds.toFixed(0)} s`);
   expect(seconds).toBeLessThan(180);

@@ -38,3 +38,13 @@ export async function skipScale(page: Page) {
   await expect(stage).not.toHaveAttribute("data-scene", "scale");
   if ((await stage.getAttribute("data-scene")) === "floor") await page.waitForTimeout(300);
 }
+
+/** The second player sees their own results first; the main button opens the comparison. */
+export async function openComparison(page: Page, tapAt: (x: number, y: number) => Promise<unknown> = (x, y) => tap(page, x, y)) {
+  const stage = page.locator("#stage");
+  await expect(stage).toHaveAttribute("data-scene", "results", { timeout: 15000 });
+  await expect(stage).toHaveAttribute("data-reveal", "done", { timeout: 8000 });
+  await stage.screenshot({ path: "playtest/second-player-results.png" });
+  await tapAt(90, 285);
+  await expect(stage).toHaveAttribute("data-scene", "headToHead");
+}

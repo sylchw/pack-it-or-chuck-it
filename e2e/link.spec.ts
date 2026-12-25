@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { computeLayout } from "../src/stage";
+import { openComparison } from "./helpers";
 
 const W = 390;
 const H = 844;
@@ -95,7 +96,7 @@ test("the second player sees the head-to-head and flips the arguments one at a t
   await tap(second, 90, 200);
   await expect(stage).toHaveAttribute("data-scene", "play");
   await play(second, Array(12).fill("ArrowLeft"));
-  await expect(stage).toHaveAttribute("data-scene", "headToHead");
+  await openComparison(second);
   await expect(stage).toHaveAttribute("data-labels", "Them,You");
   await expect(stage).toHaveAttribute("data-arguments", "5");
   await stage.screenshot({ path: "playtest/h2h-closed.png" });
@@ -125,7 +126,7 @@ test("the first player opens the link sent back and sees the same head-to-head w
   await expect(s2).toHaveAttribute("data-scene", "hint");
   await tap(second, 90, 200);
   await play(second, [...twelve].reverse());
-  await expect(s2).toHaveAttribute("data-scene", "headToHead");
+  await openComparison(second);
   const back = (await s2.getAttribute("data-link"))!;
   expect(back).toMatch(/^#[0-9A-Z]{7}-[0-9A-Z]{10}-[0-9A-Z]{10}$/);
   const want = {
