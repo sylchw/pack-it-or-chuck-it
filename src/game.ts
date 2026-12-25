@@ -17,7 +17,7 @@ import { spicySeed } from "./rules/spicySeed";
 import { bagLabel, isRide, RIDE_BAGS } from "./rules/trip";
 import { weighIn } from "./rules/scale";
 import { replay } from "./rules/replay";
-import { todaySeed } from "./rules/today";
+import { singaporeDate, todayButton, todayLabel, todaySeed } from "./rules/today";
 import { comparisonStamps, earnStamps, ownedStamps, roundStamps, stampList } from "./stamps";
 import { passportScene } from "./scenes/passport";
 import { RIDE_LINES, scaleScene } from "./scenes/scale";
@@ -175,6 +175,10 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
     askAge(() => (isAdult() ? go() : director.go(notYetScene(SPICY_REFUSED, title, true))), false);
   };
 
+  /** Saved per phone and per day in Singapore: "packed", then the similarity once compared. */
+  const todayKey = (now = Date.now()) => `today.${homePack()?.id ?? "none"}.${singaporeDate(now)}`;
+  const isToday = (run: Run) => run.scenario.level === "dice" && run.scenario.seed === todaySeed(Date.now()) && run.scenario.pack === homePack()?.id;
+
   const today = () => {
     markMovingDayDone();
     if (!homePack()) return director.go(notYetScene("No pack is chosen yet. Set ACTIVE_PACK in tasks.md.", title, true));
@@ -202,7 +206,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
           const p = homePack();
           if (p) director.go(passportScene(stampList(content.core, p), stampMemory(p.id), title, director.report));
         }
-      }),
+      }, todayButton(loadSetting(todayKey()))),
     );
 
   const enterCode = () =>
@@ -259,6 +263,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
             tripLine: tripLine(deal),
           }),
         ),
+        isToday(run) ? todayLabel(Date.now()) : "",
       ),
     );
   };
@@ -331,6 +336,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
     extra: { perfect?: boolean; dumped?: number[]; playerDumps?: number; trip?: Deal; outcome?: "clear" | "saved" | "over" } = {},
   ) => {
     markMovingDayDone();
+    if (isToday(run) && !loadSetting(todayKey())) saveSetting(todayKey(), "packed");
     const dumped = new Set(extra.dumped ?? []);
     const r: RunResult = { ...played, actions: played.actions.map((a, i) => (dumped.has(i) ? "THROW" : a)) };
     const mine: Result = {
@@ -385,7 +391,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
               {
                 heading: "MY BAG",
                 big: view.fate,
-                label: extra.trip ? tripLine(extra.trip) : "Moving Day",
+                label: extra.trip ? (isToday(run) ? todayLabel(Date.now()) : tripLine(extra.trip)) : "Moving Day",
                 items: view.picks.map((p) => p.id),
                 facts: `PACKED ${view.counts.packed}  KEPT ${view.counts.kept}  CHUCKED ${view.counts.chucked}`,
                 argument: top ? `${top.name}: ${top.line} How alike do we pack?` : "How alike do we pack?",
@@ -405,6 +411,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
           }
         },
         second,
+        isToday(run) ? todayLabel(Date.now()) : "",
       ),
     );
   };
@@ -426,6 +433,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
     const view = compareResults(items, a, b, showBack ? 1 : 0, [r0.forgive, r1.forgive]);
     const both = linkHash(run.scenarioCode, encodeResult(run.scenarioCode, a), encodeResult(run.scenarioCode, b));
     director.report("similarity", String(view.similarity));
+    if (isToday(run) && !/^\d+$/.test(loadSetting(todayKey()) ?? "")) saveSetting(todayKey(), String(view.similarity));
     director.report("labels", view.labels.join(","));
     director.report("arguments", String(view.arguments.length));
     director.go(

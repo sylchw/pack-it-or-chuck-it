@@ -13,7 +13,7 @@ interface TitleBtn {
   fill: string;
 }
 
-export function titleButtons(diceFirst: boolean, spicy: boolean | null, packLabel = "Singapore"): TitleBtn[] {
+export function titleButtons(diceFirst: boolean, spicy: boolean | null, packLabel = "Singapore", todayLabel = "Today's trip"): TitleBtn[] {
   const big = (y: number): Rect => ({ x: 20, y, w: 140, h: 24 });
   const small = (y: number): Rect => ({ x: 40, y, w: 100, h: 16 });
   const out: TitleBtn[] = diceFirst
@@ -25,8 +25,8 @@ export function titleButtons(diceFirst: boolean, spicy: boolean | null, packLabe
         { id: "movingDay", label: "Start: Moving Day", rect: big(196), fill: PALETTE[3] },
         { id: "dice", label: "Skip to the dice", rect: small(228), fill: PALETTE[13] },
       ];
-  out.push({ id: "today", label: "Today's trip", rect: { x: 8, y: 250, w: 80, h: 16 }, fill: PALETTE[9] });
-  out.push({ id: "code", label: "Enter a code", rect: { x: 92, y: 250, w: 80, h: 16 }, fill: PALETTE[5] });
+  out.push({ id: "today", label: todayLabel, rect: { x: 4, y: 250, w: 100, h: 16 }, fill: PALETTE[9] });
+  out.push({ id: "code", label: "Enter code", rect: { x: 108, y: 250, w: 68, h: 16 }, fill: PALETTE[5] });
   out.push({ id: "passport", label: "Passport", rect: { x: 40, y: 270, w: 100, h: 16 }, fill: PALETTE[3] });
   out.push({ id: "pack", label: `From: ${packLabel}`, rect: spicy === null ? { x: 30, y: 290, w: 120, h: 14 } : { x: 4, y: 290, w: 108, h: 14 }, fill: PALETTE[13] });
   if (spicy !== null) out.push({ id: "spicy", label: `Spicy: ${spicy ? "on" : "off"}`, rect: { x: 116, y: 290, w: 60, h: 14 }, fill: spicy ? PALETTE[8] : PALETTE[5] });
@@ -34,8 +34,8 @@ export function titleButtons(diceFirst: boolean, spicy: boolean | null, packLabe
 }
 
 /** `spicy` is null when this phone has not confirmed 18+, which hides the switch. */
-export function titleScene(diceFirst: boolean, spicy: boolean | null, packLabel: string, on: (b: TitleButton) => void): Scene {
-  const buttons = titleButtons(diceFirst, spicy, packLabel);
+export function titleScene(diceFirst: boolean, spicy: boolean | null, packLabel: string, on: (b: TitleButton) => void, todayLabel = "Today's trip"): Scene {
+  const buttons = titleButtons(diceFirst, spicy, packLabel, todayLabel);
   return {
     name: "title",
     focusables: () => buttons.map((b) => b.rect),
