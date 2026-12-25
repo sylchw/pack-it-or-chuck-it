@@ -15,7 +15,8 @@ export function tripSentence(t: Trip): string {
 }
 
 /** Three dice tumble and land on the shared roll. There is no way to choose or reroll. */
-export function diceScene(trip: Trip, faces: { where: string[]; length: [string, string] }, goldenLine: string | undefined, next: () => void): Scene {
+/** `today` is a label such as "Today's trip, 25 Dec" when this is the shared daily roll. */
+export function diceScene(trip: Trip, faces: { where: string[]; length: [string, string] }, goldenLine: string | undefined, next: () => void, today = ""): Scene {
   let startedAt: number | null = null;
   const calm = reducedMotion();
   let landed = false;
@@ -45,7 +46,10 @@ export function diceScene(trip: Trip, faces: { where: string[]; length: [string,
       landed = t >= DICE_MS;
       ctx.fillStyle = PALETTE[1];
       ctx.fillRect(0, 0, 180, 320);
-      drawCentered(ctx, "ROLL THE DICE", 24, PALETTE[10], 2);
+      if (today) {
+        drawCentered(ctx, "TODAY'S TRIP", 18, PALETTE[9], 2);
+        drawCentered(ctx, today.replace("Today's trip, ", ""), 36, PALETTE[7]);
+      } else drawCentered(ctx, "ROLL THE DICE", 24, PALETTE[10], 2);
       for (let i = 0; i < 3; i++) {
         const y = 60 + i * 56;
         const done = t >= LAND_AT[i];

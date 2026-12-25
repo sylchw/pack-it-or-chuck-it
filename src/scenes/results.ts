@@ -71,7 +71,7 @@ export function resultsView(r: RunResult, pack?: Pack, fate?: { outcome?: Outcom
 
 export const REVEAL_MS = 600;
 
-export function drawResults(ctx: CanvasRenderingContext2D, v: ResultsView, code?: string, t = REVEAL_MS, compare = false): void {
+export function drawResults(ctx: CanvasRenderingContext2D, v: ResultsView, code?: string, t = REVEAL_MS, compare = false, today = ""): void {
   ctx.fillStyle = PALETTE[1];
   ctx.fillRect(0, 0, 180, 320);
   const k = Math.min(1, t / REVEAL_MS);
@@ -95,7 +95,8 @@ export function drawResults(ctx: CanvasRenderingContext2D, v: ResultsView, code?
     drawText(ctx, a.name, 40, y, PALETTE[7]);
     drawWrapped(ctx, a.line, 40, y + LINE_H, 136, PALETTE[12]);
   });
-  drawWrapped(ctx, compare ? COMPARE_INVITE : INVITE, 6, 218, 168, PALETTE[10], "center");
+  if (today) drawCentered(ctx, today, 218, PALETTE[9]);
+  drawWrapped(ctx, compare ? COMPARE_INVITE : INVITE, 6, today ? 230 : 218, 168, PALETTE[10], "center");
   for (const b of buttons(compare)) drawButton(ctx, b.rect, b.id === "send" && code ? "" : b.label, b.fill);
   if (code && !compare) {
     const send = RESULTS_BUTTONS[0].rect;
@@ -112,6 +113,7 @@ export function resultsScene(
   fate?: { outcome?: Outcome; perfect?: boolean },
   onStep: (step: string) => void = () => undefined,
   compare = false,
+  today = "",
 ): Scene {
   const view = resultsView(r, pack, fate);
   const list = buttons(compare);
@@ -137,7 +139,7 @@ export function resultsScene(
         last = step;
         onStep(step);
       }
-      drawResults(ctx, view, code, t, compare);
+      drawResults(ctx, view, code, t, compare, today);
     },
   };
 }
