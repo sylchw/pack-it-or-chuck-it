@@ -7,7 +7,12 @@ import { createStage } from "./stage";
 import { drawTestPattern } from "./testPattern";
 
 document.title = GAME_NAME;
-Object.assign(document.body.style, { margin: "0", overflow: "hidden", background: "#111" });
+Object.assign(document.body.style, { margin: "0", overflow: "hidden", background: "#111", overscrollBehavior: "none", touchAction: "none" });
+// In-app browsers pull to refresh or close the page on a swipe down that starts outside the canvas.
+Object.assign(document.documentElement.style, { overscrollBehavior: "none", overflow: "hidden" });
+document.addEventListener("touchmove", (e) => {
+  if (!(e.target instanceof HTMLInputElement)) e.preventDefault();
+}, { passive: false });
 const app = document.querySelector<HTMLDivElement>("#app")!;
 Object.assign(app.style, { position: "fixed", inset: "0" });
 

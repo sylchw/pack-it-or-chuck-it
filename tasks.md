@@ -115,7 +115,14 @@ From a phone-sized playtest (375×812) on 2026-12-24. Do these in order, before 
 ### Owner tasks
 
 - [x] **5.8** Choose a web host and publish the site.
-- [ ] **5.9** Open a link inside the Instagram and TikTok apps on a real phone.
+- [ ] **5.9** Open a link inside the Instagram and TikTok apps on a real phone. Checklist (simulated versions pass in `e2e/inApp.spec.ts`; the real phone is still the test):
+  - Send yourself a game link in an Instagram DM and a TikTok DM, then tap it so it opens inside the app.
+  - The age question shows, then the title or the swipe hint. Nothing is cut off at the top or bottom.
+  - Swipe down (KEEP) several times: the page must not scroll, refresh or close. Swipe right and left near the screen edges: the app must not go back.
+  - Sound plays after the first tap (check the ringer switch is on).
+  - Play to the results and tap Send to a friend. Note whether a share menu opens, the link is copied, or only "Code: XXXXXXX" shows.
+  - Close the app, reopen the same link: the passport and settings may be gone in an in-app browser; the game must still work.
+  - Note the phone, OS version and app version under "Playtest notes".
 - [ ] **5.10** Have locals read the jokes in the chosen pack.
 - [ ] **5.11** Watch three couples play. Under "Playtest notes", write what they argued about and whether they rolled again without being asked.
 - [ ] **5.22** Mark proposals P1 to P5 "Accepted" or "Rejected" under "Proposals". P1 matters most.
@@ -151,6 +158,8 @@ From the beta test on 2026-12-24. "Simulated" means the section 12 players on th
 ## Log
 
 Newest first: date, task, what changed.
+
+- 2026-12-25, 5.9 prep (not ticked, needs a real phone): hardened the page for in-app browsers. The page no longer scrolls, bounces or pulls to refresh on a swipe that starts outside the canvas (`overscroll-behavior: none` on the page and a non-passive touchmove block), which matters most for swipe-down KEEP inside Instagram and TikTok. New `e2e/inApp.spec.ts` opens a shared link with the Instagram and TikTok iPhone user agents, no share menu and no clipboard, plays Moving Day by real touch swipes with no scroll and no timeouts, and checks Send falls back to showing the code. A real-phone checklist is under 5.9.
 
 - 2026-12-25, STOP: Beta tasks 5.12 to 5.20 and redesign tasks 7.1 to 7.10 are done and published. The only open tasks are the owner's (5.9 real-phone in-app browsers, 5.10 locals read the jokes, 5.11 watch three couples play, 5.22 decide P1 to P5), and Phase 6 needs the Phase 5 exit checks, so the loop stops here (STOP created). Note: the full browser run is slow on a busy machine; `npx playwright test --workers=2` passed all 92 tests in 6 minutes.
 
