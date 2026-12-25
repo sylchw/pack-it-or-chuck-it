@@ -7,6 +7,10 @@ import { type Bag, bagsFor, carryRating, isRide, KG_PER_BAG } from "../rules/tri
 import { drawBag } from "../ui";
 import type { Scene } from "./scene";
 
+/** Where the played card's lines start, and where the verdict starts below them. */
+export const CARD_TOP = 158;
+export const VERDICT_Y = 226;
+
 export const CLIMB_MS = 2200;
 export const WOBBLE_MS = 500;
 export const CARD_MS = 450;
@@ -102,26 +106,26 @@ export function scaleScene(
       drawCentered(ctx, ride ? `Ride takes ${Math.round(limit / (KG_PER_BAG * 10))} bags` : `Limit ${kg(limit)}`, 40, PALETTE[6]);
 
       const drop = t < 200 ? Math.round((1 - t / 200) * -30) : 0;
-      drawBag(ctx, 90, 150 + drop, packed);
+      drawBag(ctx, 90, 100 + drop, packed);
       ctx.fillStyle = PALETTE[6];
-      ctx.fillRect(36, 152, 108, 6);
+      ctx.fillRect(36, 102, 108, 6);
       ctx.fillStyle = PALETTE[0];
-      ctx.fillRect(38, 158, 104, 30);
+      ctx.fillRect(38, 108, 104, 30);
       ctx.fillStyle = PALETTE[5];
-      ctx.fillRect(40, 160, 100, 26);
+      ctx.fillRect(40, 110, 100, 26);
 
       const over = shown > limit;
-      drawCentered(ctx, kg(Math.max(0, shown)), 166, over ? PALETTE[8] : PALETTE[11], 2);
+      drawCentered(ctx, kg(Math.max(0, shown)), 116, over ? PALETTE[8] : PALETTE[11], 2);
       if (ph !== "climb")
-        drawCentered(ctx, ride ? `${bagsFor(Math.max(0, shown))} bags, ${carryRating(Math.max(0, shown)).toUpperCase()}` : over ? "OVER" : "UNDER", 190, over ? PALETTE[8] : PALETTE[11]);
+        drawCentered(ctx, ride ? `${bagsFor(Math.max(0, shown))} bags, ${carryRating(Math.max(0, shown)).toUpperCase()}` : over ? "OVER" : "UNDER", 142, over ? PALETTE[8] : PALETTE[11]);
       if (played > 0 && w.plays[played - 1]) {
         const p = w.plays[played - 1];
-        let y = 198 + drawWrapped(ctx, cards[p.card]?.text ?? "Bonus card!", 4, 198, 172, PALETTE[10], "center") * LINE_H;
+        let y = CARD_TOP + drawWrapped(ctx, cards[p.card]?.text ?? "Bonus card!", 4, CARD_TOP, 172, PALETTE[10], "center") * LINE_H;
         y += drawWrapped(ctx, effectLine(p.effect, ride), 4, y, 172, PALETTE[7], "center") * LINE_H;
         if (p.item !== undefined) drawWrapped(ctx, `${names[p.item] ?? "It"} weighs nothing`, 4, y, 172, PALETTE[6], "center");
       }
       if (ph === "verdict") {
-        const y = 248;
+        const y = VERDICT_Y;
         if (w.outcome === "over") {
           drawWrapped(ctx, lines.over, 10, y, 160, PALETTE[8], "center");
           drawCentered(ctx, ride ? `${bagsFor(w.tenths) - bagsFor(w.limit)} too many bags` : `${kg(w.overTenths)} over`, y + 22, PALETTE[8], ride ? 1 : 2);

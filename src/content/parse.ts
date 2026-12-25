@@ -32,7 +32,7 @@ interface Section {
 }
 
 const TRIP_TAGS: TripTag[] = ["hot", "cold", "domestic", "short", "long", "ride"];
-const ITEM_TAGS: ItemTag[] = ["cloth", "home"];
+const ITEM_TAGS: ItemTag[] = ["cloth", "home", "toy"];
 
 function sections(md: string): Section[] {
   const out: Section[] = [{ heading: "", rows: [], text: "" }];
@@ -242,6 +242,8 @@ export function parseSpicy(md: string, core: Core, file = "packs/spicy.md"): { i
     if (i.overrides.length) c.fail(w, "cannot have overrides");
   }
   if (items.length < 6) c.fail("Spicy items", `has ${items.length} items, expected at least 6`);
+  if (!items.some((i) => i.tags.includes("toy"))) c.fail("Spicy items", "needs at least one item tagged toy");
+  if (!items.some((i) => !i.tags.includes("toy"))) c.fail("Spicy items", "needs at least one item not tagged toy");
   return { items, problems: c.problems };
 }
 

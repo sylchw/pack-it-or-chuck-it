@@ -45,7 +45,7 @@ test("swiping on after the last item does not skip the scale", async ({ page }) 
       }),
   );
   expect(lines.some((l) => /^\d+\.\d kg$/.test(l))).toBe(true);
-  expect(lines.some((l) => /OVER|UNDER/.test(l))).toBe(true);
+  expect(lines.some((l) => /OVER|UNDER|\d+ bags, (LIGHT|HEAVY|BACK-BREAKER)/.test(l))).toBe(true);
   await stage.screenshot({ path: "playtest/scale-after-swipes.png" });
 });
 

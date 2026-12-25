@@ -18,28 +18,34 @@ describe("spicy deals", () => {
       for (const id of PACK_IDS) expect(drawMovingDay(seed, content.core, content.packs[id]).deck.some((i) => spicyIds.has(i.id))).toBe(false);
   });
 
-  it.each(PACK_IDS)("%s: about 1 spicy trip in 3 has one spicy item, in place of a want, with the rest of the deal unchanged", (id) => {
+  it.each(PACK_IDS)("%s: about 1 spicy trip in 3 has spicy items, always at least one adult toy, only in place of wants", (id) => {
     const pack = content.packs[id];
+    const toys = new Set(content.core.spicy.filter((x) => x.tags.includes("toy")).map((x) => x.id));
     const n = 3000;
     let hits = 0;
+    let pairs = 0;
     for (let seed = 0; seed < n; seed++) {
       const plain = dealTrip(seed, content.core, pack);
       const hot = dealTrip(seed, content.core, pack, true);
       expect(hot.trip).toEqual(plain.trip);
       expect(hot.bonuses).toEqual(plain.bonuses);
       const changed = hot.items.flatMap((it, i) => (it.id !== plain.items[i].id ? [i] : []));
-      expect(changed.length).toBeLessThanOrEqual(1);
+      expect(changed.length).toBeLessThanOrEqual(2);
       if (!changed.length) continue;
       hits++;
-      const i = changed[0];
-      expect(plain.items[i].group).toBe("want");
-      expect(hot.items[i].spicy).toBe(true);
-      expect(spicyIds.has(hot.items[i].id)).toBe(true);
-      expect(hot.items[i].gold).toBe(false);
-      expect(hot.items.filter((x) => x.spicy).length).toBe(1);
+      if (changed.length === 2) pairs++;
+      for (const i of changed) {
+        expect(plain.items[i].group).toBe("want");
+        expect(hot.items[i].spicy).toBe(true);
+        expect(spicyIds.has(hot.items[i].id)).toBe(true);
+        expect(hot.items[i].gold).toBe(false);
+      }
+      expect(changed.filter((i) => toys.has(hot.items[i].id)).length, `seed ${seed}`).toBeGreaterThanOrEqual(1);
     }
     expect(hits / n).toBeGreaterThan(0.29);
     expect(hits / n).toBeLessThan(0.38);
+    expect(pairs / hits).toBeGreaterThan(0.4);
+    expect(pairs / hits).toBeLessThan(0.6);
   });
 
   it("every spicy item can be dealt", () => {

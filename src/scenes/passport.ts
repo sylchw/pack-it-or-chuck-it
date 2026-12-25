@@ -1,4 +1,4 @@
-import { drawCentered, drawText, textWidth, wrap } from "../font";
+import { drawCentered, drawText, LINE_H, textWidth, wrap } from "../font";
 import { PALETTE } from "../palette";
 import type { StampDef } from "../stamps";
 import { drawButton, inside, type Rect } from "../ui";
@@ -17,13 +17,26 @@ export function stampLines(name: string): string[] {
   return wrap(name, 79);
 }
 
-/** The passport: every stamp, missing ones as "???" with a dark outline. */
-export function passportScene(stamps: StampDef[], owned: Set<string>, back: () => void): Scene {
+/** The passport: every stamp, missing ones as "???" with a dark outline. Tap a "???" for its clue. */
+export function passportScene(stamps: StampDef[], owned: Set<string>, back: () => void, report: (k: string, v: string) => void = () => undefined): Scene {
+  let clue: string | null = null;
+  const cells = stamps.map((_, i) => stampCell(i));
   return {
     name: "passport",
-    focusables: () => [BACK],
+    focusables: () => [...cells, BACK],
     input(e) {
-      if (e.type === "tap" && inside(BACK, e.x, e.y)) back();
+      if (e.type !== "tap") return;
+      if (clue !== null) {
+        clue = null;
+        report("clue", "");
+        return;
+      }
+      if (inside(BACK, e.x, e.y)) return back();
+      const i = cells.findIndex((c) => inside(c, e.x, e.y));
+      if (i >= 0 && !owned.has(stamps[i].id)) {
+        clue = stamps[i].how;
+        report("clue", stamps[i].id);
+      }
     },
     draw(ctx) {
       ctx.fillStyle = PALETTE[3];
@@ -32,7 +45,7 @@ export function passportScene(stamps: StampDef[], owned: Set<string>, back: () =
       const got = stamps.filter((s) => owned.has(s.id)).length;
       drawCentered(ctx, `${got} of ${stamps.length}`, 20, PALETTE[7]);
       stamps.forEach((s, i) => {
-        const c = stampCell(i);
+        const c = cells[i];
         const has = owned.has(s.id);
         ctx.fillStyle = has ? PALETTE[7] : PALETTE[1];
         ctx.fillRect(c.x, c.y, c.w, c.h);
@@ -45,6 +58,22 @@ export function passportScene(stamps: StampDef[], owned: Set<string>, back: () =
         else drawText(ctx, "???", c.x + Math.floor((c.w - textWidth("???")) / 2), c.y + 11, PALETTE[5]);
       });
       drawButton(ctx, BACK, "Back", PALETTE[5]);
+      if (clue !== null) {
+        const lines = clueLines(clue);
+        const h = 22 + lines.length * LINE_H;
+        const y = 150 - Math.floor(h / 2);
+        ctx.fillStyle = PALETTE[0];
+        ctx.fillRect(10, y, 160, h);
+        ctx.fillStyle = PALETTE[10];
+        ctx.fillRect(12, y + 2, 156, h - 4);
+        drawCentered(ctx, "HOW TO EARN IT", y + 5, PALETTE[1]);
+        lines.forEach((ln, k) => drawCentered(ctx, ln, y + 16 + k * LINE_H, PALETTE[1]));
+      }
     },
   };
+}
+
+/** A clue wrapped to fit its panel. */
+export function clueLines(how: string): string[] {
+  return wrap(how, 148);
 }

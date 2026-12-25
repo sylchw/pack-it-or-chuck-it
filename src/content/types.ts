@@ -1,5 +1,5 @@
 export type TripTag = "hot" | "cold" | "domestic" | "short" | "long" | "ride";
-export type ItemTag = "cloth" | "home";
+export type ItemTag = "cloth" | "home" | "toy";
 export type PackId = "singapore" | "aussie";
 
 export interface Line {

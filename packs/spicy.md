@@ -20,12 +20,12 @@ The table follows the rules in `core_items.md`. Every item is a "want" for both 
 | sp_undies | Matching heart undies | 0.2 | -2 | | | cloth | One pair each. Or none. |
 | sp_feather | Feather tickler | 0.1 | -6 | | | | For tickling. Only ever tickling. |
 | sp_protection | Big box of protection | 0.2 | -2 | | | | Optimistic. Very optimistic. |
-| sp_wand | Wand massager | 0.6 | -4 | | | | Needs its own plug adaptor. |
-| sp_bullet | Bullet vibrator | 0.1 | -2 | | | | Looks like a lipstick. It is not a lipstick. |
-| sp_couplevibe | Couples' vibrator | 0.2 | -4 | | | | Made for two. Packed by one. |
-| sp_ring | Vibrating ring | 0.1 | -2 | | | | Smaller than the charger. Louder, too. |
-| sp_remoteegg | Remote-control egg | 0.1 | -4 | | | | Do not pocket-dial it at dinner. |
-| sp_dildo | Silicone dildo | 0.4 | -6 | | | | Please let there be no bag check. |
-| sp_plug | Jewelled plug | 0.1 | -6 | | | | The shiniest thing in the whole bag. |
+| sp_wand | Wand massager | 0.6 | -4 | | | toy | Needs its own plug adaptor. |
+| sp_bullet | Bullet vibrator | 0.1 | -2 | | | toy | Looks like a lipstick. It is not a lipstick. |
+| sp_couplevibe | Couples' vibrator | 0.2 | -4 | | | toy | Made for two. Packed by one. |
+| sp_ring | Vibrating ring | 0.1 | -2 | | | toy | Smaller than the charger. Louder, too. |
+| sp_remoteegg | Remote-control egg | 0.1 | -4 | | | toy | Do not pocket-dial it at dinner. |
+| sp_dildo | Silicone dildo | 0.4 | -6 | | | toy | Please let there be no bag check. |
+| sp_plug | Jewelled plug | 0.1 | -6 | | | toy | The shiniest thing in the whole bag. |
 | sp_lube | Travel-size lube | 0.1 | -2 | | | | Under 100 ml. Checked twice. |
 | sp_toyclean | Toy cleaner spray | 0.2 | -2 | | | | Hygiene first. Romance second. |

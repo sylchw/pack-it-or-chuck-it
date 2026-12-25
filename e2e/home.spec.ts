@@ -58,6 +58,11 @@ test("Home on results by keyboard", async ({ browser }) => {
   await expect(stage).toHaveAttribute("data-scene", "passport");
   await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");
+  await expect(stage).toHaveAttribute("data-clue", /^dest_/);
+  await page.keyboard.press("Enter");
+  await expect(stage).toHaveAttribute("data-clue", "");
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Enter");
   await expect(stage).toHaveAttribute("data-scene", "title");
   for (let i = 0; i < 3; i++) await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");

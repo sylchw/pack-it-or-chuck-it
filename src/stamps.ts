@@ -29,10 +29,17 @@ export function comparisonStamps(similarity: number): string[] {
   return similarity === 100 ? [label, "alike_twins"] : [label];
 }
 
-/** 6 destinations, the 5 similarity stamps and the 7 special stamps. */
+/** A clue that describes a destination without naming it. */
+export function destinationClue(tags: readonly string[]): string {
+  const weather = tags.includes("hot") ? "hot " : tags.includes("cold") ? "cold " : "";
+  const where = tags.includes("ride") ? "by road or ferry" : tags.includes("domestic") ? "by plane, at home" : "abroad";
+  return `Roll a ${weather}trip ${where}`;
+}
+
+/** 8 destinations, the 5 similarity stamps and the 7 special stamps. */
 export function stampList(core: Core, pack: Pack): StampDef[] {
   return [
-    ...pack.destinations.map((d) => ({ id: `dest_${d.id}`, name: d.face, how: `Roll ${d.face}` })),
+    ...pack.destinations.map((d) => ({ id: `dest_${d.id}`, name: d.face, how: destinationClue(d.tags) })),
     ...ALIKE_STAMPS,
     ...core.stamps.map((s) => ({ id: s.id, name: s.name, how: s.how })),
   ];
