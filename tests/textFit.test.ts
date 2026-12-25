@@ -31,3 +31,18 @@ describe("text fits its box", () => {
     }
   });
 });
+
+describe("bonus card pop-up (task 5.17)", () => {
+  it("every card's text and effect fit inside the pop-up in every pack", async () => {
+    const { loadContent } = await import("../src/content/load");
+    const { effectLine } = await import("../src/rules/cardText");
+    const { wrap } = await import("../src/font");
+    for (const p of Object.values(loadContent(`${__dirname}/../packs`).packs))
+      for (const b of p.bonuses)
+        for (const ride of [false, true]) {
+          const n = wrap(b.text, 148).length;
+          const m = wrap(effectLine(b.effect, ride), 148).length;
+          expect(222 + (n + m - 1) * 10 + 7, b.id).toBeLessThanOrEqual(264);
+        }
+  });
+});

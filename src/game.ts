@@ -28,6 +28,7 @@ import { codeScene } from "./scenes/code";
 import { hintScene } from "./scenes/hint";
 import { bothLine, headToHeadScene } from "./scenes/headToHead";
 import { compare as compareResults } from "./rules/headToHead";
+import { effectLine } from "./rules/cardText";
 import { notYetScene } from "./scenes/notYet";
 import { playScene, type RunItem, type RunResult } from "./scenes/play";
 import { resultsScene, resultsView } from "./scenes/results";
@@ -243,6 +244,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
             streakLine: pack.moments.streak,
             rushLine: pack.moments.rush_trip,
             bag: deal.trip.bag === "backpack" ? "Backpack" : isRide(deal.trip.bag) ? `${RIDE_BAGS[deal.trip.bag]} bags` : bagLabel(deal.trip.bag),
+            ride: isRide(deal.trip.bag),
             tripLine: tripLine(deal),
           }),
         ),
@@ -443,15 +445,15 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
         (n) => director.report("flipped", String(n)),
       ),
     );
+    const forgave = r0.forgive + r1.forgive > 0 ? `Forgive card: ${effectLine({ kind: "forgive" }).toLowerCase()}.` : "";
+    director.report("forgiveLine", forgave);
     if (run.pack) {
       const fresh = [...roundFresh, ...earnStamps(run.pack.id, comparisonStamps(view.similarity), stampMemory(run.pack.id))];
       director.report("stampsNew", fresh.join(","));
       const notice = noticeFor(run.pack, fresh);
-      if (notice) {
-        director.toast(notice);
-        playStamp();
-      }
-    }
+      if (notice) playStamp();
+      if (notice || forgave) director.toast([forgave, notice].filter(Boolean).join(" "));
+    } else if (forgave) director.toast(forgave);
   };
 
   (window as unknown as { __textLog: typeof textLog }).__textLog = textLog;

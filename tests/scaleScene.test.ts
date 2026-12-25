@@ -53,3 +53,29 @@ describe("cards at the scale, on screen", () => {
     expect(t).toContain("3.0 kg over");
   });
 });
+
+describe("bonus cards say what they do (task 5.17)", () => {
+  it("every pack card shows its effect when played, above the verdict", async () => {
+    const { loadContent } = await import("../src/content/load");
+    const { effectLine } = await import("../src/rules/cardText");
+    const content = loadContent(`${__dirname}/../packs`);
+    for (const p of Object.values(content.packs))
+      for (const card of p.bonuses) {
+        if (card.effect.kind === "forgive") continue;
+        const packed = [item(0, 9, true), item(1, 0.5)];
+        const w = weighIn(7, packed, [card.effect]);
+        expect(w.plays.length, card.id).toBe(1);
+        const scene = scaleScene(w, 2, [card], lines, { 0: "Five just-in-case outfits", 1: "Lucky undies, 3 holes" }, () => undefined, () => undefined);
+        scene.draw(ctx, 0);
+        textLog.lines = [];
+        textLog.on = true;
+        scene.draw(ctx, scaleDuration(w) + 1);
+        textLog.on = false;
+        const all = textLog.lines.map((l) => l.text).join(" ");
+        expect(all, card.id).toContain(effectLine(card.effect).split(" ")[0]);
+        const cardLines = textLog.lines.filter((l) => l.y >= 198 && l.y < 248);
+        for (const l of cardLines) expect(l.y + l.h, l.text).toBeLessThanOrEqual(247);
+        for (const l of textLog.lines) expect(l.x + l.w, l.text).toBeLessThanOrEqual(180);
+      }
+  });
+});

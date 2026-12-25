@@ -11,6 +11,7 @@ import type { Action } from "../rules/scoring";
 import { STAGE_W } from "../stage";
 import { actionButtonAt, drawActionButtons, drawBag, drawButton, inside, type Rect, reducedMotion } from "../ui";
 import { demoPose, drawDemo } from "./demo";
+import { effectLine } from "../rules/cardText";
 import { drawScoringCard } from "./scoringCard";
 import type { Director, Scene } from "./scene";
 
@@ -71,6 +72,8 @@ export interface PlayOptions {
   rushLine?: string;
   /** The bag type, shown on trips, such as "20 kg". Its weight stays secret. */
   bag?: string;
+  /** A ride trip: the allowance card adds room for bags. */
+  ride?: boolean;
   /** Where and how long, such as "Korea in winter, 10 days". */
   tripLine?: string;
 }
@@ -333,14 +336,15 @@ export function playScene(
       if (now < cardUntil) {
         const card = bonuses[meter.cards - 1];
         const k = Math.min(1, (now - (cardUntil - CARD_POP_MS)) / 120);
-        const h = Math.round(40 * k);
+        const h = Math.round(58 * k);
         ctx.fillStyle = PALETTE[0];
-        ctx.fillRect(10, 262 - h, 160, h + 2);
+        ctx.fillRect(10, 264 - h, 160, h + 2);
         ctx.fillStyle = PALETTE[10];
-        ctx.fillRect(12, 264 - h, 156, h - 2);
+        ctx.fillRect(12, 266 - h, 156, h - 2);
         if (k >= 1) {
-          drawCentered(ctx, "BONUS CARD", 226, PALETTE[1]);
-          drawWrapped(ctx, card?.text ?? "Bonus!", 16, 237, 148, PALETTE[1], "center");
+          drawCentered(ctx, "BONUS CARD", 210, PALETTE[1]);
+          const n = drawWrapped(ctx, card?.text ?? "Bonus!", 16, 220, 148, PALETTE[1], "center");
+          if (card) drawWrapped(ctx, effectLine(card.effect, opts.ride), 16, 222 + n * LINE_H, 148, PALETTE[2], "center");
         }
       }
       if (now < rushUntil) {

@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { loadContent } from "../src/content/load";
 import { computeLayout } from "../src/stage";
+import { effectLine } from "../src/rules/cardText";
 
 const W = 390;
 const H = 844;
@@ -40,7 +41,7 @@ test("no weight, total or warning appears before the scale, and the bag grows wi
   });
   const packContent = loadContent(`${process.cwd()}/packs`);
   const bonusText = [
-    ...packContent.packs.singapore.bonuses.map((b) => b.text),
+    ...packContent.packs.singapore.bonuses.flatMap((b) => [b.text, effectLine(b.effect), effectLine(b.effect, true)]),
     ...[...packContent.core.tripItems, ...packContent.packs.singapore.items].map((i) => i.line.text),
   ];
   for (const line of lines) {
