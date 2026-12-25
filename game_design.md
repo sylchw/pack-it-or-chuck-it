@@ -36,11 +36,15 @@ These rules come from the owner and override sections 1, 3, 8, 10 and 12 where t
 - The scenario code carries a spicy flag. With it set, about 1 trip in 3, decided by the seed, deals one spicy item in place of one "both want" item. The spicy item is drawn last, so trips without one keep the normal deal. Moving Day never has spicy items.
 - Opening a spicy code on a phone that has not confirmed 18+ asks the age question first. If the answer is No, show "This trip has an 18+ item. Ask for a different code." and go to the title.
 
-**Backpack only.** A new bag on the dice for budget airlines: one backpack under the seat, no overhead bin. Limit 7 kg, with 2.7 kg already in it (the backpack and its pump). The vacuum pump squashes clothes: every `cloth` item counts half its weight, rounded down to whole tenths. The bag die becomes: 7 kg, backpack only, 20 kg, 20 kg, 20 kg, 30 kg. The dice say "Backpack only", and during the swipes the bag is labelled "Backpack".
+**Backpack only.** A new bag on the dice for budget airlines: one backpack under the seat, no overhead bin. Limit 7 kg, with 3.5 kg already in it (the backpack and its pump). The vacuum pump squashes clothes: every `cloth` item counts half its weight, rounded down to whole tenths. The bag die becomes: 7 kg, backpack only, 20 kg, 20 kg, 20 kg, 30 kg. The dice say "Backpack only", and during the swipes the bag is labelled "Backpack".
 
 **The tutorial** card after the three taught swipes explains the comparison instead of judges: there is no score yet, the scale still weighs the bag, quick swipes earn cards that can save it, and sending the trip to a friend shows how alike you pack.
 
-**Codes.** The content version is 3 (2 for the redesign, 3 for Need and Split), so older codes show the older-version message. The scenario code keeps 35 bits: the seed becomes 23 bits and the freed bit is the spicy flag.
+**Ride trips.** A destination tagged `ride` goes by road or ferry, such as Batam by ferry or a Byron Bay road trip. There is no plane weight limit; the trip ends in a ride-hail car that only takes so many bags. The BAG die becomes a RIDE die: small car (2 bags), car (3 bags), car (3 bags), car (3 bags), big car (5 bags), big car (5 bags). The driver counts one bag for every 5 kg packed, so the ride's limit is its bags × 5 kg. The scale becomes THE BOOT: it shows how many bags the driver counts and a carry rating from the settled weight (Light up to 10 kg, Heavy up to 18 kg, Back-breaker above). Over the limit, the airport floor becomes the KERBSIDE, with the driver's lines instead of the airport's.
+
+**Country.** The title has a **From:** button that switches between the packs (Singapore and Aussie). The phone remembers it. New rolls, Today's trip and Moving Day use the chosen pack; a code always opens the pack it was made in. Each pack has 8 destinations, so the passport has 20 stamps. The Aussie-Asian pack is retired to `packs/retired/`.
+
+**Codes.** The content version is 4 (2 for the redesign, 3 for Need and Split, 4 for 8 destinations and ride trips), so older codes show the older-version message. The scenario code keeps 35 bits: the seed becomes 23 bits and the freed bit is the spicy flag.
 
 **Balance (replaces the gap rows in section 12).** Each simulated player has their own taste: for every split item, whether they are one of the people who want it. They follow their taste 80% of the time. Two players who disagree on every split item must average 35% to 65% similarity in every destination; two players who share a taste must average 75% or more. The weight rows of section 12 still apply, with the backpack bag's floor rate between 35% and 65%.
 
@@ -138,13 +142,13 @@ Three dice roll together, once.
 
 | Die | Faces |
 |---|---|
-| WHERE | The six destinations in the active pack |
+| WHERE | The eight destinations in the chosen pack |
 | HOW LONG | Three faces of the destination's Length A, three of Length B |
-| BAG | 7 kg, 7 kg, 20 kg, 20 kg, 20 kg, 30 kg |
+| BAG | 7 kg, backpack only, 20 kg, 20 kg, 20 kg, 30 kg; on a `ride` trip it is the RIDE die (section 0) |
 
 **Golden roll:** 1 roll in 10, decided by the seed, lands gold and has 4 gold items instead of 1. The code reproduces it, so a golden code is worth sending to friends.
 
-Trip tags come from the destination (`hot`, `cold`, `domestic`) and the length (`short` is 3 days or less, `long` is 10 days or more). Work out each item's values from its overrides before dealing.
+Trip tags come from the destination (`hot`, `cold`, `domestic`, `ride`) and the length (`short` is 3 days or less, `long` is 10 days or more). Work out each item's values from its overrides before dealing.
 
 ## 6. Dealing 20 items
 
@@ -165,10 +169,11 @@ Then shuffle all 20. Do not swap this for a plain random draw. The 7 shared need
 
 | Bag | Limit | Already in the bag ("the boring basics") |
 |---|---|---|
-| 7 kg | 7 kg | 2 kg |
-| 20 kg | 20 kg | 13 kg |
-| 30 kg | 30 kg | 23 kg |
-| Backpack only | 7 kg | 2.7 kg (clothes count half) |
+| 7 kg | 7 kg | 2.5 kg |
+| 20 kg | 20 kg | 14 kg |
+| 30 kg | 30 kg | 24 kg |
+| Backpack only | 7 kg | 3.5 kg (clothes count half) |
+| Small car / car / big car | 10 / 15 / 25 kg (2 / 3 / 5 bags) | 5.5 / 8.5 / 14 kg |
 
 The basics are *tunable*. They are set so that passing, being saved by a card and being sent to the floor are all likely.
 
@@ -272,7 +277,8 @@ These rules were simulated against the current item tables (task 7.8). Ranges co
 | 20 and 30 kg bags, with cards: saved | 31% to 33% | 20% to 45% |
 | 20 and 30 kg bags, with cards: airport floor | 26% to 32% | 20% to 45% |
 | 7 kg bag, with cards: airport floor | 42% to 49% | 35% to 60% |
-| Backpack only, with cards: airport floor | 37% to 48% | 35% to 65% |
+| Backpack only, with cards: airport floor | 36% to 40% | 35% to 65% |
+| Ride trips, with cards: kerbside | 21% to 29% | 20% to 50%, and all three carry ratings happen |
 | Perfect pack | 16% to 17% | 8% to 25% |
 | Bonus cards per trip: slow, average, fast | 0.9, 1.9, 2.6 | each speed earns more than the one before |
 

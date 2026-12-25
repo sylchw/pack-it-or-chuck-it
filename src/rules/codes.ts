@@ -7,7 +7,7 @@ export const MAX_SEED = 0x7fffff;
 export const RESULT_LEN = 10;
 export const RESULT_ACTIONS = 20;
 
-export const PACK_CODES = ["none", "singapore", "aussie", "aussie_asian"] as const;
+export const PACK_CODES = ["none", "singapore", "aussie"] as const;
 export type PackCode = (typeof PACK_CODES)[number];
 
 export interface Scenario {
@@ -96,11 +96,13 @@ export function decodeScenario(code: string): { ok: true; scenario: Scenario } |
   if (Number(v & 15n) !== checksum(data, 31, 4)) return { ok: false, error: "checksum" };
   const version = Number(data >> 27n);
   if (version !== CONTENT_VERSION) return { ok: false, error: "version" };
+  const pack = PACK_CODES[Number((data >> 25n) & 3n)];
+  if (!pack) return { ok: false, error: "format" };
   return {
     ok: true,
     scenario: {
       version,
-      pack: PACK_CODES[Number((data >> 25n) & 3n)],
+      pack,
       level: (data >> 24n) & 1n ? "dice" : "movingDay",
       seed: Number(data & BigInt(MAX_SEED)),
       ...(((data >> 23n) & 1n) === 1n ? { spicy: true } : {}),

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { loadContent } from "../src/content/load";
 import { mulberry32 } from "../src/rules/random";
-import { rollTrip } from "../src/rules/trip";
+import { isRide, rollTrip } from "../src/rules/trip";
 import { tripValues } from "../src/rules/values";
 
 const content = loadContent(`${__dirname}/../packs`);
@@ -19,10 +19,14 @@ describe("rollTrip", () => {
   it("lands every destination, both lengths and every bag", () => {
     for (const pack of packs) {
       const t = trips(pack);
-      expect(new Set(t.map((x) => x.destination.id)).size).toBe(6);
+      expect(new Set(t.map((x) => x.destination.id)).size).toBe(8);
       expect(new Set(t.map((x) => x.lengthFace))).toEqual(new Set([0, 1]));
-      expect(new Set(t.map((x) => x.bag))).toEqual(new Set([7, "backpack", 20, 30]));
-      const sevens = t.filter((x) => x.bag === 7).length / t.length;
+      const flights = t.filter((x) => !isRide(x.bag));
+      const rides = t.filter((x) => isRide(x.bag));
+      expect(new Set(flights.map((x) => x.bag))).toEqual(new Set([7, "backpack", 20, 30]));
+      expect(new Set(rides.map((x) => x.bag))).toEqual(new Set(["car_small", "car", "car_xl"]));
+      for (const x of t) expect(isRide(x.bag), x.destination.id).toBe(x.destination.tags.includes("ride"));
+      const sevens = flights.filter((x) => x.bag === 7).length / flights.length;
       expect(sevens).toBeGreaterThan(0.13);
       expect(sevens).toBeLessThan(0.2);
     }

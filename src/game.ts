@@ -13,13 +13,13 @@ import { coachLine } from "./rules/coaching";
 import { CONTENT_VERSION } from "./rules/constants";
 import { drawMovingDay } from "./rules/movingDay";
 import { dealTrip, type Deal } from "./rules/deal";
-import { bagLabel } from "./rules/trip";
+import { bagLabel, isRide, RIDE_BAGS } from "./rules/trip";
 import { weighIn } from "./rules/scale";
 import { replay } from "./rules/replay";
 import { todaySeed } from "./rules/today";
 import { comparisonStamps, earnStamps, ownedStamps, roundStamps, stampList } from "./stamps";
 import { passportScene } from "./scenes/passport";
-import { scaleScene } from "./scenes/scale";
+import { RIDE_LINES, scaleScene } from "./scenes/scale";
 import { floorScene } from "./scenes/floor";
 import { momentsHeard, playReveal, playScale, playStamp } from "./audio";
 import { diceScene } from "./scenes/dice";
@@ -77,7 +77,16 @@ function packFor(s: Scenario): Pack | undefined {
   return s.pack === "none" ? undefined : content.packs[s.pack as PackId];
 }
 
+/** Who the game is set up for, as shown on the title button. */
+export const PACK_LABEL: Record<PackId, string> = { singapore: "Singapore", aussie: "Aussie" };
+const PACK_ORDER: PackId[] = ["singapore", "aussie"];
+
 export function startGame(stage: Stage, opts: GameOptions = {}): void {
+  /** The player's chosen pack, saved on the phone; the build's ACTIVE_PACK until they pick. */
+  const homePack = (): Pack | undefined => {
+    const saved = loadSetting("pack") as PackId | null;
+    return saved && content.packs[saved] ? content.packs[saved] : opts.pack;
+  };
   const stampSets = new Map<string, Set<string>>();
   const stampMemory = (pack: string) => {
     if (!stampSets.has(pack)) stampSets.set(pack, ownedStamps(pack));
@@ -137,8 +146,8 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
   };
 
   const freshRun = (level: Scenario["level"], seed = newSeed(), spicy = false): Run => {
-    const scenario: Scenario = { version: CONTENT_VERSION, pack: opts.pack?.id ?? "none", level, seed, ...(spicy ? { spicy: true } : {}) };
-    return { scenario, scenarioCode: encodeScenario(scenario), pack: opts.pack, earlier: [] };
+    const scenario: Scenario = { version: CONTENT_VERSION, pack: homePack()?.id ?? "none", level, seed, ...(spicy ? { spicy: true } : {}) };
+    return { scenario, scenarioCode: encodeScenario(scenario), pack: homePack(), earlier: [] };
   };
 
   /** First visit: are you 18 or older, then do you want spicy items. No keeps spicy off. */
@@ -165,7 +174,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
 
   const today = () => {
     markMovingDayDone();
-    if (!opts.pack) return director.go(notYetScene("No pack is chosen yet. Set ACTIVE_PACK in tasks.md.", title, true));
+    if (!homePack()) return director.go(notYetScene("No pack is chosen yet. Set ACTIVE_PACK in tasks.md.", title, true));
     const run = freshRun("dice", todaySeed(Date.now()));
     if (loadSetting("swiped") === "1") roll(run);
     else director.go(hintScene(false, () => roll(run)));
@@ -173,16 +182,21 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
 
   const title = () =>
     director.go(
-      titleScene(movingDayDone(), isAdult() ? spicyOn() : null, (b) => {
+      titleScene(movingDayDone(), isAdult() ? spicyOn() : null, PACK_LABEL[homePack()?.id ?? "singapore"], (b) => {
         if (b === "movingDay") start(freshRun("movingDay"));
         else if (b === "dice") dice();
         else if (b === "code") enterCode();
         else if (b === "today") today();
-        else if (b === "spicy") {
+        else if (b === "pack") {
+          const now = homePack()?.id ?? "singapore";
+          saveSetting("pack", PACK_ORDER[(PACK_ORDER.indexOf(now) + 1) % PACK_ORDER.length]);
+          title();
+        } else if (b === "spicy") {
           setSpicy(!spicyOn());
           title();
         } else if (b === "passport") {
-          if (opts.pack) director.go(passportScene(stampList(content.core, opts.pack), stampMemory(opts.pack.id), title));
+          const p = homePack();
+          if (p) director.go(passportScene(stampList(content.core, p), stampMemory(p.id), title));
         }
       }),
     );
@@ -207,7 +221,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
 
   const dice = () => {
     markMovingDayDone();
-    if (!opts.pack) return director.go(notYetScene("No pack is chosen yet. Set ACTIVE_PACK in tasks.md.", title, true));
+    if (!homePack()) return director.go(notYetScene("No pack is chosen yet. Set ACTIVE_PACK in tasks.md.", title, true));
     if (loadSetting("swiped") === "1") roll(freshRun("dice", newSeed(), spicyOn()));
     else director.go(hintScene(false, () => roll(freshRun("dice", newSeed(), spicyOn()))));
   };
@@ -228,7 +242,7 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
           playScene(director, "trip", deal.items, deal.bonuses, (r) => weigh(run, deal, r), {
             streakLine: pack.moments.streak,
             rushLine: pack.moments.rush_trip,
-            bag: deal.trip.bag === "backpack" ? "Backpack" : bagLabel(deal.trip.bag),
+            bag: deal.trip.bag === "backpack" ? "Backpack" : isRide(deal.trip.bag) ? `${RIDE_BAGS[deal.trip.bag]} bags` : bagLabel(deal.trip.bag),
             tripLine: tripLine(deal),
           }),
         ),
@@ -269,21 +283,32 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
     const earned = deal.bonuses.slice(0, r.cards);
     const w = weighIn(deal.trip.bag, packed, earned.map((b) => b.effect));
     director.report("weighIn", `${w.outcome},${w.perfect ? 1 : 0},${w.tenths},${w.limit},${w.plays.length}`);
-    const lines = { clear: pack.moments.clear, saved: pack.moments.saved, over: pack.moments.over, perfect: pack.moments.perfect };
+    const lines = isRide(deal.trip.bag)
+      ? { clear: RIDE_LINES.clear, saved: pack.moments.saved, over: RIDE_LINES.over, perfect: RIDE_LINES.perfect }
+      : { clear: pack.moments.clear, saved: pack.moments.saved, over: pack.moments.over, perfect: pack.moments.perfect };
     const names = Object.fromEntries(deal.items.map((it, i) => [i, it.name]));
     const afterScale = () => {
       const facts = { trip: deal, outcome: w.outcome };
       if (w.outcome !== "over") return done(run, r, { perfect: w.perfect, ...facts });
       const floorItems = packed.map((p) => ({ ...p, id: deal.items[p.index].id, name: deal.items[p.index].name }));
       director.go(
-        floorScene(deal.trip.bag, floorItems, w.weightless, w.limit, pack.moments.staff, (f) => done(run, r, { dumped: [...f.dumped, ...f.staff], playerDumps: f.dumped.length, ...facts }), director.report, tripLine(deal)),
+        floorScene(deal.trip.bag, floorItems, w.weightless, w.limit, isRide(deal.trip.bag) ? RIDE_LINES.staff : pack.moments.staff, (f) => done(run, r, { dumped: [...f.dumped, ...f.staff], playerDumps: f.dumped.length, ...facts }), director.report, tripLine(deal)),
       );
     };
     director.go(
-      scaleScene(w, packed.length, earned, lines, names, afterScale, (ph) => {
-        director.report("scalePhase", ph);
-        playScale(ph, w.outcome);
-      }),
+      scaleScene(
+        w,
+        packed.length,
+        earned,
+        lines,
+        names,
+        afterScale,
+        (ph) => {
+          director.report("scalePhase", ph);
+          playScale(ph, w.outcome);
+        },
+        deal.trip.bag,
+      ),
     );
   };
 
@@ -438,8 +463,8 @@ export function startGame(stage: Stage, opts: GameOptions = {}): void {
   } else if (link && !link.ok) {
     director.go(notYetScene(link.message, title, true));
   } else if (opts.seed !== undefined) {
-    const scenario: Scenario = { version: CONTENT_VERSION, pack: opts.pack?.id ?? "none", level: "movingDay", seed: opts.seed };
-    start({ scenario, scenarioCode: encodeScenario(scenario), pack: opts.pack, earlier: [] });
+    const scenario: Scenario = { version: CONTENT_VERSION, pack: homePack()?.id ?? "none", level: "movingDay", seed: opts.seed };
+    start({ scenario, scenarioCode: encodeScenario(scenario), pack: homePack(), earlier: [] });
   } else if (!ageAsked()) askAge(title);
   else title();
 

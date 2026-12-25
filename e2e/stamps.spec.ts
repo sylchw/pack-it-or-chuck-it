@@ -23,7 +23,7 @@ test("stamps are earned, noticed on the results screen and survive a reload", as
   const stage = await moving(page);
   const fresh = (await stage.getAttribute("data-stamps-new"))!.split(",");
   expect(fresh).toContain("on_fire");
-  await expect(stage).toHaveAttribute("data-toast", new RegExp(`(New stamp|${fresh.length} new stamps): .*\\. ${fresh.length} of 18$`));
+  await expect(stage).toHaveAttribute("data-toast", new RegExp(`(New stamp|${fresh.length} new stamps): .*\\. ${fresh.length} of 20$`));
   await stage.screenshot({ path: "playtest/stamp-notice.png" });
 
   await page.reload();
@@ -39,8 +39,8 @@ test("stamps are earned, noticed on the results screen and survive a reload", as
         requestAnimationFrame(() => ((t.on = false), r(t.lines.map((x) => x.text))));
       }),
   );
-  expect(lines).toContain(`${fresh.length} of 18`);
-  expect(lines.filter((l) => l === "???")).toHaveLength(18 - fresh.length);
+  expect(lines).toContain(`${fresh.length} of 20`);
+  expect(lines.filter((l) => l === "???")).toHaveLength(20 - fresh.length);
   await stage.screenshot({ path: "playtest/passport.png" });
 });
 

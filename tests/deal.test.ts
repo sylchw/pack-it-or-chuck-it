@@ -14,7 +14,7 @@ describe("dealTrip", () => {
     expect(dealTrip(124, content.core, content.packs.singapore).items.map((i) => i.id)).not.toEqual(a.items.map((i) => i.id));
   });
 
-  it("deals 20 distinct items in the five groups for every destination and length in all three packs", () => {
+  it("deals 20 distinct items in the four groups for every destination and length in every pack", () => {
     for (const pack of packs) {
       const seen = new Set<string>();
       for (let seed = 0; seed < 3000; seed++) {
@@ -24,7 +24,7 @@ describe("dealTrip", () => {
         expect(new Set(d.items.map((i) => i.id)).size).toBe(20);
         for (const [g, n] of Object.entries(DEAL_GROUPS)) expect(d.items.filter((i) => i.group === g).length).toBe(n);
       }
-      expect(seen.size, pack.id).toBe(12);
+      expect(seen.size, pack.id).toBe(16);
     }
   });
 

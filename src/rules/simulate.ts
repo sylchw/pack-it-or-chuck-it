@@ -101,6 +101,8 @@ export interface SimFull {
   cards: number;
   outcome: "clear" | "saved" | "over";
   perfect: boolean;
+  /** Settled weight before any dumping. */
+  tenths: number;
 }
 
 /** One simulated trip with timing, the meter, bonus cards and the scale. */
@@ -125,5 +127,6 @@ export function simTripFull(rng: Rng, seed: number, core: Core, pack: Pack, spee
     cards: meter.cards,
     outcome: w.outcome,
     perfect: w.outcome !== "over" && w.perfect,
+    tenths: w.tenths,
   };
 }

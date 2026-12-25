@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { loadContent } from "../src/content/load";
 import { mulberry32 } from "../src/rules/random";
 import { type Pairing, pickSpeed, simOneWay, simPair, simTripFull } from "../src/rules/simulate";
+import { carryRating, isRide } from "../src/rules/trip";
 
 const content = loadContent(`${__dirname}/../packs`);
 const RUNS = 4000;
@@ -13,7 +14,7 @@ function pairs(packId: keyof typeof content.packs, pairing: Pairing, salt: numbe
   return Array.from({ length: RUNS }, (_, n) => simPair(rng, (n * 2654435761 + salt) & 0x7fffff, content.core, content.packs[packId], pairing));
 }
 
-describe.each(["singapore", "aussie", "aussie_asian"] as const)("balance, similarity: %s", (packId) => {
+describe.each(["singapore", "aussie"] as const)("balance, similarity: %s", (packId) => {
   const opposite = pairs(packId, "opposite", 1000);
   const random = pairs(packId, "random", 3000);
   const shared = pairs(packId, "shared", 2000);
@@ -52,7 +53,7 @@ describe.each(["singapore", "aussie", "aussie_asian"] as const)("balance, simila
   });
 });
 
-describe.each(["singapore", "aussie", "aussie_asian"] as const)("balance, with cards: %s", (packId) => {
+describe.each(["singapore", "aussie"] as const)("balance, with cards: %s", (packId) => {
   const pack = content.packs[packId];
   const rng = mulberry32(5000 + packId.length);
   const r = Array.from({ length: RUNS }, (_, n) =>
@@ -72,6 +73,17 @@ describe.each(["singapore", "aussie", "aussie_asian"] as const)("balance, with c
       expect(s, o).toBeGreaterThanOrEqual(0.2);
       expect(s, o).toBeLessThanOrEqual(0.45);
     }
+  });
+
+  it("ride trips: kerbside 20% to 50%, and every carry rating happens", () => {
+    const rides = r.filter((x) => isRide(x.bag));
+    const s = share(rides, "over");
+    report.push(`ride kerbside ${pct(s)}`);
+    expect(rides.length).toBeGreaterThan(RUNS / 10);
+    expect(s).toBeGreaterThanOrEqual(0.2);
+    expect(s).toBeLessThanOrEqual(0.5);
+    const ratings = new Set(rides.map((x) => carryRating(x.tenths)));
+    expect([...ratings].sort()).toEqual(["Back-breaker", "Heavy", "Light"]);
   });
 
   it("backpack only: airport floor 35% to 65%", () => {

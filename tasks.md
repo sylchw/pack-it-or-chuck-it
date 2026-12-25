@@ -6,7 +6,7 @@
 ACTIVE_PACK: singapore
 ```
 
-Set this to `singapore`, `aussie` or `aussie_asian`. Everything before task 1.13 can be built without it.
+Set this to `singapore` or `aussie` (`aussie_asian` is retired to `packs/retired/`). Everything before task 1.13 can be built without it.
 
 ## Loop rules
 
@@ -151,6 +151,8 @@ From the beta test on 2026-12-24. "Simulated" means the section 12 players on th
 ## Log
 
 Newest first: date, task, what changed.
+
+- 2026-12-25, owner request: ride trips, more items and destinations, a country picker. Destinations tagged `ride` (road or ferry) roll a ride-hail car instead of a bag: 2, 3 or 5 bags at 5 kg a bag. The scale becomes THE BOOT with a bag count and a carry rating (Light, Heavy, Back-breaker); over the limit the floor becomes the KERBSIDE with the driver's lines. Each pack now has 8 destinations: Singapore adds Malacca by coach (ride) and Perth, and Batam is a ride; Aussie adds a Byron Bay road trip and the Spirit of Tasmania (both rides). New items: 20 core, 4 Singapore, 6 Aussie, all with pictures, and every Aussie item now has a picture. The title's From: button switches between Singapore and Aussie and is remembered. Aussie-Asian is retired to `packs/retired/`. Basics went up to keep the weight rows (section 7 table), the passport has 20 stamps in a tighter grid, and `CONTENT_VERSION` is 4. New Playwright test plays a ride trip to the boot and kerbside in both packs and switches the country.
 
 - 2026-12-25, owner request: nine adult toys and accessories added to `packs/spicy.md`, each its own type with a joke and a non-explicit picture: wand massager, bullet vibrator, couples' vibrator, vibrating ring, remote-control egg, silicone dildo, jewelled plug, travel-size lube and toy cleaner spray (21 spicy items in all). Spicy jokes now go through the bubble-fit test. Plain codes deal exactly as before; spicy codes made before this change can draw a different spicy item.
 

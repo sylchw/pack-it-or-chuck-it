@@ -4,7 +4,7 @@ import { drawCentered, drawText, drawWrapped, textWidth } from "../font";
 import { PALETTE } from "../palette";
 import { FLOOR_MS } from "../rules/constants";
 import { type PackedItem, staffRemove } from "../rules/scale";
-import type { Bag } from "../rules/trip";
+import { type Bag, isRide } from "../rules/trip";
 import { bagTenths } from "../rules/weigh";
 import { inside, type Rect } from "../ui";
 import { kg } from "./scale";
@@ -93,7 +93,7 @@ export function floorScene(
       if (at === null) at = now;
       ctx.fillStyle = PALETTE[5];
       ctx.fillRect(0, 0, 180, 320);
-      drawCentered(ctx, "AIRPORT FLOOR", 4, PALETTE[10], 2);
+      drawCentered(ctx, isRide(bag) ? "KERBSIDE" : "AIRPORT FLOOR", 4, PALETTE[10], 2);
       drawCentered(ctx, tripLine || "Tap things to dump them", 22, PALETTE[7]);
       if (tripLine) drawCentered(ctx, "Tap things to dump them", 54, PALETTE[7]);
       const w = weight();

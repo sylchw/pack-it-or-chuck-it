@@ -1,6 +1,6 @@
 import { drawCentered, drawText, drawWrapped, textWidth, wrap } from "../font";
 import { PALETTE } from "../palette";
-import { bagLabel, type Trip } from "../rules/trip";
+import { BAG_FACES, bagLabel, isRide, RIDE_BAGS, RIDE_FACES, type Trip } from "../rules/trip";
 import { reducedMotion } from "../ui";
 import type { Scene } from "./scene";
 
@@ -10,6 +10,7 @@ export const DICE_READ_MS = 1400;
 const LAND_AT = [900, 1300, 1700];
 
 export function tripSentence(t: Trip): string {
+  if (isRide(t.bag)) return `${t.destination.face} for ${t.lengthLabel}. The ride takes ${RIDE_BAGS[t.bag]} bags.`;
   return t.bag === "backpack" ? `${t.destination.face} for ${t.lengthLabel}, backpack only.` : `${t.destination.face} for ${t.lengthLabel} with a ${t.bag} kg bag.`;
 }
 
@@ -25,8 +26,9 @@ export function diceScene(trip: Trip, faces: { where: string[]; length: [string,
     next();
   };
   const final = [trip.destination.face, trip.lengthLabel, bagLabel(trip.bag)];
-  const pools = [faces.where, [faces.length[0], faces.length[1]], ["7 kg", "Backpack only", "20 kg", "30 kg"]];
-  const labels = ["WHERE", "HOW LONG", "BAG"];
+  const bags = isRide(trip.bag) ? RIDE_FACES.map(bagLabel) : BAG_FACES.map(bagLabel);
+  const pools = [faces.where, [faces.length[0], faces.length[1]], [...new Set(bags)]];
+  const labels = ["WHERE", "HOW LONG", isRide(trip.bag) ? "RIDE" : "BAG"];
   return {
     name: "dice",
     update(now) {

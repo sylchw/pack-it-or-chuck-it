@@ -9,7 +9,7 @@ test.use({ viewport: { width: W, height: H }, storageState: { cookies: [], origi
 
 const YES = [90, 176] as const;
 const NO = [90, 208] as const;
-const SWITCH = [90, 297] as const;
+const SWITCH = [146, 297] as const;
 
 const content = loadContent(`${process.cwd()}/packs`);
 let seed = 1;
